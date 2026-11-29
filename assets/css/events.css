@@ -55,8 +55,8 @@
 .ev-btn { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 600; letter-spacing: 0.04em; color: var(--navy); padding: 0 10px; border-radius: 4px; border: 1px solid var(--rule); background: var(--white); text-decoration: none; cursor: pointer; white-space: nowrap; transition: background 0.15s, color 0.15s, border-color 0.15s; }
 .ev-btn:hover { background: var(--navy); color: var(--white); border-color: var(--navy); }
 /* Merged repeats — one card for the same event on several dates */
-.ev-dayend { font-family: 'DM Serif Display', serif; font-size: 17px; line-height: 1; color: var(--navy); }
-.ev-repeat { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--rule); padding: 2px 7px; border-radius: 3px; }
+.ev-rep-icon { display: block; margin: 4px 0 2px; color: var(--navy); }
+.ev-rep-count { letter-spacing: 0.04em; text-align: center; line-height: 1.3; }
 /* The series card is a dropdown: tap it to open every date as its own card */
 .ev-group > summary { display: block; list-style: none; cursor: pointer; border-radius: var(--radius-md); -webkit-tap-highlight-color: transparent; }
 .ev-group > summary::-webkit-details-marker { display: none; }
@@ -71,7 +71,7 @@
 .ev-group[open] > summary { margin-bottom: 8px; }
 .ev-group-items { margin: 0 0 18px 18px; padding-left: 14px; border-left: 2px dotted var(--k); }
 .ev-group-actions { margin: 0 0 10px; }
-.ev-card.is-past .ev-dayend { font-size: 15px; color: var(--muted); }
+.ev-card.is-past .ev-rep-icon { color: var(--muted); }
 
 .ev-card.is-past { box-shadow: none; background: transparent; }
 .ev-card.is-past .ev-title { font-size: 17px; color: #4a453d; }
