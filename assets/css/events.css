@@ -57,14 +57,20 @@
 /* Merged repeats — one card for the same event on several dates */
 .ev-dayend { font-family: 'DM Serif Display', serif; font-size: 17px; line-height: 1; color: var(--navy); }
 .ev-repeat { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--rule); padding: 2px 7px; border-radius: 3px; }
-.ev-dates { margin-top: 10px; }
-.ev-dates summary { display: inline-flex; align-items: center; min-height: 30px; cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 600; letter-spacing: 0.04em; color: var(--navy); }
-.ev-dates summary::-webkit-details-marker { display: none; }
-.ev-dates summary::before { content: '\25B8'; margin-right: 6px; transition: transform 0.15s; }
-.ev-dates[open] summary::before { transform: rotate(90deg); }
-.ev-dates summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.ev-dates ul { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-.ev-dates li { font-size: 12.5px; color: #4a453d; padding: 3px 8px; border: 1px solid var(--rule); border-radius: 3px; white-space: nowrap; }
+/* The series card is a dropdown: tap it to open every date as its own card */
+.ev-group > summary { display: block; list-style: none; cursor: pointer; border-radius: var(--radius-md); -webkit-tap-highlight-color: transparent; }
+.ev-group > summary::-webkit-details-marker { display: none; }
+.ev-group > summary .ev-card { transition: border-color 0.15s; }
+.ev-group > summary:hover .ev-card { border-top-color: var(--k); border-right-color: var(--k); border-bottom-color: var(--k); }
+.ev-group > summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.ev-toggle { display: inline-flex; align-items: center; min-height: 30px; margin-top: 8px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 600; letter-spacing: 0.04em; color: var(--navy); }
+.ev-toggle::before { content: '\25B8'; font-size: 14px; line-height: 1; margin-right: 6px; transition: transform 0.15s; }
+.ev-group[open] .ev-toggle::before { transform: rotate(90deg); }
+.ev-toggle-hide, .ev-group[open] .ev-toggle-show { display: none; }
+.ev-group[open] .ev-toggle-hide { display: inline; }
+.ev-group[open] > summary { margin-bottom: 8px; }
+.ev-group-items { margin: 0 0 18px 18px; padding-left: 14px; border-left: 2px dotted var(--k); }
+.ev-group-actions { margin: 0 0 10px; }
 .ev-card.is-past .ev-dayend { font-size: 15px; color: var(--muted); }
 
 .ev-card.is-past { box-shadow: none; background: transparent; }
@@ -112,6 +118,7 @@
   .ev-date { width: 46px; padding-right: 12px; }
   .ev-daynum { font-size: 26px; }
   .ev-title { font-size: 19px; }
+  .ev-group-items { margin-left: 8px; padding-left: 10px; }
   /* Month grid: day number + dots only; tap a day for the details below */
   .ev-cell { min-height: 52px; padding: 5px 0; align-items: center; }
   .ev-cell-first, .ev-cell-more { display: none; }

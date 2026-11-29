@@ -325,10 +325,10 @@ css: events
         '<button type="button" class="ev-btn ev-ics" data-i="' + dates.map(function(x) { return x.i; }).join(',') + '">' +
         (pat.regular ? 'Apple / Outlook' : 'Apple / Outlook / Google') + '</button></span>';
     }
-    var list = dates.map(function(x) {
-      return '<li>' + _DOWS[x.d.getDay()] + ', ' + _MONS[x.d.getMonth()] + ' ' + x.d.getDate() + '</li>';
-    }).join('');
-    return '<article class="ev-card ev-series ev-k-' + e.key + (past ? ' is-past' : '') + '">' +
+    // A dropdown: the summary card shows the pattern; opening it lists every
+    // date as its own full card (in the same order as the surrounding list).
+    return '<details class="ev-group ev-k-' + e.key + (past ? ' is-past' : '') + '">' +
+      '<summary><div class="ev-card ev-series ev-k-' + e.key + (past ? ' is-past' : '') + '">' +
       '<div class="ev-date"><span class="ev-mon">' + _MONS[e.d.getMonth()].toUpperCase() + '</span>' +
       '<span class="ev-daynum">' + e.d.getDate() + '</span>' +
       '<span class="ev-dayend" aria-label="through ' + last.d.getDate() + '">–' + last.d.getDate() + '</span></div>' +
@@ -338,9 +338,13 @@ css: events
       '<h3 class="ev-title">' + esc(e.title) + '</h3>' +
       '<div class="ev-meta">' + meta + '</div>' +
       (e.notes ? '<p class="ev-notes">' + esc(e.notes) + '</p>' : '') +
-      (actions ? '<div class="ev-actions">' + actions + '</div>' : '') +
-      '<details class="ev-dates"><summary>See all ' + n + ' dates</summary><ul>' + list + '</ul></details>' +
-      '</div></article>';
+      '<span class="ev-toggle"><span class="ev-toggle-show">Show all ' + n + ' dates</span>' +
+      '<span class="ev-toggle-hide">Hide dates</span></span>' +
+      '</div></div></summary>' +
+      '<div class="ev-group-items">' +
+      (actions ? '<div class="ev-actions ev-group-actions">' + actions + '</div>' : '') +
+      g.map(function(x) { return cardHTML(x, past); }).join('') +
+      '</div></details>';
   }
 
   /** A group from groupRepeats → its card (a single event or a merged series). */
