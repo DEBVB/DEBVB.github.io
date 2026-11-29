@@ -168,42 +168,49 @@ css: events
 
   function calWhere(e) { return e.address || e.place || ''; }
 
-  function googleURL(e) {
+  /** `recur` (optional) is an RRULE that repeats the event, for a merged series. */
+  function googleURL(e, recur) {
     var st = stamps(e);
     return 'https://calendar.google.com/calendar/render?action=TEMPLATE' +
       '&text='     + encodeURIComponent(calTitle(e)) +
       '&dates='    + st.start + '/' + st.end +
       (st.allDay ? '' : '&ctz=America/New_York') +
+      (recur ? '&recur=' + encodeURIComponent('RRULE:' + recur) : '') +
       '&details='  + encodeURIComponent((e.notes ? e.notes + '\n\n' : '') + 'https://debvb.github.io/events.html') +
       '&location=' + encodeURIComponent(calWhere(e));
   }
 
-  function icsText(e) {
-    var st = stamps(e);
+  /** One .ics file holding every event in `list` (one, or each date of a series). */
+  function icsText(list) {
     function x(s) { return String(s).replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\r?\n/g, '\\n'); }
     var now = new Date();
     var stamp = now.getUTCFullYear() + pad(now.getUTCMonth() + 1) + pad(now.getUTCDate()) + 'T' +
                 pad(now.getUTCHours()) + pad(now.getUTCMinutes()) + pad(now.getUTCSeconds()) + 'Z';
-    var uid = st.start + '-' + e.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '@debvb.github.io';
-    var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DEBVB//Events//EN', 'CALSCALE:GREGORIAN',
-      'BEGIN:VEVENT', 'UID:' + uid, 'DTSTAMP:' + stamp,
-      st.allDay ? 'DTSTART;VALUE=DATE:' + st.start : 'DTSTART:' + st.start,
-      st.allDay ? 'DTEND;VALUE=DATE:'   + st.end   : 'DTEND:'   + st.end,
-      'SUMMARY:' + x(calTitle(e))];
-    if (calWhere(e)) lines.push('LOCATION:' + x(calWhere(e)));
-    lines.push('DESCRIPTION:' + x((e.notes ? e.notes + '\n\n' : '') + 'https://debvb.github.io/events.html'));
-    lines.push('END:VEVENT', 'END:VCALENDAR');
+    var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DEBVB//Events//EN', 'CALSCALE:GREGORIAN'];
+    list.forEach(function(e) {
+      var st = stamps(e);
+      var uid = st.start + '-' + e.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '@debvb.github.io';
+      lines.push('BEGIN:VEVENT', 'UID:' + uid, 'DTSTAMP:' + stamp,
+        st.allDay ? 'DTSTART;VALUE=DATE:' + st.start : 'DTSTART:' + st.start,
+        st.allDay ? 'DTEND;VALUE=DATE:'   + st.end   : 'DTEND:'   + st.end,
+        'SUMMARY:' + x(calTitle(e)));
+      if (calWhere(e)) lines.push('LOCATION:' + x(calWhere(e)));
+      lines.push('DESCRIPTION:' + x((e.notes ? e.notes + '\n\n' : '') + 'https://debvb.github.io/events.html'));
+      lines.push('END:VEVENT');
+    });
+    lines.push('END:VCALENDAR');
     return lines.join('\r\n') + '\r\n';
   }
 
-  // Delegated: the "Apple / Outlook" button downloads a one-event .ics file
+  // Delegated: the "Apple / Outlook" button downloads an .ics file (data-i lists the event indexes)
   document.addEventListener('click', function(ev) {
     var b = ev.target.closest('.ev-ics');
     if (!b) return;
-    var e = all[+b.getAttribute('data-i')];
-    if (!e) return;
+    var list = b.getAttribute('data-i').split(',').map(function(i) { return all[+i]; }).filter(Boolean);
+    if (!list.length) return;
+    var e = list[0];
     var a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([icsText(e)], { type: 'text/calendar;charset=utf-8' }));
+    a.href = URL.createObjectURL(new Blob([icsText(list)], { type: 'text/calendar;charset=utf-8' }));
     a.download = e.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.ics';
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function() { URL.revokeObjectURL(a.href); }, 2000);
@@ -243,6 +250,104 @@ css: events
       '</div></article>';
   }
 
+  // ── Repeats ─────────────────────────────────────────────────────
+  // The same event (type, title, time, place and notes all identical) on
+  // several dates in one month shows as ONE card: a weekly open gym or a week
+  // of practices reads as a single entry instead of a stack of identical
+  // cards. A gap of more than a week, a changed time or note, CANCELLED in the
+  // title, or a new month starts a new card. Matches are never merged.
+  var DAY = 86400000;
+  var RRULE_DAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+
+  function daysApart(a, b) { return Math.round(Math.abs(a.d - b.d) / DAY); }
+
+  /** A sorted list (either direction) → array of groups, each in that same order. */
+  function groupRepeats(list) {
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var open = {}, out = [];
+    list.forEach(function(e) {
+      if (e.key === 'match') { out.push([e]); return; }
+      var k = [e.key, e.title, e.time, e.endTime, e.place, e.address, e.notes,
+               e.d.getFullYear(), e.d.getMonth(), e.d < today].join('|');
+      var g = open[k], gap = g ? daysApart(e, g[g.length - 1]) : 0;
+      if (g && gap >= 1 && gap <= 7) { g.push(e); return; }
+      open[k] = [e]; out.push(open[k]);
+    });
+    return out;
+  }
+
+  /** "Tuesdays", "Tue & Thu", "Mon–Fri", "Mon, Wed & Fri" (weekdays listed Monday first). */
+  function daysText(dows) {
+    var order = dows.slice().sort(function(a, b) { return (a + 6) % 7 - (b + 6) % 7; });
+    if (order.length === 1) return _DOWL[order[0]] + 's';
+    var run = order.every(function(d, i) { return !i || (d + 6) % 7 === (order[i - 1] + 6) % 7 + 1; });
+    if (run && order.length >= 3) return _DOWS[order[0]] + '–' + _DOWS[order[order.length - 1]];
+    var names = order.map(function(d) { return _DOWS[d]; });
+    return names.slice(0, -1).join(', ') + ' & ' + names[names.length - 1];
+  }
+
+  /** How a group's dates repeat: pattern text, and whether it is regular enough for one RRULE. */
+  function repeatPattern(dates) {
+    var dows = [], have = {};
+    dates.forEach(function(e) {
+      if (dows.indexOf(e.d.getDay()) === -1) dows.push(e.d.getDay());
+      have[e.d.getDate()] = true;
+    });
+    // Days that fit the pattern but have no row, e.g. no practice the day before Thanksgiving
+    var missing = [], first = dates[0].d, last = dates[dates.length - 1].d;
+    for (var d = new Date(first); d <= last; d.setDate(d.getDate() + 1)) {
+      if (dows.indexOf(d.getDay()) !== -1 && !have[d.getDate()]) missing.push(new Date(d));
+    }
+    if (!missing.length) {
+      return { text: daysText(dows), regular: true,
+               rrule: 'FREQ=WEEKLY;BYDAY=' + dows.sort().map(function(d) { return RRULE_DAYS[d]; }).join(',') + ';COUNT=' + dates.length };
+    }
+    if (missing.length <= 2) {
+      return { text: daysText(dows) + ' except ' + missing.map(function(m) { return _MONS[m.getMonth()] + ' ' + m.getDate(); }).join(' & '),
+               regular: false };
+    }
+    return { text: 'Various days', regular: false };
+  }
+
+  function seriesHTML(g, past) {
+    var dates = g.slice().sort(function(a, b) { return a.d - b.d; });
+    var e = dates[0], last = dates[dates.length - 1], n = dates.length;
+    var pat = repeatPattern(dates);
+    var meta = [pat.text, timeText(e), e.place].filter(Boolean).map(esc).join(' &middot; ');
+    var actions = '';
+    if (!past) {
+      if (e.address) {
+        actions += '<a class="ev-btn" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&destination=' +
+          encodeURIComponent(e.address) + '">' + PIN + 'Directions</a>';
+      }
+      actions += '<span class="ev-add"><span class="ev-add-label">Add all ' + n + ' to calendar</span>' +
+        (pat.regular ? '<a class="ev-btn" target="_blank" rel="noopener noreferrer" href="' + esc(googleURL(e, pat.rrule)) + '">Google</a>' : '') +
+        '<button type="button" class="ev-btn ev-ics" data-i="' + dates.map(function(x) { return x.i; }).join(',') + '">' +
+        (pat.regular ? 'Apple / Outlook' : 'Apple / Outlook / Google') + '</button></span>';
+    }
+    var list = dates.map(function(x) {
+      return '<li>' + _DOWS[x.d.getDay()] + ', ' + _MONS[x.d.getMonth()] + ' ' + x.d.getDate() + '</li>';
+    }).join('');
+    return '<article class="ev-card ev-series ev-k-' + e.key + (past ? ' is-past' : '') + '">' +
+      '<div class="ev-date"><span class="ev-mon">' + _MONS[e.d.getMonth()].toUpperCase() + '</span>' +
+      '<span class="ev-daynum">' + e.d.getDate() + '</span>' +
+      '<span class="ev-dayend" aria-label="through ' + last.d.getDate() + '">–' + last.d.getDate() + '</span></div>' +
+      '<div class="ev-body">' +
+      '<div class="ev-top"><span class="ev-tag">' + esc(e.label) + '</span>' +
+      '<span class="ev-repeat">' + n + ' dates</span></div>' +
+      '<h3 class="ev-title">' + esc(e.title) + '</h3>' +
+      '<div class="ev-meta">' + meta + '</div>' +
+      (e.notes ? '<p class="ev-notes">' + esc(e.notes) + '</p>' : '') +
+      (actions ? '<div class="ev-actions">' + actions + '</div>' : '') +
+      '<details class="ev-dates"><summary>See all ' + n + ' dates</summary><ul>' + list + '</ul></details>' +
+      '</div></article>';
+  }
+
+  /** A group from groupRepeats → its card (a single event or a merged series). */
+  function groupHTML(g, past) {
+    return g.length > 1 ? seriesHTML(g, past) : cardHTML(g[0], past);
+  }
+
   function filtered() {
     return filter === 'all' ? all : all.filter(function(e) { return e.key === filter; });
   }
@@ -267,16 +372,16 @@ css: events
         ' on the calendar right now. New dates are posted here as soon as they are set.</p>';
     } else {
       var html = '', lastMonth = '';
-      upcoming.forEach(function(e) {
-        var m = _MONL[e.d.getMonth()] + ' ' + e.d.getFullYear();
+      groupRepeats(upcoming).forEach(function(g) {
+        var m = _MONL[g[0].d.getMonth()] + ' ' + g[0].d.getFullYear();
         if (m !== lastMonth) { html += '<h2 class="ev-month">' + m + '</h2>'; lastMonth = m; }
-        html += cardHTML(e, false);
+        html += groupHTML(g, false);
       });
       $('ev-list').innerHTML = html;
     }
 
     $('ev-past').hidden = !past.length;
-    $('ev-past-list').innerHTML = past.map(function(e) { return cardHTML(e, true); }).join('');
+    $('ev-past-list').innerHTML = groupRepeats(past).map(function(g) { return groupHTML(g, true); }).join('');
   }
 
   // ── Month view ──────────────────────────────────────────────────
@@ -330,7 +435,7 @@ css: events
     }
     $('ev-day').innerHTML = '<h2 class="ev-month">' + heading + '</h2>' +
       (show.length
-        ? show.map(function(e) { return cardHTML(e, e.d < today); }).join('')
+        ? groupRepeats(show).map(function(g) { return groupHTML(g, g[0].d < today); }).join('')
         : '<p class="ev-status ev-empty">No ' + filterNoun() + ' this month.</p>');
   }
 

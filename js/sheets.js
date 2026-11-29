@@ -66,7 +66,11 @@
      Address   – optional Google Maps destination → adds a Directions button
      Notes     – optional one-liner, e.g. Bring a water bottle and court shoes
 
-   One row per date — a weekly open gym is one row per week. Matches are NOT
+   One row per date — a weekly open gym is one row per week. Rows that are
+   identical apart from the date (same Title, Type, Time, EndTime, Location,
+   Address and Notes) show on the site as ONE entry, e.g. "Open Gym ·
+   Tuesdays · 6:00 PM", with a list of every date. Change a row's time or
+   note (or mark it CANCELLED) and that date shows separately. Matches are NOT
    entered here: events.html pulls them from the Schedule tab automatically.
    Past rows drop into the "Past events" list on their own; delete them
    whenever you like. To cancel, delete the row or put CANCELLED in the Title.
