@@ -80,10 +80,13 @@ Paragraphs and text inside black boxes have no shadow.
 
 | File | Use |
 |---|---|
-| `downingtown-east-volleyball-logo-cutout.png` | Menu bar, roster cards, open gym band (transparent background) |
-| `downingtown-east-volleyball-mark.png` | DE monogram without the word VOLLEYBALL |
-| `downingtown-east-volleyball-mark-print.png` | Black outline DE, used only in print |
+| `downingtown-east-de-logo.png` | **The Camcorder mark:** pixel-art DE in gold, tape blue and royal, with a hard black shadow. Menu bar, roster cards, tryouts band. Always add `image-rendering: pixelated` so it stays crisp when scaled. |
+| `downingtown-east-de-logo-print.png` | Black-ink version of the same mark, used only in print |
+| `downingtown-east-volleyball-mark.png` | Original DE monogram, used by the guide pages' menu and footer |
 | `downingtown-east-volleyball-logo.png` | Search results and structured data |
+
+The word VOLLEYBALL is not part of the mark on the website; the menu bar already
+says "Boys Volleyball" next to it.
 
 ## States and small touches
 
@@ -99,8 +102,8 @@ Paragraphs and text inside black boxes have no shadow.
 ## Print
 
 Every Camcorder page prints on white paper with black text and no shadows.
-Menus, footer, photos and the About panels are left out. A black DE mark and the
-team name are printed at the top. Use `.no-print` on anything else that should
+Menus, footer, photos and the About panels are left out. The black pixel DE mark,
+the team name and the web address are printed at the top. Use `.no-print` on anything else that should
 not print.
 
 ## What stays out of the website

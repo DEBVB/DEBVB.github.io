@@ -246,7 +246,7 @@ button:hover { color: var(--gold); }
   a { text-decoration: none !important; }
   .page-about { display: none; }
   .cc-print-head { display: flex !important; align-items: center; gap: 8pt; margin-bottom: 10pt; padding-bottom: 6pt; border-bottom: 2pt solid #000 !important; font-size: 13pt; text-transform: uppercase; }
-  .cc-print-head img { display: block !important; width: auto; height: 26pt; }
+  .cc-print-head img { display: block !important; width: auto; height: 26pt; image-rendering: pixelated; }
   .cc-print-url { margin-left: auto; text-transform: none; }
   h1, h2, h3 { break-after: avoid; }
   tr, li, article { break-inside: avoid; }
