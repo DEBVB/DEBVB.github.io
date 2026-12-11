@@ -1,30 +1,30 @@
 /* ── Coaches (coaches.html), Camcorder theme ─────────────────────── */
-.coaches-intro { max-width: 860px; font-size: 26px; line-height: 1.4; text-shadow: none; margin-bottom: 56px; }
-.coach-card { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px; align-items: start; margin-bottom: 64px; }
-.coach-card + .coach-card { padding-top: 56px; border-top: 1px solid var(--rule); }
-.coach-photo { position: sticky; top: 100px; background: var(--tape); }
+.coaches-intro { max-width: 53.75rem; font-size: 1.625rem; line-height: 1.4; text-shadow: none; margin-bottom: 3.5rem; }
+.coach-card { display: grid; grid-template-columns: 18.75rem minmax(0, 1fr); gap: 3rem; align-items: start; margin-bottom: 4rem; }
+.coach-card + .coach-card { padding-top: 3.5rem; border-top: 1px solid var(--rule); }
+.coach-photo { position: sticky; top: 6.25rem; background: var(--tape); }
 .coach-photo img { width: 100%; height: auto; display: block; filter: saturate(1.05) contrast(1.03); }
-.coach-role { color: var(--gold); text-transform: uppercase; font-size: 28px; }
-.coach-name { font-size: clamp(52px, 6vw, 84px); line-height: 0.95; text-transform: uppercase; color: var(--gold); text-shadow: var(--sh4); margin-bottom: 24px; }
-.bio-heading { font-size: 32px; text-transform: uppercase; padding-bottom: 6px; border-bottom: 2px solid var(--rule-strong); margin-bottom: 14px; text-shadow: var(--sh2); }
-.bio-sub { font-size: 28px; text-transform: uppercase; color: var(--gold); margin: 26px 0 8px; }
-.bio-text { font-size: 24px; line-height: 1.4; text-shadow: none; margin-bottom: 14px; max-width: 70ch; }
-.phil-list { list-style: none; margin: 8px 0 20px; }
-.phil-list li { position: relative; padding: 8px 0 8px 30px; border-bottom: 1px solid var(--rule); font-size: 24px; line-height: 1.35; text-shadow: none; }
-.phil-list li::before { content: '\25B6'; position: absolute; left: 0; top: 10px; color: var(--gold); font-size: 18px; }
+.coach-role { color: var(--gold); text-transform: uppercase; font-size: 1.75rem; }
+.coach-name { font-size: clamp(3.25rem, 6vw, 5.25rem); line-height: 0.95; text-transform: uppercase; color: var(--gold); text-shadow: var(--sh4); margin-bottom: 1.5rem; }
+.bio-heading { font-size: 2rem; text-transform: uppercase; padding-bottom: 0.375rem; border-bottom: 2px solid var(--rule-strong); margin-bottom: 0.875rem; text-shadow: var(--sh2); }
+.bio-sub { font-size: 1.75rem; text-transform: uppercase; color: var(--gold); margin: 1.625rem 0 0.5rem; }
+.bio-text { font-size: 1.5rem; line-height: 1.4; text-shadow: none; margin-bottom: 0.875rem; max-width: 70ch; }
+.phil-list { list-style: none; margin: 0.5rem 0 1.25rem; }
+.phil-list li { position: relative; padding: 0.5rem 0 0.5rem 1.875rem; border-bottom: 1px solid var(--rule); font-size: 1.5rem; line-height: 1.35; text-shadow: none; }
+.phil-list li::before { content: '\25B6'; position: absolute; left: 0; top: 0.625rem; color: var(--gold); font-size: 1.125rem; }
 .phil-list li strong { color: var(--gold); }
 
 @media (max-width: 900px) {
-  .coach-card { grid-template-columns: 200px minmax(0, 1fr); gap: 28px; }
+  .coach-card { grid-template-columns: 12.5rem minmax(0, 1fr); gap: 1.75rem; }
   .coach-photo { position: static; }
 }
 @media (max-width: 600px) {
-  .coaches-intro { font-size: 22px; margin-bottom: 36px; }
-  .coach-card { grid-template-columns: 1fr; gap: 18px; margin-bottom: 44px; }
-  .coach-card + .coach-card { padding-top: 40px; }
-  .coach-photo { max-width: 220px; }
-  .coach-name { font-size: 48px; }
-  .bio-text, .phil-list li { font-size: 21px; }
+  .coaches-intro { font-size: 1.375rem; margin-bottom: 2.25rem; }
+  .coach-card { grid-template-columns: 1fr; gap: 1.125rem; margin-bottom: 2.75rem; }
+  .coach-card + .coach-card { padding-top: 2.5rem; }
+  .coach-photo { max-width: 13.75rem; }
+  .coach-name { font-size: 3rem; }
+  .bio-text, .phil-list li { font-size: 1.3125rem; }
 }
 @media print {
   .coach-card { grid-template-columns: 1fr; }

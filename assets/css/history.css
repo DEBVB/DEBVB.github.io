@@ -2,60 +2,60 @@
    Loaded after schedule.css + news.css. */
 
 /* Intro + combined numbers */
-.hist-intro { max-width: 860px; margin-bottom: 48px; }
-.hist-intro h2 { font-size: clamp(36px, 4vw, 48px); line-height: 1; color: var(--gold); text-shadow: var(--sh3); margin-bottom: 14px; }
-.hist-intro p { font-size: 24px; line-height: 1.4; text-shadow: none; margin-bottom: 14px; }
-.hist-alltime { display: flex; flex-wrap: wrap; gap: 20px 56px; margin-top: 28px; }
+.hist-intro { max-width: 53.75rem; margin-bottom: 3rem; }
+.hist-intro h2 { font-size: clamp(2.25rem, 4vw, 3rem); line-height: 1; color: var(--gold); text-shadow: var(--sh3); margin-bottom: 0.875rem; }
+.hist-intro p { font-size: 1.5rem; line-height: 1.4; text-shadow: none; margin-bottom: 0.875rem; }
+.hist-alltime { display: flex; flex-wrap: wrap; gap: 1.25rem 3.5rem; margin-top: 1.75rem; }
 .hist-alltime[hidden] { display: none; }
 .ha-item { display: flex; flex-direction: column; }
-.ha-val { font-size: 72px; line-height: 0.9; color: var(--gold); text-shadow: var(--sh4); }
-.ha-key { color: var(--dim); text-transform: uppercase; font-size: 22px; margin-top: 4px; }
+.ha-val { font-size: 4.5rem; line-height: 0.9; color: var(--gold); text-shadow: var(--sh4); }
+.ha-key { color: var(--dim); text-transform: uppercase; font-size: 1.375rem; margin-top: 0.25rem; }
 
-.sec-head-rule { padding-bottom: 8px; border-bottom: 2px solid var(--rule-strong); font-size: 44px; color: var(--gold); text-shadow: var(--sh3); text-transform: uppercase; }
+.sec-head-rule { padding-bottom: 0.5rem; border-bottom: 2px solid var(--rule-strong); font-size: 2.75rem; color: var(--gold); text-shadow: var(--sh3); text-transform: uppercase; }
 
 /* Season list: one line per season */
 .seasons-grid { display: flex; flex-direction: column; }
-.season-card { display: grid; grid-template-columns: 120px 110px minmax(0, 1fr) auto; align-items: baseline; gap: 4px 24px; padding: 16px 0; border-bottom: 1px solid var(--rule); }
+.season-card { display: grid; grid-template-columns: 7.5rem 6.875rem minmax(0, 1fr) auto; align-items: baseline; gap: 0.25rem 1.5rem; padding: 1rem 0; border-bottom: 1px solid var(--rule); }
 .sc-top { display: contents; }
-.sc-year { font-size: 48px; line-height: 1; }
-.sc-record { font-size: 36px; color: var(--gold); text-shadow: var(--sh2); }
-.sc-finish { grid-column: 3; font-size: 26px; }
-.sc-note { grid-column: 3; color: var(--dim); font-size: 22px; text-shadow: none; }
+.sc-year { font-size: 3rem; line-height: 1; }
+.sc-record { font-size: 2.25rem; color: var(--gold); text-shadow: var(--sh2); }
+.sc-finish { grid-column: 3; font-size: 1.625rem; }
+.sc-note { grid-column: 3; color: var(--dim); font-size: 1.375rem; text-shadow: none; }
 .sc-more { grid-column: 4; grid-row: 1; text-transform: uppercase; }
 .sc-more::before { content: '\25B6\00a0'; color: var(--gold); }
 .season-card:hover .sc-year, .season-card:hover .sc-more { color: var(--gold); }
-.hist-loading { color: var(--dim); padding: 16px 0; }
+.hist-loading { color: var(--dim); padding: 1rem 0; }
 
 /* Empty / setup states */
-.hist-empty { padding: 20px 0; }
-.hist-empty p { font-size: 26px; }
-.hist-empty-sub { color: var(--dim); font-size: 22px !important; margin-top: 6px; text-shadow: none; }
+.hist-empty { padding: 1.25rem 0; }
+.hist-empty p { font-size: 1.625rem; }
+.hist-empty-sub { color: var(--dim); font-size: 1.375rem !important; margin-top: 0.375rem; text-shadow: none; }
 
 /* Season detail */
-.hist-back { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-bottom: 18px; text-transform: uppercase; font-size: 26px; }
+.hist-back { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; margin-bottom: 1.125rem; text-transform: uppercase; font-size: 1.625rem; }
 .hist-back::before { content: '\25C0'; color: var(--gold); }
-.hist-finish { font-size: 32px; }
-#season-detail .older-label { margin-top: 48px; margin-bottom: 4px; }
+.hist-finish { font-size: 2rem; }
+#season-detail .older-label { margin-top: 3rem; margin-bottom: 0.25rem; }
 #season-detail .sched-scroll { margin-top: 0; }
 
 /* Archived rosters */
-.hroster-group { font-size: 30px; text-transform: uppercase; margin: 22px 0 6px; }
+.hroster-group { font-size: 1.875rem; text-transform: uppercase; margin: 1.375rem 0 0.375rem; }
 .hroster-scroll { overflow-x: auto; }
-.hroster-table { width: 100%; border-collapse: collapse; min-width: 560px; font-size: 26px; }
-.hroster-table.has-stats { min-width: 860px; }
-.hroster-table th { color: var(--gold); text-transform: uppercase; font-weight: 400; text-align: left; font-size: 22px; padding: 6px 12px 6px 0; border-bottom: 2px solid var(--rule-strong); text-shadow: var(--sh2); }
-.hroster-table td { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--rule); }
-.hr-num { width: 56px; color: var(--gold); }
+.hroster-table { width: 100%; border-collapse: collapse; min-width: 35rem; font-size: 1.625rem; }
+.hroster-table.has-stats { min-width: 53.75rem; }
+.hroster-table th { color: var(--gold); text-transform: uppercase; font-weight: 400; text-align: left; font-size: 1.375rem; padding: 0.375rem 0.75rem 0.375rem 0; border-bottom: 2px solid var(--rule-strong); text-shadow: var(--sh2); }
+.hroster-table td { padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--rule); }
+.hr-num { width: 3.5rem; color: var(--gold); }
 .hr-ht, .hr-yr { color: var(--dim); white-space: nowrap; }
-.hr-st { text-align: center !important; width: 60px; }
+.hr-st { text-align: center !important; width: 3.75rem; }
 
 @media (max-width: 700px) {
-  .season-card { grid-template-columns: 84px minmax(0, 1fr); gap: 2px 14px; }
-  .sc-year { font-size: 38px; }
-  .sc-record { grid-column: 2; grid-row: 1; font-size: 30px; }
-  .sc-finish, .sc-note { grid-column: 2; font-size: 21px; }
-  .sc-note { font-size: 19px; }
+  .season-card { grid-template-columns: 5.25rem minmax(0, 1fr); gap: 2px 0.875rem; }
+  .sc-year { font-size: 2.375rem; }
+  .sc-record { grid-column: 2; grid-row: 1; font-size: 1.875rem; }
+  .sc-finish, .sc-note { grid-column: 2; font-size: 1.3125rem; }
+  .sc-note { font-size: 1.1875rem; }
   .sc-more { display: none; }
-  .ha-val { font-size: 56px; }
-  .hist-intro p { font-size: 21px; }
+  .ha-val { font-size: 3.5rem; }
+  .hist-intro p { font-size: 1.3125rem; }
 }

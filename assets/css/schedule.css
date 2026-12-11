@@ -4,10 +4,10 @@
    The next match is gold with a ▶ that sits outside the table, in the page
    padding, so it never pushes the date onto a second line. */
 .sched-scroll { overflow-x: auto; margin-left: calc(-1 * var(--pad)); padding-left: var(--pad); }
-.sched { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 32px; }
-.sched th, .sched td { padding: 14px 14px 14px 0; text-align: left; font-weight: 400; vertical-align: middle; white-space: nowrap; }
+.sched { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 2rem; }
+.sched th, .sched td { padding: 0.875rem 0.875rem 0.875rem 0; text-align: left; font-weight: 400; vertical-align: middle; white-space: nowrap; }
 .sched td { overflow: hidden; text-overflow: ellipsis; }
-.sched thead th { color: var(--gold); text-transform: uppercase; text-shadow: var(--sh2); padding-bottom: 10px; border-bottom: 2px solid var(--rule-strong); font-size: 28px; }
+.sched thead th { color: var(--gold); text-transform: uppercase; text-shadow: var(--sh2); padding-bottom: 0.625rem; border-bottom: 2px solid var(--rule-strong); font-size: 1.75rem; }
 .sched tbody th, .sched tbody td { border-bottom: 1px solid var(--rule); }
 .sched tbody tr:last-child th, .sched tbody tr:last-child td { border-bottom: 0; }
 .sched .s-date  { width: 18%; position: relative; }
@@ -20,26 +20,26 @@
 .s-res a { text-transform: uppercase; }
 .s-watch { color: var(--gold); }
 .sched .is-next th { color: var(--gold); text-shadow: var(--sh2); }
-.s-arrow { position: absolute; right: 100%; margin-right: 10px; top: 50%; transform: translateY(-50%); color: var(--gold); font-size: 26px; }
+.s-arrow { position: absolute; right: 100%; margin-right: 0.625rem; top: 50%; transform: translateY(-50%); color: var(--gold); font-size: 1.625rem; }
 .s-short { display: none; }
 .sched .cc-note { white-space: normal; text-align: left; }
 
 /* The record banner on an archived season (history.html) */
-.record-banner { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 56px; margin-bottom: 36px; }
-.record-banner-label { font-size: 26px; text-transform: uppercase; }
-.record-banner-val { font-size: clamp(72px, 9vw, 120px); line-height: 0.9; color: var(--gold); text-shadow: var(--sh4); }
+.record-banner { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem 3.5rem; margin-bottom: 2.25rem; }
+.record-banner-label { font-size: 1.625rem; text-transform: uppercase; }
+.record-banner-val { font-size: clamp(4.5rem, 9vw, 7.5rem); line-height: 0.9; color: var(--gold); text-shadow: var(--sh4); }
 .record-banner-divider { display: none; }
 
 @media (max-width: 900px) {
-  .sched { font-size: 26px; }
-  .sched thead th { font-size: 24px; }
+  .sched { font-size: 1.625rem; }
+  .sched thead th { font-size: 1.5rem; }
 }
 /* Phones: "4/13", "6:00p", no Where column ("vs" = home, "@" = away),
    and the Hudl/Directions links shortened */
 @media (max-width: 700px) {
-  .sched { font-size: 22px; }
-  .sched thead th { font-size: 20px; }
-  .sched th, .sched td { padding: 10px 10px 10px 0; }
+  .sched { font-size: 1.375rem; }
+  .sched thead th { font-size: 1.25rem; }
+  .sched th, .sched td { padding: 0.625rem 0.625rem 0.625rem 0; }
   .sched .s-res { padding-right: 0; }
   .s-long { display: none; }
   .s-short { display: inline; }
@@ -48,7 +48,7 @@
   .sched .s-time  { width: 17%; }
   .sched .s-opp   { width: auto; }
   .sched .s-res   { width: 24%; }
-  .s-arrow { font-size: 14px; margin-right: 2px; }
+  .s-arrow { font-size: 0.875rem; margin-right: 2px; }
 }
 
 /* Print: the whole schedule on white, nothing cut off */
