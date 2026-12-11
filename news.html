@@ -9,6 +9,7 @@ twitter_title: "News & Updates | Downingtown East Boys Volleyball"
 twitter_description: "Latest news and updates for Downingtown East Boys Volleyball."
 canonical: "https://debvb.github.io/news.html"
 css: news
+preload_json: "/photos/photos.json"
 ---
 
 <main id="main">
@@ -81,22 +82,21 @@ fetchSheet('News', function(err, rows) {
   }
 
   function toMs(dateStr) {
-    if (!dateStr) return 0;
-    var d = new Date(dateStr);
-    if (!isNaN(d)) return d.getTime();
-    var p = dateStr.split('-');
-    if (p.length === 3) return new Date(+p[0], +p[1]-1, +p[2]).getTime();
-    return 0;
+    var d = newsDate(dateStr);
+    return d ? d.getTime() : 0;
   }
   rows.sort(function(a, b) { return toMs(b.Date) - toMs(a.Date); });
 
-  var html = renderNewsExpanded(rows[0]);
-  if (rows.length > 1) {
-    html += '<div class="older-label">Previous Posts</div>';
-    for (var i = 1; i < rows.length; i++) {
-      html += renderNewsAccordion(rows[i]);
+  // Each post gets the Google Drive photos from its date (see js/sheets.js)
+  loadSitePhotos(function(photos) {
+    var html = renderNewsExpanded(rows[0], newsPhotos(rows[0], photos));
+    if (rows.length > 1) {
+      html += '<div class="older-label">Previous Posts</div>';
+      for (var i = 1; i < rows.length; i++) {
+        html += renderNewsAccordion(rows[i], newsPhotos(rows[i], photos));
+      }
     }
-  }
-  container.innerHTML = html;
+    container.innerHTML = html;
+  });
 });
 </script>

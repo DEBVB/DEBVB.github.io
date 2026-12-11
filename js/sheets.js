@@ -39,7 +39,7 @@
 
    ── News tab ────────────────────────────────────────────────────────────────
    Date | Title | Type | Opponent | SetsDE | SetsOpp | Kills | Assists |
-   Aces | Blocks | Digs | HitEff | Body | ShowOnHome
+   Aces | Blocks | Digs | HitEff | Body | ShowOnHome | Photos
 
      Type        – win | loss | info | new
      SetsDE      – DE sets won, e.g. 3
@@ -47,9 +47,17 @@
      HitEff      – e.g. +.312 or -.009
      Body        – plain-text body / caption (newlines become <br>)
      ShowOnHome  – yes  (leave blank to hide from homepage)
+     Photos      – optional. Blank = the Google Drive photos dated the same
+                   day as the post's Date. Put a different date (11/23), a
+                   few dates (11/23, 11/30) or a Drive folder name
+                   (East vs West) to show those photos instead; "none" for none.
 
    Most recent row (by Date) is shown expanded on news.html; older posts
    are in collapsible accordions. Only ShowOnHome=yes rows appear on index.html.
+   A post's photos show as a grid under it, and the newest home-page post uses
+   its first photo. Photos come from the "Volleyball Photos" Google Drive
+   folder (see README.md): name a folder with the date, e.g.
+   "2026-11-23 Open Gym", and its photos join that day's post.
 
    ── Events tab (events.html + "What's coming up" on the home page) ──────────
    Date | Title | Type | Time | EndTime | Location | Address | Notes
@@ -401,8 +409,155 @@ function _newsStats(row) {
   return html;
 }
 
+// ── Photos: photos/photos.json (built from Google Drive by a GitHub Action) ──
+
+var _sitePhotos = null, _sitePhotoWaiters = null;
+
+/** cb(list) with every site photo: {src, thumb?, alt, date?, album?, w?, h?}. */
+function loadSitePhotos(cb) {
+  if (_sitePhotos) { cb(_sitePhotos); return; }
+  if (_sitePhotoWaiters) { _sitePhotoWaiters.push(cb); return; }
+  _sitePhotoWaiters = [cb];
+  function done(list) {
+    _sitePhotos = list;
+    var waiting = _sitePhotoWaiters; _sitePhotoWaiters = null;
+    waiting.forEach(function(f) { f(list); });
+  }
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', '/photos/photos.json', true);
+  xhr.onload = function() {
+    var list = [];
+    if (xhr.status === 200) { try { list = JSON.parse(xhr.responseText) || []; } catch (e) {} }
+    done(list);
+  };
+  xhr.onerror = function() { done([]); };
+  xhr.send();
+}
+
+/**
+ * A News date as typed: 2026-11-23, 11/23/2026, 11/23, "November 23" or
+ * "Nov 23, 2026". With no year it is the latest such date not more than two
+ * weeks ahead, so a post from last fall still reads as last fall.
+ */
+function newsDate(str) {
+  str = (str || '').trim();
+  if (!str) return null;
+  var d = parseISODate(str), m, y = null, mo = null, day = null;
+  if (d && !isNaN(d)) return d;
+  if ((m = /^(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{2}|\d{4}))?$/.exec(str))) {
+    mo = +m[1]; day = +m[2]; y = m[3] ? (m[3].length === 2 ? 2000 + +m[3] : +m[3]) : null;
+  } else if ((m = /^([a-z]{3})[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?$/i.exec(str))) {
+    var i = _MONS.map(function(s) { return s.toLowerCase(); }).indexOf(m[1].toLowerCase());
+    if (i === -1) return null;
+    mo = i + 1; day = +m[2]; y = m[3] ? +m[3] : null;
+  } else {
+    d = new Date(str);
+    return isNaN(d) ? null : d;
+  }
+  if (y === null) {
+    var soon = new Date(); soon.setHours(0, 0, 0, 0); soon.setDate(soon.getDate() + 14);
+    y = soon.getFullYear();
+    if (new Date(y, mo - 1, day) > soon) y--;
+  }
+  d = new Date(y, mo - 1, day);
+  return (d.getMonth() === mo - 1) ? d : null;
+}
+
+function _isoDay(d) {
+  return d.getFullYear() + '-' + (d.getMonth() < 9 ? '0' : '') + (d.getMonth() + 1) + '-' +
+    (d.getDate() < 10 ? '0' : '') + d.getDate();
+}
+
+/** The photos that go with a News row (see the Photos column above). */
+function newsPhotos(row, photos) {
+  if (!photos || !photos.length) return [];
+  var spec = (row.Photos || '').trim();
+  if (/^(none|no|-)$/i.test(spec)) return [];
+  var wants = spec ? spec.split(/\s*[,;]\s*/) : [row.Date || ''];
+  var out = [], seen = {};
+  wants.forEach(function(w) {
+    if (!w) return;
+    var d = newsDate(w), iso = d ? _isoDay(d) : '', name = w.toLowerCase();
+    photos.forEach(function(p) {
+      var hit = iso ? p.date === iso
+                    : !!p.album && p.album.toLowerCase().indexOf(name) !== -1;
+      if (hit && !seen[p.src]) { seen[p.src] = 1; out.push(p); }
+    });
+  });
+  return out;
+}
+
+var NEWS_PHOTOS_SHOWN = 6;   // more than this → a "+N more photos" button
+
+/** Thumbnail grid for a post; each opens the full photo in a viewer. */
+function newsPhotosHTML(list) {
+  if (!list || !list.length) return '';
+  var extra = list.length - NEWS_PHOTOS_SHOWN;
+  return '<div class="np">' +
+    '<div class="np-grid">' + list.map(function(p, i) {
+      return '<button type="button" class="np-item" data-i="' + i + '" data-full="' + esc(p.src) + '"' +
+        (i >= NEWS_PHOTOS_SHOWN ? ' hidden' : '') + ' aria-label="Open photo ' + (i + 1) + ' of ' + list.length + '">' +
+        '<img src="' + esc(p.thumb || p.src) + '" alt="' + esc(p.alt || '') + '" loading="lazy" decoding="async"></button>';
+    }).join('') + '</div>' +
+    (extra > 0 ? '<button type="button" class="np-more cc-link">+ ' + extra + ' more photo' + (extra === 1 ? '' : 's') + '</button>' : '') +
+    '</div>';
+}
+
+/** One shared full-screen viewer for every photo grid on the page. */
+var _npBox = null, _npItems = [], _npAt = 0;
+function _npShow(i) {
+  _npAt = (i + _npItems.length) % _npItems.length;
+  var b = _npItems[_npAt], img = _npBox.querySelector('.np-box-img');
+  img.src = b.getAttribute('data-full');
+  img.alt = b.querySelector('img').alt;
+  _npBox.querySelector('.np-box-count').textContent = (_npAt + 1) + ' / ' + _npItems.length;
+  var many = _npItems.length > 1;
+  _npBox.querySelector('.np-box-prev').hidden = !many;
+  _npBox.querySelector('.np-box-next').hidden = !many;
+  if (many) new Image().src = _npItems[(_npAt + 1) % _npItems.length].getAttribute('data-full');
+}
+function _npOpen(btn) {
+  if (!_npBox) {
+    _npBox = document.createElement('dialog');
+    _npBox.className = 'np-box';
+    _npBox.setAttribute('aria-label', 'Photo viewer');
+    _npBox.innerHTML = '<img class="np-box-img" alt="">' +
+      '<div class="np-box-ctrl"><button type="button" class="np-box-prev">Prev</button>' +
+      '<span class="np-box-count"></span><button type="button" class="np-box-next">Next</button>' +
+      '<button type="button" class="np-box-close">Close</button></div>';
+    document.body.appendChild(_npBox);
+    _npBox.addEventListener('click', function(e) {
+      if (e.target.closest('.np-box-prev')) _npShow(_npAt - 1);
+      else if (e.target.closest('.np-box-next')) _npShow(_npAt + 1);
+      else if (e.target === _npBox || e.target.closest('.np-box-close')) _npBox.close();
+    });
+    _npBox.addEventListener('keydown', function(e) {
+      if (e.key === 'ArrowLeft') _npShow(_npAt - 1);
+      else if (e.key === 'ArrowRight') _npShow(_npAt + 1);
+    });
+    _npBox.addEventListener('close', function() {
+      _npBox.querySelector('.np-box-img').removeAttribute('src');
+    });
+  }
+  _npItems = Array.prototype.slice.call(btn.closest('.np-grid').querySelectorAll('.np-item'));
+  _npShow(_npItems.indexOf(btn));
+  _npBox.showModal();
+}
+document.addEventListener('click', function(e) {
+  var item = e.target.closest && e.target.closest('.np-item');
+  if (item) { _npOpen(item); return; }
+  var more = e.target.closest && e.target.closest('.np-more');
+  if (more) {
+    var grid = more.previousElementSibling;
+    grid.querySelectorAll('.np-item[hidden]').forEach(function(b) { b.hidden = false; });
+    more.remove();
+    var next = grid.querySelectorAll('.np-item')[NEWS_PHOTOS_SHOWN];
+    if (next) next.focus();
+  }
+});
+
 /** Render as expanded top post */
-function renderNewsExpanded(row) {
+function renderNewsExpanded(row, photos) {
   var type = (row.Type || 'info').toLowerCase();
   var meta = [fmtDateLong(row.Date)];
   if (row.Opponent) meta.push(esc(row.Opponent));
@@ -411,12 +566,12 @@ function renderNewsExpanded(row) {
   return '<div class="post">' +
     '<div class="post-top">' + _newsTag(type) + '<div class="post-title">' + esc(row.Title || '') + '</div></div>' +
     '<div class="post-date">' + meta.join(' &middot; ') + '</div>' +
-    '<div class="post-body">' + _newsStats(row) + (body ? '<p>' + body + '</p>' : '') + '</div>' +
+    '<div class="post-body">' + _newsStats(row) + (body ? '<p>' + body + '</p>' : '') + newsPhotosHTML(photos) + '</div>' +
     '</div>';
 }
 
 /** Render as collapsed accordion */
-function renderNewsAccordion(row) {
+function renderNewsAccordion(row, photos) {
   var type = (row.Type || 'info').toLowerCase();
   var metaShort = esc(fmtDateShort(row.Date)) +
     (row.SetsDE && row.SetsOpp ? ' &middot; ' + esc(row.SetsDE) + '&ndash;' + esc(row.SetsOpp) : '');
@@ -432,6 +587,7 @@ function renderNewsAccordion(row) {
     '<div class="acc-recap-meta">' + fmtDateLong(row.Date) + (row.Opponent ? ' &middot; ' + esc(row.Opponent) : '') + '</div>' +
     _newsStats(row) +
     (body ? '<div class="acc-body-text"><p>' + body + '</p></div>' : '') +
+    newsPhotosHTML(photos) +
     '</div></div>';
 }
 

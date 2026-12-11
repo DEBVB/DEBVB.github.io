@@ -1,9 +1,27 @@
-name: Regenerate photos.json
+name: Update photos
+
+# Pulls new photos from the team's Google Drive folder every hour, and
+# rebuilds photos/photos.json (slideshow + news photos) whenever photos change.
+#
+# One-time setup (Settings → Secrets and variables → Actions → New secret):
+#   DRIVE_API_KEY    Google Cloud API key with the Google Drive API enabled
+#   DRIVE_FOLDER_ID  the ID at the end of the Drive folder's URL
+# The Drive folder must be shared as "Anyone with the link can view".
+# Without the secrets, the Drive step is skipped and only photos committed to
+# photos/ are used, as before.
 
 on:
   push:
     paths:
       - 'photos/**'
+      - '.github/scripts/*photos*.py'
+  schedule:
+    - cron: '17 * * * *'   # every hour
+  workflow_dispatch:        # "Run workflow" button on the Actions tab
+
+concurrency:
+  group: update-photos
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -14,42 +32,34 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Generate photos.json
-        run: |
-          python3 - <<'PYEOF'
-          import os, json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
 
-          IMAGE_EXTS = {'.jpg', '.jpeg', '.png', '.gif', '.webp'}
-          photos_dir = 'photos'
-          manifest = os.path.join(photos_dir, 'photos.json')
-          DEFAULT_ALT = 'Downingtown East Cougars boys volleyball match action'
+      - name: Install image tools
+        run: pip install --quiet pillow pillow-heif
 
-          # Keep any alt text that was written by hand — only new photos get the default.
-          existing = {}
-          try:
-              with open(manifest) as f:
-                  for e in json.load(f):
-                      if e.get('src') and e.get('alt'):
-                          existing[e['src']] = e['alt']
-          except (OSError, ValueError):
-              pass
+      - name: Sync photos from Google Drive
+        env:
+          DRIVE_API_KEY: ${{ secrets.DRIVE_API_KEY }}
+          DRIVE_FOLDER_ID: ${{ secrets.DRIVE_FOLDER_ID }}
+        run: python3 .github/scripts/sync_drive_photos.py
 
-          entries = []
-          for fname in sorted(os.listdir(photos_dir), reverse=True):
-              ext = os.path.splitext(fname)[1].lower()
-              if ext in IMAGE_EXTS:
-                  src = f'/photos/{fname}'
-                  entries.append({'src': src, 'alt': existing.get(src, DEFAULT_ALT)})
+      - name: Build photos.json
+        run: python3 .github/scripts/build_photos_json.py
 
-          with open(manifest, 'w') as f:
-              json.dump(entries, f, indent=2)
-          print(f'Wrote {len(entries)} entries to photos/photos.json')
-          PYEOF
-
-      - name: Commit updated manifest
+      - name: Commit changes
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add photos/photos.json
-          git diff --cached --quiet || git commit -m "chore: regenerate photos.json [skip ci]"
-          git push
+          git add -A photos
+          if git diff --cached --quiet; then
+            echo "No photo changes."
+            exit 0
+          fi
+          git commit -m "chore: update photos from Google Drive [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase --quiet && git push && exit 0
+            sleep 5
+          done
+          exit 1

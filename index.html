@@ -125,7 +125,7 @@ preload_json: "/photos/photos.json"
 <section class="cc-wrap latest">
   <article class="recap" aria-labelledby="recap-title">
     <p class="recap-label" id="recap-label">Latest news</p>
-    <div class="recap-photo cc-grain">
+    <div class="recap-photo cc-grain" id="recap-photo">
       <img src="/photos/VB1.JPEG" alt="Cougars players huddle between sets" width="1600" height="1068" loading="lazy" decoding="async">
       <div class="final-box" id="recap-final" hidden></div>
     </div>
@@ -258,6 +258,7 @@ preload_json: "/photos/photos.json"
 </details>
 </main>
 
+<script src="/js/sheets.js?v={{ site.time | date: '%s' }}"></script>
 <script>
   // ── Photo slideshow: Prev · 3 / 9 · Pause · Next ─────────────────────────
   (function () {
@@ -321,16 +322,11 @@ preload_json: "/photos/photos.json"
       resetTimer();
     }
 
-    var xhr = new XMLHttpRequest();
-    xhr.open('GET', '/photos/photos.json', true);
-    xhr.onload = function () {
-      if (xhr.status === 200) { try { buildSlides(JSON.parse(xhr.responseText)); } catch (e) {} }
-    };
-    xhr.send();
+    // Google Drive photos (newest first), then any committed to photos/
+    loadSitePhotos(buildSlides);
   }());
 </script>
 
-<script src="/js/sheets.js?v={{ site.time | date: '%s' }}"></script>
 <script>
 var $ = function(id) { return document.getElementById(id); };
 
@@ -658,7 +654,7 @@ fetchSheet('News', function(err, rows) {
   }
   var posts = rows.filter(function(r) { return (r.ShowOnHome || '').toLowerCase() === 'yes'; });
   posts.sort(function(a, b) {
-    var da = rowDate(a), db = rowDate(b);
+    var da = newsDate(a.Date), db = newsDate(b.Date);
     return (db ? db.getTime() : 0) - (da ? da.getTime() : 0);
   });
   if (!posts.length) return;   // leave the evergreen copy in place
@@ -666,7 +662,7 @@ fetchSheet('News', function(err, rows) {
   var p = posts[0];
   var type = (p.Type || 'info').toLowerCase();
   var isResult = type === 'win' || type === 'loss';
-  var d = rowDate(p);
+  var d = newsDate(p.Date);
   $('recap-label').textContent = isResult ? 'Latest recap' : 'Latest news';
   $('recap-title').textContent = p.Title || '';
   $('recap-date').textContent  = [d ? fmtDateLong(p.Date) : '', p.Opponent].filter(Boolean).join(' · ');
@@ -675,7 +671,20 @@ fetchSheet('News', function(err, rows) {
   if (body.length > 240) body = body.slice(0, body.lastIndexOf(' ', 240)) + '…';
   $('recap-body').textContent = body;
   $('recap-body').hidden = !body;
-  $('recap-link').innerHTML = isResult ? '&#9654; Read the recap' : '&#9654; Full story';
+  var linkText = isResult ? '&#9654; Read the recap' : '&#9654; Full story';
+  $('recap-link').innerHTML = linkText;
+
+  // The post's own photos from Google Drive: the first one fronts the card
+  var recapRow = window._recapRow = p;
+  loadSitePhotos(function(all) {
+    if (window._recapRow !== recapRow) return;   // a newer sheet load took over
+    var pics = newsPhotos(p, all), img = document.querySelector('#recap-photo img');
+    if (!pics.length || !img) return;
+    img.src = pics[0].src;
+    img.alt = pics[0].alt || '';
+    if (pics[0].w && pics[0].h) { img.width = pics[0].w; img.height = pics[0].h; }
+    $('recap-link').innerHTML = linkText + ' &middot; ' + pics.length + ' photo' + (pics.length === 1 ? '' : 's');
+  });
 
   var fin = $('recap-final');
   if (isResult && p.SetsDE && p.SetsOpp) {
@@ -691,7 +700,7 @@ fetchSheet('News', function(err, rows) {
   var older = posts.slice(1, 4);
   $('home-posts').innerHTML = older.length
     ? '<p class="recap-more-k">Earlier</p>' + older.map(function(r) {
-        var od = rowDate(r);
+        var od = newsDate(r.Date);
         return '<a href="/news.html" class="mi"><span class="ar" aria-hidden="true">&#9654;</span>' +
           '<span class="mi-t">' + esc(r.Title || '') + '</span>' +
           (od ? '<span class="mi-d">' + _MONS[od.getMonth()] + ' ' + od.getDate() + '</span>' : '') + '</a>';
