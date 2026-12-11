@@ -16,7 +16,7 @@
 
 @media (max-width: 900px) {
   .coach-card { grid-template-columns: 12.5rem minmax(0, 1fr); gap: 1.75rem; }
-  .coach-photo { position: static; }
+  .coach-photo { position: relative; } /* not static: holds the grain overlay */
 }
 @media (max-width: 600px) {
   .coaches-intro { font-size: 1.375rem; margin-bottom: 2.25rem; }
