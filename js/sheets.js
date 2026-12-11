@@ -273,61 +273,65 @@ function schedLastResult(rows) {
   return schedPlayed(rows)[0] || null;
 }
 
-var _dirSVG = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">' +
-  '<path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>' +
-  '<circle cx="12" cy="9" r="2.5"/></svg>';
+var DE_HUDL_URL = 'https://fan.hudl.com/usa/pa/exton/organization/13507/downingtown-east-high-school/team/730061/boys-varsity-volleyball';
 
-function resultBadge(row) {
-  var type = (row.Type || '').toLowerCase();
-  var res  = (row.Result || '').toUpperCase();
-  var sc   = esc(row.Score || '').replace('-', '&ndash;');
-  if (type === 'scrim') return '<span class="badge badge-scrim">Scrim</span>';
-  if (res === 'W') return '<span class="badge badge-win">W ' + sc + '</span>';
-  if (res === 'L') return '<span class="badge badge-loss">L ' + sc + '</span>';
-  return '<span class="badge-upcoming">Upcoming</span>';
+/** <thead> for the one-line schedule table (schedule.html, history.html). */
+function scheduleHeadHTML() {
+  return '<thead><tr>' +
+    '<th scope="col" class="s-date">Date</th>' +
+    '<th scope="col" class="s-time">Time</th>' +
+    '<th scope="col" class="s-opp">Opponent</th>' +
+    '<th scope="col" class="s-where"><span class="s-long">Where</span><span class="s-short">H/A</span></th>' +
+    '<th scope="col" class="s-res">Result</th>' +
+    '</tr></thead>';
 }
 
-var _schedLastMonth = null;
+/**
+ * One schedule row, kept to a single line: a long opponent name is cut off
+ * with an ellipsis (the full name is in its title). opts.next marks the next
+ * match (gold, with a ▶ outside the table); opts.archive drops the links.
+ */
+function renderScheduleLine(row, opts) {
+  opts = opts || {};
+  var d = parseISODate(row.Date) || (row.Date ? new Date(row.Date) : null);
+  if (d && isNaN(d)) d = null;
+  var isHome = (row.Location || '').toLowerCase() === 'home';
+  var type   = (row.Type || '').toLowerCase();
+  var res    = (row.Result || '').toUpperCase();
+  var tag    = type === 'scrim' ? 'scrim' : type === 'playoff' ? 'playoff' : '';
+  var opp    = (isHome ? 'vs ' : '@ ') + (row.Opponent || 'TBD');
 
-function renderScheduleRow(row) {
-  var isHome  = (row.Location || '').toLowerCase() === 'home';
-  var addr    = row.Address || '';
-  var mapsURL = addr
-    ? 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(addr)
-    : '';
+  var dLong  = d ? _DOWS[d.getDay()] + ', ' + _MONS[d.getMonth()] + ' ' + d.getDate() : esc(row.Date || 'TBA');
+  var dShort = d ? (d.getMonth() + 1) + '/' + d.getDate() : dLong;
+  var mins   = parseClock(row.Time);
+  var tShort = mins == null ? esc(row.Time || 'TBA')
+             : ((Math.floor(mins / 60) % 12) || 12) + ':' + _pad2(mins % 60) + (mins < 720 ? 'a' : 'p');
 
-  // Month separator row when the month changes between games
-  var sepHTML   = '';
-  var dateParts = (row.Date || '').split('-');
-  var rowMonth  = dateParts.length === 3 ? (+dateParts[1] - 1) : -1;
-  if (rowMonth !== -1 && rowMonth !== _schedLastMonth) {
-    if (_schedLastMonth !== null) {
-      sepHTML = '<tr class="row-month-sep"><td colspan="4">' +
-        '&#8212;&nbsp;&nbsp;' + _MONL[rowMonth].toUpperCase() + '&nbsp;&nbsp;&#8212;' +
-        '</td></tr>';
-    }
-    _schedLastMonth = rowMonth;
+  var result = '';
+  if (res === 'W' || res === 'L') {
+    result = '<span class="s-' + res.toLowerCase() + '">' + res + '</span>' +
+      (row.Score ? ' ' + esc(row.Score).replace('-', '&ndash;') : '');
+  } else if (!opts.archive && opts.next) {
+    result = '<a class="s-watch" href="' + DE_HUDL_URL + '" target="_blank" rel="noopener noreferrer">' +
+      '&#9654; Watch<span class="s-long"> on Hudl</span></a>';
+  } else if (!opts.archive && row.Address) {
+    result = '<a href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(row.Address) +
+      '" target="_blank" rel="noopener noreferrer" title="' + esc(row.Address) + '">' +
+      '<span class="s-long">Directions</span><span class="s-short">Map</span> &#9654;</a>';
   }
 
-  // Home/Away pill badge
-  var haPill = isHome
-    ? '<span class="ha-pill ha-pill-home">Home</span>'
-    : '<span class="ha-pill ha-pill-away">Away</span>';
-
-  // Directions link below opponent name (only when address provided)
-  var venueHTML = addr
-    ? '<span class="opp-venue"><a class="dir-btn" href="' + mapsURL +
-      '" target="_blank" rel="noopener noreferrer">' + _dirSVG + 'Directions</a></span>'
-    : '';
-
-  var oppInner = (row.Opponent ? esc(row.Opponent) : '&mdash;') + haPill + venueHTML;
-
-  return sepHTML +
-    '<tr class="' + (isHome ? 'row-home' : 'row-away') + '">' +
-    '<td class="td-date">'     + esc(fmtDateShort(row.Date)) + '</td>' +
-    '<td class="td-opponent">' + oppInner + '</td>' +
-    '<td class="td-time">'     + (row.Time ? esc(row.Time) : '&mdash;') + '</td>' +
-    '<td class="td-result">'   + resultBadge(row) + '</td>' +
+  return '<tr' + (opts.next ? ' class="is-next"' : '') + '>' +
+    '<th scope="row" class="s-date">' +
+      (opts.next ? '<span class="s-arrow" aria-hidden="true">&#9654;</span>' : '') +
+      '<span class="s-long">' + dLong + '</span><span class="s-short">' + dShort + '</span>' +
+      (opts.next ? '<span class="sr-only"> (next match)</span>' : '') + '</th>' +
+    '<td class="s-time"><span class="s-long">' + (row.Time ? esc(row.Time) : 'TBA') + '</span>' +
+      '<span class="s-short">' + tShort + '</span></td>' +
+    '<td class="s-opp" title="' + esc(opp + (tag ? ' · ' + tag : '')) + '">' + esc(opp) +
+      (tag ? ' <span class="s-tag">&middot; ' + tag + '</span>' : '') + '</td>' +
+    '<td class="s-where"><span class="s-long">' + (isHome ? 'Home' : 'Away') + '</span>' +
+      '<span class="s-short">' + (isHome ? 'H' : 'A') + '</span></td>' +
+    '<td class="s-res">' + result + '</td>' +
     '</tr>';
 }
 
@@ -390,9 +394,9 @@ function _newsStats(row) {
         '</div><div class="stat-label">' + s.key + '</div></div>';
     }).join('') + '</div>';
   if (row.HitEff) {
-    html += '<div class="hit-eff">Hit Eff. <strong style="color:var(--navy)">' + esc(row.HitEff) + '</strong></div>';
+    html += '<div class="hit-eff">Hit Eff. <strong>' + esc(row.HitEff) + '</strong></div>';
   } else {
-    html += '<div style="margin-bottom:14px"></div>';
+    html += '<div class="stat-gap"></div>';
   }
   return html;
 }
@@ -429,53 +433,6 @@ function renderNewsAccordion(row) {
     _newsStats(row) +
     (body ? '<div class="acc-body-text"><p>' + body + '</p></div>' : '') +
     '</div></div>';
-}
-
-/** Render the most recent post as a full-width navy hero block */
-function renderHeroAnnouncement(row) {
-  var type     = (row.Type || 'info').toLowerCase();
-  var sc       = (row.SetsDE && row.SetsOpp)
-    ? (type === 'win' ? 'W ' : 'L ') + esc(row.SetsDE) + '&ndash;' + esc(row.SetsOpp) : '';
-  var tagCls   = type === 'win' ? 'tag-win' : type === 'loss' ? 'tag-loss' : type === 'new' ? 'tag-new' : 'tag-info';
-  var tagLabel = sc || (type === 'win' ? 'Win' : type === 'loss' ? 'Loss' : 'New');
-  var fullBody = (row.Body || '').replace(/\n/g, ' ').trim();
-  var snippet  = fullBody.length > 220
-    ? esc(fullBody.slice(0, fullBody.lastIndexOf(' ', 220))) + '&hellip;'
-    : esc(fullBody);
-  return '<div class="fp-eye">' +
-      '<span class="fp-live">Latest</span>' +
-      '<span class="tag ' + tagCls + '">' + tagLabel + '</span>' +
-      '<span class="fp-date">' + fmtDateLong(row.Date) + (row.Opponent ? ' &middot; ' + esc(row.Opponent) : '') + '</span>' +
-    '</div>' +
-    '<h3 class="fp-title">' + esc(row.Title || '') + '</h3>' +
-    (snippet ? '<p class="fp-body">' + snippet + '</p>' : '') +
-    '<a href="/news.html" class="fp-link">Full story &rarr;</a>';
-}
-
-/** Render a compact announcement card for the homepage */
-function renderHomeAnnouncement(row) {
-  var type = (row.Type || 'info').toLowerCase();
-  var sc = (row.SetsDE && row.SetsOpp)
-    ? (type === 'win' ? 'W ' : 'L ') + esc(row.SetsDE) + '&ndash;' + esc(row.SetsOpp) : '';
-  var tagCls  = type === 'win' ? 'tag-win' : type === 'loss' ? 'tag-loss' : type === 'new' ? 'tag-new' : 'tag-info';
-  var cardCls = type === 'win' ? ' post-win' : type === 'loss' ? ' post-loss' : '';
-  var tagLabel = sc || (type === 'new' ? 'New' : type === 'info' ? 'Info' : 'New');
-
-  // Truncate body to 120 chars at a word boundary
-  var fullBody = (row.Body || '').replace(/\n/g, ' ').trim();
-  var snippet  = fullBody.length > 120
-    ? esc(fullBody.slice(0, fullBody.lastIndexOf(' ', 120))) + '&hellip;'
-    : esc(fullBody);
-  var bodyHTML = snippet
-    ? snippet + ' <a href="/news.html" style="white-space:nowrap">Full story &rarr;</a>'
-    : '<a href="/news.html" style="white-space:nowrap">Full story &rarr;</a>';
-
-  return '<div class="post' + cardCls + '">' +
-    '<div class="post-top"><span class="tag ' + tagCls + '">' + tagLabel + '</span>' +
-    '<div class="post-title">' + esc(row.Title || '') + '</div></div>' +
-    '<div class="post-date">' + fmtDateLong(row.Date) + (row.Opponent ? ' &middot; ' + esc(row.Opponent) : '') + '</div>' +
-    '<div class="post-body" style="font-size:13px;color:var(--muted);line-height:1.6;">' + bodyHTML + '</div>' +
-    '</div>';
 }
 
 // ── Events helpers (events.html + home page "What's coming up") ───────────────
@@ -629,4 +586,54 @@ function eventsUpcoming(events) {
   var today = new Date(); today.setHours(0, 0, 0, 0);
   return events.filter(function(e) { return e.d >= today; })
     .sort(function(a, b) { return eventSortValue(a) - eventSortValue(b); });
+}
+
+// ── Add-to-calendar for matches (schedule.html + the home page hero) ─────────
+
+function _pad2(n) { return (n < 10 ? '0' : '') + n; }
+function _icsLocal(d) {
+  return d.getFullYear() + _pad2(d.getMonth() + 1) + _pad2(d.getDate()) + 'T' + _pad2(d.getHours()) + _pad2(d.getMinutes()) + '00';
+}
+function _icsEscape(s) { return String(s).replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\r?\n/g, '\\n'); }
+
+/** Schedule rows → the text of one .ics file (two hours per match, all-day when no time). */
+function schedICS(rows) {
+  var now = new Date();
+  var stamp = now.getUTCFullYear() + _pad2(now.getUTCMonth() + 1) + _pad2(now.getUTCDate()) + 'T' +
+              _pad2(now.getUTCHours()) + _pad2(now.getUTCMinutes()) + _pad2(now.getUTCSeconds()) + 'Z';
+  var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DEBVB//Schedule//EN', 'CALSCALE:GREGORIAN'];
+  rows.forEach(function(r) {
+    var d = parseISODate(r.Date);
+    if (!d || isNaN(d)) return;
+    var isHome = (r.Location || '').toLowerCase() === 'home';
+    var where  = r.Address || (isHome ? DE_GYM_ADDRESS : '');
+    var mins   = parseClock(r.Time);
+    var start, end;
+    if (mins == null) {
+      var nextDay = new Date(d); nextDay.setDate(nextDay.getDate() + 1);
+      start = 'DTSTART;VALUE=DATE:' + _icsLocal(d).slice(0, 8);
+      end   = 'DTEND;VALUE=DATE:'   + _icsLocal(nextDay).slice(0, 8);
+    } else {
+      var s = new Date(d); s.setMinutes(mins);
+      start = 'DTSTART:' + _icsLocal(s);
+      end   = 'DTEND:'   + _icsLocal(new Date(s.getTime() + 2 * 3600000));
+    }
+    lines.push('BEGIN:VEVENT',
+      'UID:' + r.Date + '-' + (r.Opponent || 'tbd').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '@debvb.github.io',
+      'DTSTAMP:' + stamp, start, end,
+      'SUMMARY:' + _icsEscape('DE Boys Volleyball ' + (isHome ? 'vs. ' : '@ ') + (r.Opponent || 'TBD')));
+    if (where) lines.push('LOCATION:' + _icsEscape(where));
+    lines.push('DESCRIPTION:' + _icsEscape('https://debvb.github.io/schedule.html'), 'END:VEVENT');
+  });
+  lines.push('END:VCALENDAR');
+  return lines.join('\r\n') + '\r\n';
+}
+
+/** Save `text` as a .ics download. */
+function downloadICS(text, filename) {
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/calendar;charset=utf-8' }));
+  a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function() { URL.revokeObjectURL(a.href); }, 2000);
 }

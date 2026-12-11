@@ -80,188 +80,124 @@ preload_json: "/photos/photos.json"
 
 <main id="main">
 
-<!-- ═══ MATCHDAY HERO — the next match, over the photo slideshow ══════════ -->
-<section class="matchday" aria-labelledby="home-title">
-  <div class="mast-slides" id="mast-slides">
-    <!-- Slides loaded dynamically from /photos/photos.json -->
-  </div>
-  <div class="mast-overlay"></div>
-  <div class="mast-dots" id="mast-dots">
-    <button type="button" class="mast-pause" id="mast-pause" aria-label="Pause slideshow" aria-pressed="false" hidden>
-      <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-    </button>
-  </div>
-
-  <div class="md-inner">
-    <div class="md-main">
-      <div class="md-lockup">
-        <img src="/downingtown-east-volleyball-mark.png" alt="" class="md-mark" width="106" height="116">
-        <h1 class="md-title" id="home-title"><span class="md-school">Downingtown East</span> <span class="md-sport">Boys Volleyball</span></h1>
-      </div>
-      <!-- Static copy below is the no-data state; the Schedule tab swaps in the
-           next match, the off-season, or the end of the season. -->
-      <div class="md-kicker"><span id="md-kicker">Exton, PA · Ches-Mont League · PIAA District 1</span><span class="md-kicker-count" id="md-kicker-count"></span></div>
-      <p class="md-headline" id="md-headline">Home of the Cougars</p>
-      <div class="md-details" id="md-details">
-        <span class="md-detail">Varsity &amp; JV schedules, scores, roster, and program history.</span>
-      </div>
-      <div class="md-actions" id="md-actions">
-        <a href="/schedule.html" class="btn-solid">Schedule &amp; Scores</a>
-        <a href="/roster.html" class="btn-ghost">Meet the Team</a>
+<!-- ═══ HERO — photo slideshow with the black title box ═══════════════════
+     The box changes with the season: next match, game day, a final score
+     the day after, or (off-season) open gym and tryouts. The static copy
+     below is what shows before the sheet loads. -->
+<section class="hero cc-grain" aria-labelledby="home-title">
+  <div class="hero-slides" id="mast-slides"></div>
+  <div class="cc-wrap hero-inner">
+    <div class="hero-box" id="hero-box">
+      <h1 class="hero-site" id="home-title">Downingtown East Boys Volleyball</h1>
+      <p class="hero-kicker"><span id="md-kicker">Exton, PA · Ches-Mont League · PIAA District 1</span><span id="md-kicker-count"></span></p>
+      <div class="hero-headline" id="md-headline">Home of the Cougars</div>
+      <div class="hero-lines" id="md-details"><span>Varsity &amp; JV schedules, scores, roster and program history.</span></div>
+      <div class="cc-links-row hero-actions" id="md-actions">
+        <a href="/schedule.html" class="cc-link cc-link-main">&#9654; Schedule &amp; scores</a>
+        <a href="/roster.html" class="cc-link">Meet the team</a>
       </div>
     </div>
-
-    <div class="md-count" id="md-count" hidden>
-      <span class="md-count-label" id="md-count-label">First serve in</span>
-      <span class="md-count-val"><span class="md-count-num" id="md-count-num"></span> <span class="md-count-unit" id="md-count-unit"></span></span>
-      <span class="md-count-then" id="md-count-then"></span>
+    <div class="hero-ctrl" id="hero-ctrl" hidden>
+      <button type="button" id="mast-prev" aria-label="Previous photo">Prev</button>
+      <span id="mast-count"></span>
+      <button type="button" id="mast-pause" aria-pressed="false" aria-label="Pause slideshow">Pause</button>
+      <button type="button" id="mast-next" aria-label="Next photo">Next</button>
     </div>
   </div>
 </section>
 
-<!-- ═══ RESULTS RAIL — record · last five ════════════════════════════════ -->
-<section class="rail" aria-labelledby="rail-key">
-  <div class="rail-inner">
-    <div class="rail-record">
-      <h2 class="rail-key" id="rail-key">Season Record</h2>
-      <div class="rail-num" id="rail-num">&mdash;</div>
-      <div class="rail-note" id="rail-note">Varsity, regular season</div>
+<!-- ═══ RECORD + RECENT RESULTS — tape-blue band ══════════════════════════ -->
+<section class="cc-band rec" aria-labelledby="rail-key">
+  <div class="cc-wrap rec-inner">
+    <div class="rec-main">
+      <h2 class="rec-key" id="rail-key">Season record</h2>
+      <p class="rec-num" id="rail-num">&mdash;</p>
+      <p class="rec-note" id="rail-note">Varsity, regular season</p>
     </div>
-    <div class="rail-div" aria-hidden="true"></div>
-    <div class="rail-form">
-      <div class="rail-form-head">
-        <span class="rail-key" id="rail-form-key">Last five</span>
-        <a href="/schedule.html" class="sec-more" id="rail-form-link">All results &rarr;</a>
-      </div>
-      <div class="rail-chips" id="rail-chips"><p class="rail-quiet">Results land here after every match.</p></div>
+    <div class="rec-list">
+      <div class="cc-list-head"><h2 class="rec-list-title" id="rail-form-key">Recent results</h2><a href="/schedule.html" id="rail-form-link">All results &#9654;</a></div>
+      <div class="rec-rows" id="rail-chips"><p class="rec-quiet">Results land here after every match.</p></div>
     </div>
-    <p class="rail-last" id="rail-last" aria-hidden="true"></p>
   </div>
 </section>
 
-<!-- ═══ LATEST RECAP · NEXT THREE ═════════════════════════════════════════ -->
-<section class="latest" aria-labelledby="latest-heading">
-  <div class="home-wrap latest-inner">
-    <div class="latest-main">
-      <div class="sec-head sec-head-row">
-        <div>
-          <div class="sec-kicker">Latest</div>
-          <h2 class="sec-title" id="latest-heading">News &amp; Recaps</h2>
-        </div>
-        <a href="/news.html" class="sec-more">All news &rarr;</a>
-      </div>
-
-      <article class="recap-card">
-        <div class="recap-photo" role="img" aria-label="Cougars players huddle between sets"></div>
-        <div id="feat-post" class="recap-body">
-          <div class="fp-eye">
-            <span class="fp-date">Cougars Volleyball · Exton, PA</span>
-          </div>
-          <h3 class="fp-title">Cougars Boys Volleyball</h3>
-          <p class="fp-body">Downingtown East plays its season in the spring — tryouts open in early
-          March, and match recaps land here after every match. In the meantime, the
-          <a href="/schedule.html">schedule</a>, <a href="/roster.html">roster</a>, and
-          <a href="/history.html">season archives</a> are all up to date.</p>
-          <a href="/news.html" class="fp-link">See all news &rarr;</a>
-        </div>
-      </article>
-
-      <!-- Earlier posts. Stays empty (and hidden) when there is at most one
-           announcement — the recap card above carries it. -->
-      <div id="home-posts"></div>
+<!-- ═══ LATEST RECAP + COMING UP ══════════════════════════════════════════ -->
+<section class="cc-wrap latest">
+  <article class="recap" aria-labelledby="recap-title">
+    <p class="recap-label" id="recap-label">Latest news</p>
+    <div class="recap-photo cc-grain">
+      <img src="/photos/VB1.JPEG" alt="Cougars players huddle between sets" width="1600" height="1068" loading="lazy" decoding="async">
+      <div class="final-box" id="recap-final" hidden></div>
     </div>
+    <h2 class="recap-title" id="recap-title">Cougars Boys Volleyball</h2>
+    <p class="recap-date" id="recap-date">Exton, PA</p>
+    <p class="recap-body" id="recap-body">Downingtown East plays its season in the spring. Tryouts open in early
+    March, and match recaps land here after every match. In the meantime, the
+    <a href="/schedule.html">schedule</a>, <a href="/roster.html">roster</a> and
+    <a href="/history.html">season archives</a> are all up to date.</p>
+    <a href="/news.html" class="cc-link" id="recap-link">&#9654; All news</a>
+    <!-- Earlier posts; stays empty when there is at most one -->
+    <div class="recap-more" id="home-posts"></div>
+  </article>
 
-    <aside class="upcoming" aria-labelledby="upcoming-heading">
-      <div class="sec-head">
-        <div class="sec-kicker">Calendar</div>
-        <h2 class="sec-title" id="upcoming-heading">What&rsquo;s Coming Up</h2>
+  <aside class="upcoming" aria-labelledby="up-title">
+    <h2 class="cc-h2" id="up-title">Coming up</h2>
+    <p class="up-sub">Matches and events</p>
+    <ol class="up-list" id="up-list">
+      <li class="up-empty">Open gyms, tryouts and match dates post here as soon as they are set.</li>
+    </ol>
+    <div class="cc-links-row">
+      <a href="/events.html" class="cc-link">&#9654; All events</a>
+      <a href="/schedule.html" class="cc-link">&#9654; Full schedule</a>
+    </div>
+  </aside>
+</section>
+
+<!-- ═══ WANT TO PLAY — open gym from the Events tab, else tryouts ═════════ -->
+<section class="cc-band play" aria-labelledby="play-title">
+  <div class="cc-wrap play-inner">
+    <div class="play-main">
+      <p class="play-k">Want to play?</p>
+      <h2 class="play-title" id="play-title">Tryouts</h2>
+      <p class="play-line" id="play-when"><span class="play-arrow" aria-hidden="true">&#9654;</span> Early March · open to every DE student</p>
+      <p class="play-line play-where" id="play-where">No club experience required</p>
+      <div class="cc-links-row play-links" id="play-links">
+        <a href="https://www.remind.com/join/boysdevb" target="_blank" rel="noopener noreferrer" class="cc-link cc-link-main">&#9654; Get on the list (Remind)</a>
+        <a href="https://instagram.com/deastboysvb" target="_blank" rel="noopener noreferrer" class="cc-link">DM @deastboysvb</a>
+        <a href="/events.html#tryouts" class="cc-link" id="play-more">Tryout info</a>
       </div>
-      <div class="up-card">
-        <ol class="up-list" id="up-list">
-          <li class="up-empty">Open gyms, tryouts, and match dates post here as soon as they are set.</li>
-        </ol>
-        <a href="/events.html" class="up-foot">All events &rarr;</a>
-      </div>
-    </aside>
+    </div>
+    <img src="/downingtown-east-volleyball-logo-cutout.png" alt="" class="play-logo" width="210" height="216" loading="lazy" decoding="async">
   </div>
 </section>
 
-<!-- ═══ HUB GRID — everything that isn't match content ══════════════════ -->
-<section class="hub" aria-labelledby="hub-heading">
-  <div class="home-wrap">
-    <div class="sec-head">
-      <div class="sec-kicker">Around the Program</div>
-      <h2 class="sec-title" id="hub-heading">Team, Guides &amp; More</h2>
-    </div>
-
-    <div class="hub-row">
-      <a href="/roster.html" class="hub-tile hub-narrow hub-roster">
-        <img src="/photos/IMG_5919.jpeg" alt="" loading="lazy" decoding="async" width="1600" height="1067">
-        <span class="hub-tile-body">
-          <span class="hub-tile-title">Roster</span>
-          <span class="hub-tile-sub">Varsity &amp; JV, with season stats</span>
-        </span>
-      </a>
-
-      <a href="/coaches.html" class="hub-tile hub-narrow hub-coaches">
-        <span class="hub-faces">
-          <img src="/grant-shieh-downingtown-east-volleyball-head-coach.jpeg" alt="" loading="lazy" decoding="async" width="64" height="64">
-          <img src="/chris-damore-downingtown-east-volleyball-assistant-coach.jpg" alt="" loading="lazy" decoding="async" width="64" height="64">
-        </span>
-        <span class="hub-tile-body">
-          <span class="hub-tile-title">Coaches</span>
-          <span class="hub-tile-sub">Grant Shieh &amp; Chris D'Amore</span>
-        </span>
-      </a>
-
-      <section class="hub-tile hub-wide hub-guides" aria-labelledby="guides-heading">
-        <div>
-          <span class="hub-label">Learn the game</span>
-          <h3 id="guides-heading">Volleyball guides</h3>
-        </div>
-        <div class="hub-guide-links">
-          <a href="/volleyball-scoring-guide.html" class="hub-guide hub-guide-lead">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><rect x="9" y="2.5" width="6" height="3" rx="1"/><line x1="9" y1="10" x2="15" y2="10"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
-            Score sheet guide
-          </a>
-          <a href="/volleyball-rotations-explained.html" class="hub-guide">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><polyline points="20 4 20 9 15 9"/></svg>
-            Rotations explained
-          </a>
-          <a href="/libero-rules-volleyball.html" class="hub-guide">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3l-4 3 2 4 2-1v12h8V9l2 1 2-4-4-3c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z"/></svg>
-            Libero rules
-          </a>
-          <a href="/piaa-volleyball-rules.html" class="hub-guide">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6"/><line x1="5" y1="10" x2="5" y2="18"/><line x1="10" y1="10" x2="10" y2="18"/><line x1="14" y1="10" x2="14" y2="18"/><line x1="19" y1="10" x2="19" y2="18"/><line x1="3" y1="20" x2="21" y2="20"/></svg>
-            PIAA rules &amp; scoring
-          </a>
-        </div>
-      </section>
-    </div>
-
-    <div class="hub-links">
-      <a href="https://instagram.com/deastboysvb" target="_blank" rel="noopener noreferrer" class="hub-link">
-        <span class="hub-link-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span>
-        <span class="hub-link-txt"><strong>Instagram</strong><small>@deastboysvb</small></span>
-      </a>
-      <a href="https://www.remind.com/join/boysdevb" target="_blank" rel="noopener noreferrer" class="hub-link">
-        <span class="hub-link-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span>
-        <span class="hub-link-txt"><strong>Join Remind</strong><small>Team announcements</small></span>
-      </a>
-      <a href="https://fan.hudl.com/usa/pa/exton/organization/13507/downingtown-east-high-school/team/730061/boys-varsity-volleyball" target="_blank" rel="noopener noreferrer" class="hub-link">
-        <span class="hub-link-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg></span>
-        <span class="hub-link-txt"><strong>Hudl</strong><small>Streams &amp; highlights</small></span>
-      </a>
-      <a href="https://www.maxpreps.com/pa/exton/downingtown-east-cougars/volleyball/boys/" target="_blank" rel="noopener noreferrer" class="hub-link">
-        <span class="hub-link-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="20" x2="6" y2="12"/><line x1="12" y1="20" x2="12" y2="5"/><line x1="18" y1="20" x2="18" y2="9"/></svg></span>
-        <span class="hub-link-txt"><strong>MaxPreps</strong><small>Stats &amp; standings</small></span>
-      </a>
-      <a href="/donate.html" class="hub-link hub-link-donate">
-        <span class="hub-link-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span>
-        <span class="hub-link-txt"><strong>Donate</strong><small>Venmo @DECougarsVB</small></span>
-      </a>
-    </div>
+<!-- ═══ THE PROGRAM — link lists ══════════════════════════════════════════ -->
+<section class="cc-wrap program" aria-labelledby="program-title">
+  <h2 class="cc-h2" id="program-title">The program</h2>
+  <p class="program-sub">Exton, PA · Ches-Mont League · PIAA District 1</p>
+  <div class="program-cols">
+    <nav class="menu" aria-label="Team">
+      <h3 class="menu-head">Team</h3>
+      <a href="/roster.html" class="mi"><span class="ar" aria-hidden="true">&#9654;</span>Roster</a>
+      <a href="/coaches.html" class="mi"><span class="ar" aria-hidden="true">&#9654;</span>Coaches</a>
+      <a href="/history.html" class="mi"><span class="ar" aria-hidden="true">&#9654;</span>History</a>
+      <a href="/donate.html" class="mi"><span class="ar" aria-hidden="true">&#9654;</span>Donate</a>
+      <a href="https://debvb.github.io/devbclinics/" target="_blank" rel="noopener noreferrer" class="mi"><span class="ar" aria-hidden="true">&#9654;</span>DEVB clinics</a>
+    </nav>
+    <nav class="menu" aria-label="Volleyball guides">
+      <h3 class="menu-head">Learn the game</h3>
+      <a href="/volleyball-scoring-guide.html" class="mi"><span class="ar" aria-hidden="true">&#9654;</span>Score sheet guide</a>
+      <a href="/volleyball-rotations-explained.html" class="mi"><span class="ar" aria-hidden="true">&#9654;</span>Rotations explained</a>
+      <a href="/libero-rules-volleyball.html" class="mi"><span class="ar" aria-hidden="true">&#9654;</span>Libero rules</a>
+      <a href="/piaa-volleyball-rules.html" class="mi"><span class="ar" aria-hidden="true">&#9654;</span>PIAA rules + scoring</a>
+    </nav>
+    <nav class="menu" aria-label="Follow">
+      <h3 class="menu-head">Follow</h3>
+      <a href="https://instagram.com/deastboysvb" target="_blank" rel="noopener noreferrer" class="mi"><span class="ar" aria-hidden="true">&#9654;</span>Instagram @deastboysvb</a>
+      <a href="https://www.remind.com/join/boysdevb" target="_blank" rel="noopener noreferrer" class="mi"><span class="ar" aria-hidden="true">&#9654;</span>Join Remind</a>
+      <a href="https://fan.hudl.com/usa/pa/exton/organization/13507/downingtown-east-high-school/team/730061/boys-varsity-volleyball" target="_blank" rel="noopener noreferrer" class="mi"><span class="ar" aria-hidden="true">&#9654;</span>Hudl highlights</a>
+      <a href="https://www.maxpreps.com/pa/exton/downingtown-east-cougars/volleyball/boys/" target="_blank" rel="noopener noreferrer" class="mi"><span class="ar" aria-hidden="true">&#9654;</span>MaxPreps</a>
+    </nav>
   </div>
 </section>
 
@@ -272,16 +208,13 @@ preload_json: "/photos/photos.json"
      the page with Google. -->
 <details class="about">
   <summary class="about-summary">
-    <span class="home-wrap about-bar">
-      <span class="about-label">
-        <span class="about-kicker">About the Program</span>
-        <span class="about-sub">Downingtown East Boys Volleyball · Exton, PA</span>
-      </span>
-      <svg class="about-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+    <span class="cc-wrap about-bar">
+      <span class="about-label"><span class="about-arrow" aria-hidden="true">&#9654;</span> About the program</span>
+      <span class="about-sub">Downingtown East Boys Volleyball · Exton, PA</span>
     </span>
   </summary>
 
-  <div class="home-wrap about-inner">
+  <div class="cc-wrap about-inner">
     <div class="about-main">
       <h2 id="program-heading">Downingtown East Boys Volleyball</h2>
 
@@ -319,74 +252,56 @@ preload_json: "/photos/photos.json"
           <dt id="pf-last-season-key">Last Season</dt><dd id="pf-last-season-val"></dd>
         </div>
       </dl>
-      <a href="/history.html" class="pf-more">Season-by-season records →</a>
+      <a href="/history.html" class="cc-link pf-more">&#9654; Season-by-season records</a>
     </aside>
   </div>
 </details>
 </main>
 
 <script>
-  // ── Dynamic photo slideshow ───────────────────────────────────────────────
+  // ── Photo slideshow: Prev · 3 / 9 · Pause · Next ─────────────────────────
   (function () {
     var container = document.getElementById('mast-slides');
-    var dotsEl    = document.getElementById('mast-dots');
+    var ctrl      = document.getElementById('hero-ctrl');
+    var countEl   = document.getElementById('mast-count');
     var pauseBtn  = document.getElementById('mast-pause');
-    var slides = [], dots = [], current = 0, timer, paused = false;
-
-    var pauseSVG = '<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
-    var playSVG  = '<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
-    pauseBtn.addEventListener('click', function () {
-      paused = !paused;
-      pauseBtn.setAttribute('aria-pressed', paused);
-      pauseBtn.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
-      pauseBtn.innerHTML = paused ? playSVG : pauseSVG;
-      resetTimer();
-    });
-
-    var shimmer = document.createElement('div');
-    shimmer.className = 'mast-slides-loading';
-    container.appendChild(shimmer);
+    var slides = [], current = 0, timer, paused = false;
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function loadSlide(i) {
       var img = slides[i];
-      if (img.dataset.src) {
-        img.src = img.dataset.src;
-        delete img.dataset.src;
-      }
+      if (img.dataset.src) { img.src = img.dataset.src; delete img.dataset.src; }
     }
     function goSlide(n) {
       if (!slides.length) return;
       slides[current].classList.remove('active');
-      dots[current].classList.remove('active');
       current = ((n % slides.length) + slides.length) % slides.length;
       loadSlide(current);
       loadSlide((current + 1) % slides.length);
       slides[current].classList.add('active');
-      dots[current].classList.add('active');
+      countEl.textContent = (current + 1) + ' / ' + slides.length;
       resetTimer();
     }
     function resetTimer() {
       clearInterval(timer);
-      if (paused) return;
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        timer = setInterval(function () { goSlide(current + 1); }, 5000);
-      }
+      if (paused || reduced || slides.length < 2) return;
+      timer = setInterval(function () { goSlide(current + 1); }, 5000);
     }
-    function addDot(index) {
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'mast-dot' + (index === 0 ? ' active' : '');
-      btn.setAttribute('aria-label', 'View photo ' + (index + 1));
-      btn.addEventListener('click', function () { goSlide(index); });
-      dotsEl.appendChild(btn);
-      dots.push(btn);
-    }
+    pauseBtn.addEventListener('click', function () {
+      paused = !paused;
+      pauseBtn.setAttribute('aria-pressed', paused);
+      pauseBtn.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
+      pauseBtn.textContent = paused ? 'Play' : 'Pause';
+      resetTimer();
+    });
+    document.getElementById('mast-prev').addEventListener('click', function () { goSlide(current - 1); });
+    document.getElementById('mast-next').addEventListener('click', function () { goSlide(current + 1); });
+
     function buildSlides(photos) {
-      if (!photos || !photos.length) { container.removeChild(shimmer); return; }
-      if (photos.length > 1) { pauseBtn.hidden = false; }
+      if (!photos || !photos.length) return;
       photos.forEach(function (photo, i) {
         var img = document.createElement('img');
-        img.className = 'mast-slide';
+        img.className = 'hero-slide';
         img.decoding = 'async';
         img.alt = photo.alt || 'Cougars volleyball action photo';
         if (i < 2) {
@@ -397,14 +312,11 @@ preload_json: "/photos/photos.json"
         }
         container.appendChild(img);
         slides.push(img);
-        addDot(i);
       });
       slides[0].classList.add('active');
-      function removeShimmer() { if (shimmer.parentNode) container.removeChild(shimmer); }
-      if (slides[0].complete) { removeShimmer(); }
-      else {
-        slides[0].addEventListener('load',  removeShimmer, { once: true });
-        slides[0].addEventListener('error', removeShimmer, { once: true });
+      if (slides.length > 1) {
+        ctrl.hidden = false;
+        countEl.textContent = '1 / ' + slides.length;
       }
       resetTimer();
     }
@@ -412,43 +324,33 @@ preload_json: "/photos/photos.json"
     var xhr = new XMLHttpRequest();
     xhr.open('GET', '/photos/photos.json', true);
     xhr.onload = function () {
-      if (xhr.status === 200) {
-        try { buildSlides(JSON.parse(xhr.responseText)); }
-        catch (e) { container.removeChild(shimmer); }
-      } else { container.removeChild(shimmer); }
+      if (xhr.status === 200) { try { buildSlides(JSON.parse(xhr.responseText)); } catch (e) {} }
     };
-    xhr.onerror = function () { container.removeChild(shimmer); };
     xhr.send();
   }());
-
 </script>
 
 <script src="/js/sheets.js?v={{ site.time | date: '%s' }}"></script>
 <script>
-// ── Matchday helpers ─────────────────────────────────────────────
 var $ = function(id) { return document.getElementById(id); };
 
-var DAYS_LONG  = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 var DAYS_SHORT = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-var HOME_ADDRESS = '50 Devon Dr, Exton, PA 19341';
-var HUDL_URL = 'https://fan.hudl.com/usa/pa/exton/organization/13507/downingtown-east-high-school/team/730061/boys-varsity-volleyball';
+var HOME_GYM   = 'Downingtown East main gym';
+var REMIND_URL = 'https://www.remind.com/join/boysdevb';
+var DAY_MS     = 86400000;
 
-var ICON_CAL  = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
-var ICON_PIN  = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>';
-var ICON_USER = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c3 .3 5.5 2.4 5.5 5.8"/></svg>';
-var ICON_PLAY ='<svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l14-8z" fill="currentColor"/></svg>';
+function today0() { var t = new Date(); t.setHours(0, 0, 0, 0); return t; }
 
 /** A schedule row's date as a Date, or null. */
 function rowDate(r) {
   var d = parseISODate(r.Date) || (r.Date ? new Date(r.Date) : null);
   return (d && !isNaN(d)) ? d : null;
 }
+function isHomeRow(r) { return (r.Location || '').toLowerCase() === 'home'; }
+function isScrim(r) { return (r.Type || '').toLowerCase() === 'scrim'; }
 
-/** "vs. Opponent" at home, "@ Opponent" away. */
-function oppLabel(r) {
-  var isHome = (r.Location || '').toLowerCase() === 'home';
-  return (isHome ? 'vs. ' : '@ ') + (r.Opponent || 'TBD');
-}
+/** "vs Opponent" at home, "@ Opponent" away. */
+function oppLabel(r) { return (isHomeRow(r) ? 'vs ' : '@ ') + (r.Opponent || 'TBD'); }
 
 /** "Scrimmage" / "Playoff" for non-regular matches, else ''. */
 function typeLabel(r) {
@@ -457,111 +359,219 @@ function typeLabel(r) {
   return t === 'scrim' ? 'Scrimmage' : r.Type;
 }
 
+function shortDate(d) { return DAYS_SHORT[d.getDay()] + ', ' + _MONS[d.getMonth()] + ' ' + d.getDate(); }
+
+/** "today", "tomorrow", "in 5 days" */
+function inDays(n) { return n === 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + n + ' days'; }
+
+function mapsURL(addr) { return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(addr); }
+
 /** The season upcoming as of today — used only when no schedule is published. */
 function upcomingSeasonYear() {
   var now = new Date();
   return now.getMonth() >= 6 ? now.getFullYear() + 1 : now.getFullYear();
 }
 
-function detailHTML(icon, text) {
-  return '<span class="md-detail">' + icon + '<span>' + esc(text) + '</span></span>';
+function linkHTML(href, label, main, external, id) {
+  return '<a href="' + esc(href) + '" class="cc-link' + (main ? ' cc-link-main' : '') + '"' +
+    (id ? ' id="' + id + '"' : '') +
+    (external ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + (main ? '&#9654; ' : '') + label + '</a>';
 }
+function lineHTML(text, dim) { return '<span' + (dim ? ' class="dim"' : '') + '>' + esc(text) + '</span>'; }
 
-function actionHTML(cls, href, label, external, icon) {
-  return '<a href="' + esc(href) + '" class="' + cls + '"' +
-         (external ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' +
-         (icon || '') + label + '</a>';
-}
-
-/** Fill the hero. `count` = { num, unit, label, then } or null to hide the countdown. */
-function setHero(kicker, headline, detailsHTML, actionsHTML, count, kickerCount) {
+/** Fill the hero title box. `headline` is HTML. `mode` styles the box (gameday / final). */
+function setHero(kicker, kickerCount, headline, lines, actions, mode) {
   $('md-kicker').textContent       = kicker;
   $('md-kicker-count').textContent = kickerCount || '';
-  $('md-headline').textContent     = headline;
-  $('md-details').innerHTML        = detailsHTML;
-  $('md-actions').innerHTML        = actionsHTML;
-  var c = $('md-count');
-  if (count) {
-    $('md-count-label').textContent = count.label;
-    $('md-count-num').textContent   = count.num;
-    $('md-count-unit').textContent  = count.unit;
-    $('md-count-then').textContent  = count.then || '';
-    c.hidden = false;
+  $('md-headline').innerHTML       = headline;
+  $('md-details').innerHTML        = lines;
+  $('md-actions').innerHTML        = actions;
+  $('hero-box').className = 'hero-box' + (mode ? ' is-' + mode : '');
+}
+
+/**
+ * Upcoming events that repeat (same title, time and place, within four
+ * weeks): "Every Mon + Wed". Returns '' for a one-off.
+ */
+function repeatText(e, list) {
+  var same = list.filter(function(x) {
+    return x.key === e.key && x.title === e.title && x.time === e.time && x.place === e.place &&
+           x.d >= e.d && x.d - e.d < 28 * DAY_MS;
+  });
+  if (same.length < 2) return '';
+  var dows = [];
+  same.forEach(function(x) { if (dows.indexOf(x.d.getDay()) === -1) dows.push(x.d.getDay()); });
+  dows.sort(function(a, b) { return (a + 6) % 7 - (b + 6) % 7; });
+  return 'Every ' + dows.map(function(d) { return DAYS_SHORT[d]; }).join(' + ');
+}
+
+/** When an event happens: "Every Mon + Wed · 7:30 PM – 9:00 PM" or "Mon, Dec 14 · 7:30 PM". */
+function eventWhen(e, list) {
+  return [repeatText(e, list) || shortDate(e.d), eventTimeText(e)].filter(Boolean).join(' · ');
+}
+
+// ── Data, as each tab arrives ────────────────────────────────────
+var S = { rows: null, events: null };   // null = that tab hasn't answered yet
+
+function render() {
+  renderHero();
+  renderUpNext();
+  renderPlay();
+}
+
+function renderHero() {
+  if (S.rows === null) return;
+  var rows     = S.rows;
+  var today    = today0();
+  var upcoming = schedUpcoming(rows);
+  var next     = upcoming[0] || null;
+  var nd       = next ? rowDate(next) : null;
+  var nextDays = nd ? Math.round((nd - today) / DAY_MS) : null;
+  var played   = schedPlayed(rows).filter(function(r) { return !isScrim(r); });
+  var last     = played[0] || null;
+  var ld       = last ? rowDate(last) : null;
+  var lastDays = ld ? Math.round((today - ld) / DAY_MS) : null;
+  S.heroEvent  = null;
+  S.heroMatch  = null;
+
+  if (next && nextDays === 0) {
+    // Game day
+    S.heroMatch = next;
+    setHero('Game day', typeLabel(next) ? ' · ' + typeLabel(next) : '', esc(oppLabel(next)),
+      lineHTML(['Today', next.Time, isHomeRow(next) ? 'Home' : 'Away'].filter(Boolean).join(' · ')) +
+      lineHTML(isHomeRow(next) ? HOME_GYM : (next.Address || 'Away'), true),
+      matchActions(next), 'gameday');
+  } else if (last && lastDays !== null && lastDays <= 2) {
+    // Final score, for two days after a match
+    var m  = /(\d+)\s*[-–]\s*(\d+)/.exec(last.Score || '');
+    var won = (last.Result || '').toUpperCase() === 'W';
+    var head = m
+      ? '<span class="final-row"><span>Downingtown E.</span><span' + (won ? ' class="gold"' : '') + '>' + m[1] + '</span></span>' +
+        '<span class="final-row"><span>' + esc(last.Opponent || 'Opponent') + '</span><span' + (won ? '' : ' class="gold"') + '>' + m[2] + '</span></span>'
+      : esc((won ? 'W ' : 'L ') + oppLabel(last));
+    setHero('Final', ' · ' + shortDate(ld), head,
+      next ? lineHTML('Next: ' + shortDate(nd) + ' · ' + oppLabel(next) + (next.Time ? ' · ' + next.Time : ''), true) : '',
+      linkHTML('/news.html', 'Read the recap', true) + linkHTML('/schedule.html', 'Full schedule'),
+      'final');
+  } else if (next) {
+    // Next match
+    S.heroMatch = next;
+    setHero(['Next match', typeLabel(next)].filter(Boolean).join(' · '), nd ? ' · ' + inDays(nextDays) : '',
+      esc(oppLabel(next)),
+      lineHTML([nd ? shortDate(nd) : next.Date, next.Time, isHomeRow(next) ? 'Home' : 'Away'].filter(Boolean).join(' · ')) +
+      lineHTML(isHomeRow(next) ? HOME_GYM : (next.Address || 'Away'), true),
+      matchActions(next));
   } else {
-    c.hidden = true;
+    renderOffseason();
   }
 }
 
-function upItemHTML(r) {
-  var d = rowDate(r);
-  var meta = [d ? DAYS_SHORT[d.getDay()] : '', r.Time,
-              (r.Location || '').toLowerCase() === 'home' ? 'Home' : 'Away',
-              typeLabel(r)].filter(Boolean).join(' · ');
-  return '<li class="up-item">' +
-    '<div class="up-date"><span class="up-mon">' + (d ? _MONS[d.getMonth()].toUpperCase() : 'TBD') + '</span>' +
-    '<span class="up-day">' + (d ? d.getDate() : '&mdash;') + '</span></div>' +
-    '<div class="up-txt"><span class="up-opp">' + esc(oppLabel(r)) + '</span>' +
-    '<span class="up-meta">' + esc(meta) + '</span></div></li>';
+function matchActions(r) {
+  var addr = r.Address || (isHomeRow(r) ? DE_GYM_ADDRESS : '');
+  return linkHTML(DE_HUDL_URL, 'Watch live on Hudl', true, true) +
+    (addr ? linkHTML(mapsURL(addr), 'Directions', false, true) : '') +
+    '<button type="button" class="cc-link" id="hero-ics">Add to calendar</button>';
 }
 
-function upEventHTML(e) {
-  var meta = [DAYS_SHORT[e.d.getDay()], eventTimeText(e).split(' – ')[0], e.label !== e.title ? e.label : '', e.place].filter(Boolean).join(' · ');
-  return '<li class="up-item">' +
-    '<div class="up-date"><span class="up-mon">' + _MONS[e.d.getMonth()].toUpperCase() + '</span>' +
-    '<span class="up-day">' + e.d.getDate() + '</span></div>' +
-    '<div class="up-txt"><span class="up-opp">' + esc(e.title) + '</span>' +
-    '<span class="up-meta">' + esc(meta) + '</span></div></li>';
+/** Off-season: lead with open gym and tryouts. */
+function renderOffseason() {
+  var ev = (S.events || []).filter(function(e) {
+    return e.key === 'opengym' || e.key === 'tryouts' || e.key === 'clinic';
+  })[0];
+  if (ev) {
+    S.heroEvent = ev;
+    var days = Math.round((ev.d - today0()) / DAY_MS);
+    setHero('Off-season · ' + ev.label, ' · ' + (days === 0 ? 'tonight' : inDays(days)), esc(ev.title),
+      lineHTML(eventWhen(ev, S.events)) + (ev.place ? lineHTML(ev.place, true) : ''),
+      linkHTML(REMIND_URL, 'Get on the list', true, true) +
+      (ev.address ? linkHTML(mapsURL(ev.address), 'Directions', false, true) : '') +
+      linkHTML('/events.html', 'All events'));
+    return;
+  }
+  setHero(upcomingSeasonYear() + ' season', '', 'Opens in March',
+    lineHTML('Tryouts early March · open to every DE student') + lineHTML('No club experience required', true),
+    linkHTML(REMIND_URL, 'Get on the list', true, true) +
+    linkHTML('/contact.html', 'Tryout info') +
+    linkHTML('https://debvb.github.io/devbclinics/', 'Off-season clinics', false, true));
 }
 
-// "What's coming up" is fed by two tabs that load independently
-var upMatches = [], upEvents = [], upEmptyMsg = '';
+// Hero "Add to calendar" downloads the one match in the box
+document.addEventListener('click', function(e) {
+  if (e.target.closest('#hero-ics') && S.heroMatch) {
+    downloadICS(schedICS([S.heroMatch]), 'de-boys-volleyball-' + S.heroMatch.Date + '.ics');
+  }
+});
+
+// ── Coming up: matches and events, the hero's own item left out ──
+function upItem(mon, day, title, meta) {
+  return '<li class="up-item"><span class="up-date"><span class="up-mon">' + mon + '</span><span class="up-day">' + day + '</span></span>' +
+    '<span class="up-txt"><span class="up-title">' + esc(title) + '</span><span class="up-meta">' + esc(meta) + '</span></span></li>';
+}
 
 function renderUpNext() {
-  var items = upMatches.map(function(r) {
+  if (S.rows === null && S.events === null) return;
+  var items = [];
+  schedUpcoming(S.rows || []).forEach(function(r) {
+    if (r === S.heroMatch) return;
     var d = rowDate(r), c = parseClock(r.Time);
-    return { t: (d ? d.getTime() : 0) + (c == null ? 0 : c * 60000), html: upItemHTML(r) };
-  }).concat(upEvents.map(function(e) {
-    return { t: eventSortValue(e), html: upEventHTML(e) };
-  }));
+    items.push({
+      t: (d ? d.getTime() : 0) + (c == null ? 0 : c * 60000),
+      html: upItem(d ? _MONS[d.getMonth()] : 'TBD', d ? d.getDate() : '&mdash;', oppLabel(r),
+        [typeLabel(r) || 'Match', [d ? DAYS_SHORT[d.getDay()] : '', r.Time].filter(Boolean).join(' '),
+         isHomeRow(r) ? 'Home' : 'Away'].filter(Boolean).join(' · '))
+    });
+  });
+  // A repeating event shows once, at its next date
+  var seen = {};
+  (S.events || []).forEach(function(e) {
+    if (e === S.heroEvent) return;
+    var k = [e.key, e.title, e.time, e.place].join('|');
+    if (seen[k]) return;
+    seen[k] = true;
+    var rep = repeatText(e, S.events);
+    var when = rep ? rep.replace('Every', 'every') + ' · ' + (eventTimeText(e).split(' – ')[0] || '')
+                   : [DAYS_SHORT[e.d.getDay()], eventTimeText(e).split(' – ')[0]].filter(Boolean).join(' ');
+    items.push({
+      t: eventSortValue(e),
+      html: upItem(_MONS[e.d.getMonth()], e.d.getDate(), e.title,
+        [e.label !== e.title ? e.label : 'Event', when.replace(/ · $/, ''), e.place].filter(Boolean).join(' · '))
+    });
+  });
   items.sort(function(a, b) { return a.t - b.t; });
   if (items.length) {
     $('up-list').innerHTML = items.slice(0, 4).map(function(i) { return i.html; }).join('');
-  } else if (upEmptyMsg) {
-    $('up-list').innerHTML = '<li class="up-empty">' + upEmptyMsg + '</li>';
+  } else if (S.rows !== null && S.events !== null) {
+    $('up-list').innerHTML = '<li class="up-empty">' + (S.upEmpty || 'Nothing else on the calendar yet.') + '</li>';
   }
 }
 
-function chipHTML(r) {
-  var res   = (r.Result || '').toUpperCase();
-  var score = esc(r.Score || '').replace('-', '&ndash;');
-  var d     = rowDate(r);
-  return '<div class="rr-chip">' +
-    '<span class="rr-badge rr-' + (res === 'W' ? 'w' : 'l') + '">' + res + '</span>' +
-    '<span class="rr-txt"><span class="rr-score">' + (score ? score + ' ' : '') + esc(oppLabel(r)) + '</span>' +
-    '<span class="rr-date">' + (d ? DAYS_SHORT[d.getDay()] + ', ' + _MONS[d.getMonth()] + ' ' + d.getDate() : '') + '</span></span>' +
-    '</div>';
+// ── Want to play: the next open gym, else tryouts ────────────────
+function renderPlay() {
+  if (!S.events) return;
+  var e = S.events.filter(function(x) { return x.key === 'opengym'; })[0] ||
+          S.events.filter(function(x) { return x.key === 'tryouts'; })[0];
+  if (!e) return;   // the static tryouts copy stays
+  $('play-title').textContent = e.title;
+  $('play-when').innerHTML = '<span class="play-arrow" aria-hidden="true">&#9654;</span> ' + esc(eventWhen(e, S.events));
+  $('play-where').textContent = e.place || '';
+  var more = $('play-more');
+  more.setAttribute('href', e.key === 'opengym' ? '/events.html#open-gym' : '/events.html#tryouts');
+  more.textContent = e.key === 'opengym' ? 'All open gym dates' : 'Tryout info';
 }
 
-// ── Schedule → hero, record, last five, next three ──────────────
+// ── Schedule tab ─────────────────────────────────────────────────
 fetchSheet('Schedule', function(err, rows) {
-  if (err || !rows.length) {
-    // Off-season: point visitors at tryouts and clinics instead of an empty match card.
-    setHero(upcomingSeasonYear() + ' Season', 'Opens in March',
-      detailHTML(ICON_CAL, 'Tryouts early March · open to every DE student') +
-      detailHTML(ICON_USER, 'No club experience required'),
-      actionHTML('btn-solid', '/contact.html', 'Tryout info') +
-      actionHTML('btn-ghost', 'https://debvb.github.io/devbclinics/', 'Off-season clinics', true) +
-      actionHTML('md-textlink', '/events.html', 'Upcoming events &rarr;'),
-      null);
-    upMatches = [];
-    renderUpNext();
+  if (err || !rows || !rows.length) {
+    S.rows = [];
+    S.upEmpty = '';
+    render();
     return;
   }
+  S.rows = rows;
 
-  var rec      = schedRecord(rows);
-  var upcoming = schedUpcoming(rows);
-  var next     = upcoming[0] || null;
-  var played   = schedPlayed(rows).filter(function(r) { return (r.Type || '').toLowerCase() !== 'scrim'; });
+  var rec    = schedRecord(rows);
+  var played = schedPlayed(rows).filter(function(r) { return !isScrim(r); });
+  var hasNext = schedUpcoming(rows).length > 0;
 
   // Season year — taken from the schedule data itself, so labels never go stale
   var seasonYear = null;
@@ -570,84 +580,42 @@ fetchSheet('Schedule', function(err, rows) {
     if (sd) { seasonYear = sd.getFullYear(); break; }
   }
   seasonYear = seasonYear || new Date().getFullYear();
-
-  // Hero
-  if (next) {
-    var d      = rowDate(next);
-    var isHome = (next.Location || '').toLowerCase() === 'home';
-    var addr   = next.Address || (isHome ? HOME_ADDRESS : '');
-    var when   = [d ? DAYS_LONG[d.getDay()] + ', ' + _MONL[d.getMonth()] + ' ' + d.getDate() : next.Date, next.Time]
-                 .filter(Boolean).join(' · ');
-    var where  = isHome ? 'Home · DE gym, 50 Devon Dr, Exton' : 'Away' + (next.Address ? ' · ' + next.Address : '');
-
-    var count = null, kickerCount = '';
-    if (d) {
-      var today = new Date(); today.setHours(0, 0, 0, 0);
-      var days  = Math.round((d - today) / 86400000);
-      var after = upcoming[1];
-      var ad    = after ? rowDate(after) : null;
-      count = {
-        label: days === 0 ? 'Match day' : 'First serve in',
-        num:   days === 0 ? 'Today' : days,
-        unit:  days === 0 ? '' : (days === 1 ? 'day' : 'days'),
-        then:  after ? 'Then ' + (ad ? DAYS_SHORT[ad.getDay()] + ', ' + _MONS[ad.getMonth()] + ' ' + ad.getDate() + ' ' : '') + oppLabel(after) : ''
-      };
-      kickerCount = days === 0 ? ' · today' : days === 1 ? ' · tomorrow' : ' · in ' + days + ' days';
-    }
-
-    setHero(['Next match', typeLabel(next)].filter(Boolean).join(' · '), oppLabel(next),
-      detailHTML(ICON_CAL, when) + detailHTML(ICON_PIN, where),
-      actionHTML('btn-solid', HUDL_URL, 'Watch live on Hudl', true, ICON_PLAY) +
-      (addr ? actionHTML('btn-ghost', 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(addr), 'Directions', true) : '') +
-      actionHTML('md-textlink', '/schedule.html', 'Full schedule &rarr;'),
-      count, kickerCount);
-  } else {
-    setHero(seasonYear + ' Season', 'Season complete',
-      detailHTML(ICON_CAL, 'Final record and recaps are in the archives'),
-      actionHTML('btn-solid', '/history.html', 'Season archives') +
-      actionHTML('btn-ghost', '/news.html', 'Match recaps'),
-      null);
-  }
+  S.upEmpty = hasNext ? 'Nothing else on the calendar yet.'
+                      : 'The ' + seasonYear + ' season is complete. See you in ' + (seasonYear + 1) + '.';
 
   // Record — live schedule data wins over the Seasons-tab fallback below
   var numEl = $('rail-num');
-  numEl.innerHTML = rec.w + '<em>&ndash;</em>' + rec.l;
+  numEl.textContent = rec.w + '–' + rec.l;
   numEl.dataset.live = '1';
-  $('rail-key').textContent  = seasonYear + ' Record';
+  $('rail-key').textContent  = seasonYear + (hasNext ? ' record' : ' final');
   $('rail-note').textContent = 'Varsity, regular season';
 
-  // Last five
-  $('rail-form-key').textContent = 'Last five';
+  // Recent results
+  $('rail-form-key').textContent = 'Recent results';
   $('rail-form-link').setAttribute('href', '/schedule.html');
-  $('rail-form-link').innerHTML  = 'All results &rarr;';
+  $('rail-form-link').innerHTML  = 'All results &#9654;';
   var chips = $('rail-chips');
   chips.dataset.live = '1';
-  if (played.length) {
-    chips.innerHTML = played.slice(0, 5).map(chipHTML).join('');
-    var last = played[0], ld = rowDate(last);
-    $('rail-last').textContent = 'Last: ' + (last.Result || '').toUpperCase() + ' ' +
-      (last.Score || '').replace('-', '–') + ' ' + oppLabel(last) +
-      (ld ? ' · ' + DAYS_SHORT[ld.getDay()] + ', ' + _MONS[ld.getMonth()] + ' ' + ld.getDate() : '');
-  } else {
-    chips.innerHTML = '<p class="rail-quiet">Results land here after every match.</p>';
-    $('rail-last').textContent = '';
-  }
+  chips.innerHTML = played.length
+    ? played.slice(0, 3).map(function(r) {
+        var res = (r.Result || '').toUpperCase(), d = rowDate(r);
+        return '<div class="rr"><span class="rr-res' + (res === 'W' ? ' s-w' : '') + '">' + res + '</span>' +
+          '<span class="rr-score">' + esc(r.Score || '').replace('-', '&ndash;') + '</span>' +
+          '<span class="rr-opp" title="' + esc(oppLabel(r)) + '">' + esc(oppLabel(r)) + '</span>' +
+          '<span class="rr-date">' + (d ? _MONS[d.getMonth()] + ' ' + d.getDate() : '') + '</span></div>';
+      }).join('')
+    : '<p class="rec-quiet">Results land here after every match.</p>';
 
-  // Coming up — the matches after the one in the hero, mixed with Events-tab rows
-  upMatches  = upcoming.slice(1);
-  upEmptyMsg = next ? 'Nothing else on the calendar yet.'
-                    : 'The ' + seasonYear + ' season is complete. See you in ' + (seasonYear + 1) + '.';
-  renderUpNext();
+  render();
 });
 
-// ── Events → open gyms, tryouts, meetings… in "What's coming up" ─
+// ── Events tab: open gyms, tryouts, meetings… ────────────────────
 fetchSheet('Events', function(err, rows) {
-  if (err || !rows || !eventsTabValid(rows)) return;
-  upEvents = eventsUpcoming(rows.map(eventFromRow).filter(Boolean));
-  renderUpNext();
+  S.events = (err || !rows || !eventsTabValid(rows)) ? [] : eventsUpcoming(rows.map(eventFromRow).filter(Boolean));
+  render();
 });
 
-// ── Seasons → "Last Season" quick fact + offseason fallbacks ─────
+// ── Seasons tab: "Last season" quick fact + off-season fallbacks ─
 fetchSheet('Seasons', function(err, rows) {
   if (err || !rows.length) return;   // row stays hidden — never shows a blank fact
   var seasons = rows.filter(function(r) { return /^(19|20)\d{2}$/.test((r.Year || '').trim()); });
@@ -665,46 +633,69 @@ fetchSheet('Seasons', function(err, rows) {
   $('pf-last-season-val').textContent = parts.join(' · ');
   $('pf-last-season').hidden = false;
 
-  // Offseason: the rail has no live schedule to draw on. Fall back to the
-  // most recent archived season rather than leaving it empty.
+  // Off-season: no live schedule to draw on, so show the last archived season
   var numEl = $('rail-num');
   var m = /^\s*(\d+)\s*[-–]\s*(\d+)\s*$/.exec(s.Record || '');
   if (m && numEl.dataset.live !== '1') {
-    numEl.innerHTML = m[1] + '<em>&ndash;</em>' + m[2];
-    $('rail-key').textContent  = year + ' Final';
+    numEl.textContent = m[1] + '–' + m[2];
+    $('rail-key').textContent  = year + ' final';
     $('rail-note').textContent = 'Final record, ' + year + ' season';
   }
-
   var chips = $('rail-chips');
   if (chips.dataset.live !== '1' && s.Finish) {
-    $('rail-form-key').textContent = year + ' Finish';
+    $('rail-form-key').textContent = year + ' finish';
     $('rail-form-link').setAttribute('href', '/history.html');
-    $('rail-form-link').innerHTML  = 'Season archives &rarr;';
-    chips.innerHTML = '<p class="rail-finish">' + esc(s.Finish) + '</p>';
+    $('rail-form-link').innerHTML  = 'Season archives &#9654;';
+    chips.innerHTML = '<p class="rec-finish">' + esc(s.Finish) + '</p>';
   }
 });
 
-// ── News → homepage announcements ────────────────────────────────
+// ── News tab: latest recap + earlier posts ───────────────────────
 fetchSheet('News', function(err, rows) {
   if (err) {
     console.error('[DEBVB] News tab fetch failed — generic placeholder shown. Check Sheet ID, tab name, and sharing permissions.', err.message);
     return;
   }
-
-  var posts = rows.filter(function(r) {
-    return (r.ShowOnHome || '').toLowerCase() === 'yes';
-  });
+  var posts = rows.filter(function(r) { return (r.ShowOnHome || '').toLowerCase() === 'yes'; });
   posts.sort(function(a, b) {
     var da = rowDate(a), db = rowDate(b);
     return (db ? db.getTime() : 0) - (da ? da.getTime() : 0);
   });
-  if (!posts.length) { return; }   // leave the evergreen recap card in place
+  if (!posts.length) return;   // leave the evergreen copy in place
 
-  // Recap card: most recent post
-  $('feat-post').innerHTML = renderHeroAnnouncement(posts[0]);
+  var p = posts[0];
+  var type = (p.Type || 'info').toLowerCase();
+  var isResult = type === 'win' || type === 'loss';
+  var d = rowDate(p);
+  $('recap-label').textContent = isResult ? 'Latest recap' : 'Latest news';
+  $('recap-title').textContent = p.Title || '';
+  $('recap-date').textContent  = [d ? fmtDateLong(p.Date) : '', p.Opponent].filter(Boolean).join(' · ');
 
-  // Earlier posts: everything after the first
-  $('home-posts').innerHTML =
-    posts.slice(1).map(function(r) { return renderHomeAnnouncement(r); }).join('');
+  var body = (p.Body || '').replace(/\n/g, ' ').trim();
+  if (body.length > 240) body = body.slice(0, body.lastIndexOf(' ', 240)) + '…';
+  $('recap-body').textContent = body;
+  $('recap-body').hidden = !body;
+  $('recap-link').innerHTML = isResult ? '&#9654; Read the recap' : '&#9654; Full story';
+
+  var fin = $('recap-final');
+  if (isResult && p.SetsDE && p.SetsOpp) {
+    var won = type === 'win';
+    fin.innerHTML = '<span class="final-k">Final</span>' +
+      '<span class="final-row"><span>Downingtown E.</span><span' + (won ? ' class="gold"' : '') + '>' + esc(p.SetsDE) + '</span></span>' +
+      '<span class="final-row"><span>' + esc(p.Opponent || 'Opponent') + '</span><span' + (won ? '' : ' class="gold"') + '>' + esc(p.SetsOpp) + '</span></span>';
+    fin.hidden = false;
+  } else {
+    fin.hidden = true;
+  }
+
+  var older = posts.slice(1, 4);
+  $('home-posts').innerHTML = older.length
+    ? '<p class="recap-more-k">Earlier</p>' + older.map(function(r) {
+        var od = rowDate(r);
+        return '<a href="/news.html" class="mi"><span class="ar" aria-hidden="true">&#9654;</span>' +
+          '<span class="mi-t">' + esc(r.Title || '') + '</span>' +
+          (od ? '<span class="mi-d">' + _MONS[od.getMonth()] + ' ' + od.getDate() + '</span>' : '') + '</a>';
+      }).join('')
+    : '';
 });
 </script>

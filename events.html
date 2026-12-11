@@ -16,9 +16,6 @@ css: events
   <div class="page-header-kicker">Exton, PA · Ches-Mont League · PIAA District 1</div>
   <h1>Downingtown East Boys Volleyball <em>Events</em></h1>
   <div class="page-header-sub" id="ev-count">Open gyms · Tryouts · Practices · Meetings · Matches</div>
-</div>
-
-<div class="page-wrap">
   <div class="ev-toolbar">
     <div class="ev-chips" id="ev-chips" role="group" aria-label="Filter events by type"></div>
     <div class="ev-views" role="group" aria-label="Choose a view">
@@ -26,6 +23,14 @@ css: events
       <button type="button" class="ev-view" id="ev-view-month" aria-pressed="false">Month</button>
     </div>
   </div>
+</div>
+
+<div class="page-wrap">
+  <!-- Next up: the soonest event for the chosen filter -->
+  <section class="ev-next cc-grain" id="ev-next" aria-labelledby="ev-next-title" hidden>
+    <img src="/photos/IMG_5919.jpeg" alt="Cougars line up before a match" width="1600" height="1067" decoding="async">
+    <div class="ev-next-box" id="ev-next-box"></div>
+  </section>
 
   <!-- List view -->
   <div id="ev-list-view">
@@ -138,6 +143,7 @@ css: events
     $('ev-view-month').setAttribute('aria-pressed', v === 'month');
     $('ev-list-view').hidden  = v !== 'list';
     $('ev-month-view').hidden = v !== 'month';
+    if (v === 'month') $('ev-next').hidden = true;
     render();
   }
   $('ev-view-list').addEventListener('click',  function() { setView('list'); });
@@ -367,6 +373,31 @@ css: events
     return 'events';
   }
 
+  // ── Next up ─────────────────────────────────────────────────────
+  var REMIND_URL = 'https://www.remind.com/join/boysdevb';
+  function renderNext(e) {
+    $('ev-next').hidden = !e;
+    if (!e) return;
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var days = Math.round((e.d - today) / DAY);
+    var when = days === 0 ? 'tonight' : days === 1 ? 'tomorrow' : 'in ' + days + ' days';
+    var actions = '';
+    if (e.key === 'opengym' || e.key === 'tryouts' || e.key === 'clinic') {
+      actions += '<a class="cc-link cc-link-main" href="' + REMIND_URL + '" target="_blank" rel="noopener noreferrer">&#9654; Get on the list</a>';
+    }
+    actions += '<button type="button" class="cc-link ev-ics" data-i="' + e.i + '">Add to calendar</button>';
+    if (e.address) {
+      actions += '<a class="cc-link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&destination=' +
+        encodeURIComponent(e.address) + '">Directions</a>';
+    }
+    $('ev-next-box').innerHTML =
+      '<p class="ev-next-k">Next up &middot; ' + when + '</p>' +
+      '<h2 class="ev-next-title" id="ev-next-title">' + esc(e.title) + '</h2>' +
+      '<p>' + esc(_DOWS[e.d.getDay()] + ', ' + _MONS[e.d.getMonth()] + ' ' + e.d.getDate() + (timeText(e) ? ' · ' + timeText(e) : '')) + '</p>' +
+      (e.place ? '<p class="dim">' + esc(e.place) + '</p>' : '') +
+      '<div class="cc-links-row">' + actions + '</div>';
+  }
+
   // ── List view ───────────────────────────────────────────────────
   function renderList() {
     var today = new Date(); today.setHours(0, 0, 0, 0);
@@ -375,6 +406,7 @@ css: events
     var past = items.filter(function(e) { return e.d < today; })
       .sort(function(a, b) { return eventSortValue(b) - eventSortValue(a); }).slice(0, 30);
 
+    renderNext(upcoming[0] || null);
     if (!upcoming.length) {
       $('ev-list').innerHTML = '<p class="ev-status ev-empty">No upcoming ' + filterNoun() +
         ' on the calendar right now. New dates are posted here as soon as they are set.</p>';

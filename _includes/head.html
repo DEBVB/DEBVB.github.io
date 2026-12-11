@@ -5,7 +5,7 @@
 <meta name="description" content="{{ page.description }}">
 <meta name="author" content="{{ page.author | default: 'Downingtown East Boys Volleyball' }}">
 <meta name="robots" content="{{ page.robots | default: 'index, follow' }}">
-<meta name="theme-color" content="#0e1e45">
+<meta name="theme-color" content="{% if page.classic %}#0e1e45{% else %}#004696{% endif %}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{ page.og_title | default: page.title }}">
 <meta property="og:description" content="{{ page.og_description | default: page.description }}">
@@ -31,12 +31,15 @@
 {% if page.preload_json %}<link rel="preload" href="{{ page.preload_json }}" as="fetch">{% endif %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Graduate&family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+{% if page.classic %}<link href="https://fonts.googleapis.com/css2?family=Graduate&family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">{% else %}<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">{% endif %}
 {% comment %}
+  Guide pages set `classic: true` in their front matter and keep the original
+  look (site.css and its fonts). Every other page uses the Camcorder theme.
+
   ?v= is the build timestamp. Without it a browser can serve a cached
   stylesheet against freshly deployed markup, which leaves any newly added
   class completely unstyled until the cache expires.
 {% endcomment %}{% assign css_v = site.time | date: '%s' %}
-<link rel="stylesheet" href="/assets/css/site.css?v={{ css_v }}">
+{% if page.classic %}<link rel="stylesheet" href="/assets/css/site.css?v={{ css_v }}">{% else %}<link rel="stylesheet" href="/assets/css/camcorder.css?v={{ css_v }}">{% endif %}
 {% if page.css %}{% assign page_css = page.css | split: " " %}{% for sheet in page_css %}<link rel="stylesheet" href="/assets/css/{{ sheet }}.css?v={{ css_v }}">
 {% endfor %}{% endif %}

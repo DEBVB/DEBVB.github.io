@@ -55,7 +55,7 @@ css: "schedule news history"
 
   <!-- ═══ SEASON DETAIL (?season=YYYY) ═══ -->
   <div id="season-detail" hidden>
-    <a href="/history.html" class="hist-back">&larr; All seasons</a>
+    <a href="/history.html" class="hist-back">All seasons</a>
 
     <div class="record-banner">
       <div>
@@ -71,11 +71,9 @@ css: "schedule news history"
 
     <div id="det-sched-section" hidden>
       <div class="older-label">Schedule &amp; Results</div>
-      <div class="sched-card">
-        <table class="sched-table">
-          <thead>
-            <tr><th>Date</th><th>Opponent</th><th>Time</th><th class="th-result">Result</th></tr>
-          </thead>
+      <div class="sched-scroll">
+        <table class="sched" id="det-sched">
+          <caption class="sr-only">Schedule and results</caption>
           <tbody id="det-sched-body"></tbody>
         </table>
       </div>
@@ -128,7 +126,7 @@ css: "schedule news history"
           (s.Record ? '<span class="sc-record">' + esc(s.Record).replace('-', '&ndash;') + '</span>' : '') + '</div>' +
           (s.Finish ? '<div class="sc-finish">' + esc(s.Finish) + '</div>' : '') +
           (s.Notes ? '<div class="sc-note">' + esc(s.Notes) + '</div>' : '') +
-          '<span class="sc-more">View season &rsaquo;</span></a>';
+          '<span class="sc-more">View season</span></a>';
       }).join('');
     });
   }
@@ -219,12 +217,14 @@ css: "schedule news history"
 
     fetchSeasonTab('Schedule', yr, function (err, rows) {
       if (err || !rows.length) { section('det-sched-section', false); return; }
-      _schedLastMonth = null;
+      if (!document.getElementById('det-sched').tHead) {
+        document.getElementById('det-sched-body').insertAdjacentHTML('beforebegin', scheduleHeadHTML());
+      }
       document.getElementById('det-sched-body').innerHTML =
-        rows.map(function (r) { return renderScheduleRow(r); }).join('');
+        rows.map(function (r) { return renderScheduleLine(r, { archive: true }); }).join('');
       var rec = schedRecord(rows);
       if (document.getElementById('det-record').textContent.trim() === '—') {
-        document.getElementById('det-record').innerHTML = rec.w + '<em>&ndash;</em>' + rec.l;
+        document.getElementById('det-record').innerHTML = rec.w + '&ndash;' + rec.l;
       }
       section('det-sched-section', true);
     });

@@ -1,0 +1,37 @@
+<footer class="cc-foot">
+  {% unless page.nav_active == "home" %}{% comment %} The home page has its own "The program" link lists, so its footer skips these. {% endcomment %}
+  <div class="cc-foot-cols">
+    <nav class="cc-foot-col" aria-label="Team">
+      <h2>Team</h2>
+      <a href="/schedule.html">Schedule</a>
+      <a href="/events.html">Events</a>
+      <a href="/roster.html">Roster</a>
+      <a href="/coaches.html">Coaches</a>
+      <a href="/news.html">News</a>
+      <a href="/history.html">Program history</a>
+      <a href="/donate.html">Donate</a>
+      <a href="https://debvb.github.io/devbclinics/" target="_blank" rel="noopener noreferrer">DEVB clinics</a>
+    </nav>
+    <nav class="cc-foot-col" aria-label="Volleyball guides">
+      <h2>Learn the game</h2>
+      <a href="/volleyball-scoring-guide.html">Score sheet guide</a>
+      <a href="/volleyball-rotations-explained.html">Rotations explained</a>
+      <a href="/libero-rules-volleyball.html">Libero rules</a>
+      <a href="/piaa-volleyball-rules.html">PIAA rules &amp; scoring</a>
+    </nav>
+    <nav class="cc-foot-col" aria-label="Follow">
+      <h2>Follow</h2>
+      <a href="https://instagram.com/deastboysvb" target="_blank" rel="noopener noreferrer">Instagram @deastboysvb</a>
+      <a href="https://x.com/devbboys" target="_blank" rel="noopener noreferrer">Twitter @devbboys</a>
+      <a href="https://www.remind.com/join/boysdevb" target="_blank" rel="noopener noreferrer">Join Remind</a>
+      <a href="https://fan.hudl.com/usa/pa/exton/organization/13507/downingtown-east-high-school/team/730061/boys-varsity-volleyball" target="_blank" rel="noopener noreferrer">Hudl highlights</a>
+      <a href="https://www.maxpreps.com/pa/exton/downingtown-east-cougars/volleyball/boys/" target="_blank" rel="noopener noreferrer">MaxPreps</a>
+    </nav>
+  </div>
+  {% endunless %}
+  <div class="cc-foot-base">
+    <p>Downingtown East High School<span>50 Devon Dr, Exton, PA 19341</span><span>610-363-6400</span></p>
+    {% if page.nav_active == "home" %}<p><a href="https://debvb.github.io/devbclinics/" target="_blank" rel="noopener noreferrer">DEVB clinics</a><a href="https://x.com/devbboys" target="_blank" rel="noopener noreferrer">Twitter @devbboys</a><a href="/donate.html">Venmo @DECougarsVB</a></p>{% endif %}
+    <p class="cc-foot-copy">&copy; <span id="footer-year">2026</span> Downingtown East Boys Volleyball</p>
+  </div>
+</footer>

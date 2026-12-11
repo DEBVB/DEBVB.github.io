@@ -1,0 +1,229 @@
+/* =============================================================================
+   Camcorder theme  ·  /assets/css/camcorder.css
+   Base styles for the main team pages (home, schedule, events, roster,
+   coaches, news, history, contact, donate, 404). The volleyball guides set
+   `classic: true` and keep site.css instead.
+
+   The web version of the Reels brand, softened for reading:
+   - deep royal base; tape blue only for highlight bands (page titles,
+     the record strip, the open gym band)
+   - 1px shadow on body text, 2px on medium labels, 4px only on big gold titles
+   - headings, nav and labels in capitals; details and paragraphs in normal case
+   - secondary text at 80% white
+   - gold ▶ marks the current page, the current filter and the main link
+   ========================================================================== */
+
+/* VT323 is the only web font. If it can't load, a monospace system font
+   stands in, scaled down so the layout keeps roughly the same widths. */
+@font-face {
+  font-family: 'VT323 Fallback';
+  src: local('Courier New'), local('Courier'), local('Liberation Mono'),
+       local('DejaVu Sans Mono'), local('Menlo'), local('Consolas');
+  size-adjust: 70%;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --tape: #0057CB;       /* highlight bands */
+  --royal: #004696;      /* page base */
+  --night: #00346F;      /* footer */
+  --gold: #FCBD06;
+  --white: #FFFFFF;
+  --dim: rgba(255,255,255,0.8);
+  --rule: rgba(255,255,255,0.22);
+  --rule-strong: rgba(255,255,255,0.8);
+  --box: rgba(0,0,0,0.85);
+  --sh1: 1px 1px 0 rgba(0,0,0,0.6);
+  --sh2: 2px 2px 0 #000;
+  --sh3: 3px 3px 0 #000;
+  --sh4: 4px 4px 0 #000;
+  --font: 'VT323', 'VT323 Fallback', ui-monospace, monospace;
+  --wrap: 1280px;
+  --pad: 40px;
+  /* Older inline styles still name these */
+  --navy: #FFFFFF; --ink: #FFFFFF; --muted: rgba(255,255,255,0.8);
+}
+
+html { background: var(--royal); -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--font); font-weight: 400; font-synthesis: none;
+  background: var(--royal); color: var(--white);
+  font-size: 24px; line-height: 1.3; letter-spacing: 0.02em;
+  text-shadow: var(--sh1);
+  min-height: 100vh;
+}
+img { max-width: 100%; }
+strong, b { font-weight: 400; }
+em { font-style: normal; }
+h1, h2, h3, h4 { font-weight: 400; }
+h1, h2, nav, .u { text-transform: uppercase; }
+
+a { color: inherit; text-decoration: none; }
+a:hover { color: var(--gold); }
+p a, li a, dd a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+button { font: inherit; color: inherit; text-shadow: inherit; letter-spacing: inherit; background: none; border: 0; cursor: pointer; text-transform: uppercase; }
+button:hover { color: var(--gold); }
+:focus-visible { outline: 2px dashed var(--gold); outline-offset: 3px; }
+
+/* Text-style buttons and links: capitals, ▶ for the main one */
+.cc-link { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; text-transform: uppercase; }
+.cc-link-main { color: var(--gold); }
+.cc-links-row { display: flex; flex-wrap: wrap; gap: 4px 30px; }
+
+/* Full-bleed band with the content held to the page width */
+.cc-wrap { max-width: var(--wrap); margin: 0 auto; padding-left: var(--pad); padding-right: var(--pad); }
+.cc-band { background: var(--tape); }
+
+/* Light grain over photos (the web cut of the Reels texture) */
+.cc-grain { position: relative; }
+.cc-grain::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.35; mix-blend-mode: overlay;
+}
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ── Skip link ───────────────────────────────────────────────────── */
+.skip-link { position: absolute; left: 8px; top: -60px; z-index: 300; background: #000; color: var(--gold); padding: 8px 16px; text-transform: uppercase; }
+.skip-link:focus { top: 8px; }
+
+/* ── Header + nav ────────────────────────────────────────────────── */
+.cc-head { background: var(--royal); border-bottom: 1px solid var(--rule); position: sticky; top: 0; z-index: 200; }
+.cc-head-inner { max-width: var(--wrap); margin: 0 auto; padding: 10px var(--pad); display: flex; align-items: center; justify-content: space-between; gap: 12px 28px; }
+.cc-brand { display: flex; align-items: center; gap: 14px; text-transform: uppercase; flex-shrink: 0; }
+.cc-brand img { height: 52px; width: auto; display: block; filter: drop-shadow(2px 2px 0 rgba(0,0,0,0.6)); }
+.cc-brand-text { display: flex; flex-direction: column; line-height: 1; }
+.cc-brand-k { font-size: 20px; }
+.cc-brand-n { font-size: 32px; }
+.cc-brand:hover { color: var(--white); }
+.cc-links { display: flex; align-items: center; gap: 0 18px; font-size: 24px; }
+.cc-links a { display: flex; align-items: center; gap: 8px; min-height: 44px; white-space: nowrap; }
+.cc-links a[aria-current]::before, .cc-drawer a[aria-current]::before { content: '\25B6'; color: var(--gold); }
+.cc-watch { color: var(--gold); }
+.cc-burger { display: none; min-height: 44px; min-width: 64px; font-size: 28px; text-align: right; }
+.cc-drawer { display: none; flex-direction: column; border-top: 1px solid var(--rule); padding: 4px var(--pad) 12px; }
+.cc-drawer.open { display: flex; }
+.cc-drawer a { display: flex; align-items: center; gap: 10px; min-height: 52px; font-size: 30px; border-bottom: 1px solid var(--rule); }
+.cc-drawer a:last-child { border-bottom: 0; }
+
+/* ── Page title band (every page but home) ───────────────────────── */
+/* Markup: .page-header > kicker, <h1>Program name <em>Page</em></h1>, sub.
+   The words in <em> are the big gold title; the rest of the h1 sits above it. */
+.page-header {
+  background: var(--tape);
+  padding: 44px max(var(--pad), calc((100% - var(--wrap)) / 2 + var(--pad))) 36px;
+}
+.page-header-kicker, .page-header .kicker { font-size: 22px; color: var(--dim); margin-bottom: 6px; }
+.page-header h1 { font-size: 28px; line-height: 1.1; }
+.page-header h1 em { display: block; font-size: clamp(60px, 9vw, 120px); line-height: 0.9; color: var(--gold); text-shadow: var(--sh4); margin-top: 6px; }
+.page-header-sub, .page-header > p { margin-top: 14px; font-size: 32px; line-height: 1.2; }
+.page-header-sub .gold { color: var(--gold); text-shadow: var(--sh2); }
+.page-header-tools { margin-top: 18px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 36px; }
+.page-header-tools .cc-links-row { font-size: 28px; text-shadow: var(--sh2); }
+
+/* Page body */
+.page-wrap { max-width: var(--wrap); margin: 0 auto; padding: 40px var(--pad) 72px; }
+
+/* Section headings on the base */
+.cc-h2 { font-size: clamp(40px, 5vw, 64px); line-height: 1; color: var(--gold); text-shadow: var(--sh4); }
+.cc-list-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; color: var(--gold); text-transform: uppercase; font-size: 28px; padding-bottom: 8px; border-bottom: 2px solid var(--rule-strong); text-shadow: var(--sh2); }
+
+/* Status lines (loading, empty, errors) */
+.cc-note { padding: 24px 0; color: var(--dim); font-size: 26px; text-shadow: none; }
+
+/* ── Evergreen page prose ────────────────────────────────────────── */
+.page-about { max-width: 860px; margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--rule); }
+.page-about h2 { font-size: clamp(36px, 4vw, 48px); line-height: 1; color: var(--gold); text-shadow: var(--sh3); margin-bottom: 14px; }
+.page-about h3 { font-size: 30px; text-transform: uppercase; margin: 28px 0 6px; text-shadow: var(--sh2); }
+.page-about p, .page-about li { font-size: 24px; line-height: 1.4; text-shadow: none; }
+.page-about p { margin-bottom: 14px; }
+.page-about ul { list-style: none; margin: 0 0 14px; }
+.page-about li { position: relative; padding-left: 28px; margin-bottom: 8px; }
+.page-about li::before { content: '\25B6'; position: absolute; left: 0; color: var(--gold); font-size: 18px; top: 3px; }
+.page-about a:hover { color: var(--gold); }
+
+/* ── Footer ──────────────────────────────────────────────────────── */
+.cc-foot { background: var(--night); text-shadow: none; }
+.cc-foot-cols { max-width: var(--wrap); margin: 0 auto; padding: 44px var(--pad) 8px; display: flex; flex-wrap: wrap; gap: 28px 56px; }
+.cc-foot-col { flex: 1 1 220px; display: flex; flex-direction: column; }
+.cc-foot-col h2 { font-size: 26px; color: var(--gold); margin-bottom: 6px; }
+.cc-foot-col a { display: flex; align-items: center; min-height: 40px; font-size: 24px; }
+.cc-foot-base { max-width: var(--wrap); margin: 0 auto; padding: 28px var(--pad) 36px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px 48px; font-size: 24px; }
+.cc-foot-cols + .cc-foot-base { border-top: 1px solid var(--rule); margin-top: 28px; }
+.cc-foot-base p { display: flex; flex-direction: column; }
+.cc-foot-base p span, .cc-foot-copy { color: var(--dim); }
+.cc-foot-base p a { color: var(--white); text-decoration: none; }
+.cc-foot-base p a + a { color: var(--dim); }
+.cc-foot-base p a:hover { color: var(--gold); }
+.cc-foot-base p.cc-foot-copy { display: block; align-self: flex-end; }
+
+/* ── Responsive ──────────────────────────────────────────────────── */
+/* Eight links + Watch stop fitting beside the brand around 1110px */
+@media (max-width: 1120px) {
+  .cc-links { display: none; }
+  .cc-burger { display: block; }
+}
+@media (max-width: 900px) {
+  :root { --pad: 24px; }
+  body { font-size: 22px; }
+  .page-header { padding-top: 32px; padding-bottom: 28px; }
+  .page-header h1 { font-size: 24px; }
+  .page-header-sub, .page-header > p { font-size: 26px; }
+  .page-header-tools .cc-links-row { font-size: 24px; }
+  .page-about p, .page-about li { font-size: 22px; }
+}
+@media (max-width: 600px) {
+  :root { --pad: 16px; }
+  .cc-head-inner { padding-top: 8px; padding-bottom: 8px; }
+  .cc-brand { gap: 10px; }
+  .cc-brand img { height: 40px; }
+  .cc-brand-k { font-size: 16px; }
+  .cc-brand-n { font-size: 24px; }
+  .cc-drawer a { font-size: 28px; }
+  .page-wrap { padding-top: 28px; padding-bottom: 56px; }
+  .page-header-kicker, .page-header .kicker { font-size: 18px; }
+  .page-header h1 { font-size: 20px; }
+  .page-header-sub, .page-header > p { font-size: 22px; }
+  .cc-foot-cols { padding-top: 32px; gap: 22px 28px; }
+  .cc-foot-col { flex-basis: 150px; }
+  .cc-foot-col a, .cc-foot-base { font-size: 21px; }
+}
+
+/* ── Reduced motion ──────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── Print: white paper, black text ──────────────────────────────── */
+/* Schedules, events and every other page print on white with no shadows,
+   photos, nav or footer. */
+@media print {
+  @page { margin: 14mm; }
+  html, body { background: #fff !important; }
+  *, *::before, *::after {
+    color: #000 !important; background: transparent !important;
+    text-shadow: none !important; box-shadow: none !important; filter: none !important;
+    border-color: #999 !important;
+  }
+  body { font-size: 15pt; line-height: 1.25; }
+  .cc-head, .cc-foot, .skip-link, .cc-grain::after, img, video, .no-print { display: none !important; }
+  .page-header { padding: 0 0 10pt; border-bottom: 1pt solid #000 !important; }
+  .page-header h1 em { font-size: 40pt; }
+  .page-wrap { padding: 12pt 0 0; max-width: none; }
+  .cc-wrap { padding-left: 0; padding-right: 0; max-width: none; }
+  a { text-decoration: none !important; }
+  .page-about { break-before: auto; }
+  h1, h2, h3 { break-after: avoid; }
+  tr, li, article { break-inside: avoid; }
+}
+
+/* ── 404 ─────────────────────────────────────────────────────────── */
+.nf-text { font-size: 26px; line-height: 1.4; text-shadow: none; max-width: 860px; margin-bottom: 18px; }
+.nf-links { display: flex; flex-direction: column; font-size: 32px; }
