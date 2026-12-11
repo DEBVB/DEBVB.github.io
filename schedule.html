@@ -40,7 +40,11 @@ css: schedule
   </div>
 
   <!-- Evergreen — stays put when the Schedule tab is empty between seasons -->
-  <section class="page-about" aria-labelledby="season-heading">
+  <!-- Evergreen page text: closed by default so it stays out of the way, but
+       still a real, openable panel that search engines read. -->
+  <details class="page-about">
+    <summary>About the season</summary>
+    <div class="page-about-body">
     <h2 id="season-heading">How the Downingtown East Boys Volleyball Season Works</h2>
     <p>Every varsity and junior varsity match on the Downingtown East Cougars boys volleyball
     schedule, with dates, start times, home/away designation, and final scores as they are played.
@@ -66,7 +70,8 @@ css: schedule
     <a href="https://fan.hudl.com/usa/pa/exton/organization/13507/downingtown-east-high-school/team/730061/boys-varsity-volleyball" target="_blank" rel="noopener noreferrer">Hudl page</a>.
     Keeping the book for a match? The <a href="/volleyball-scoring-guide.html">volleyball score
     sheet guide</a> walks through it step by step.</p>
-  </section>
+    </div>
+  </details>
 </div>
 </main>
 

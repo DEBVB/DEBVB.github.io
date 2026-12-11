@@ -23,7 +23,11 @@ css: news
   </div>
 
   <!-- Evergreen — stays put when the News tab is empty between seasons -->
-  <section class="page-about" aria-labelledby="about-news-heading">
+  <!-- Evergreen page text: closed by default so it stays out of the way, but
+       still a real, openable panel that search engines read. -->
+  <details class="page-about">
+    <summary>About news</summary>
+    <div class="page-about-body">
     <h2 id="about-news-heading">About Cougars Volleyball News</h2>
     <p>This page carries news from the Downingtown East boys volleyball program in Exton,
     Pennsylvania: <strong>match recaps</strong> with set scores and team stat lines, season
@@ -37,7 +41,8 @@ css: news
     and X <a href="https://x.com/devbboys" target="_blank" rel="noopener noreferrer">@devbboys</a>.
     Every result is on the <a href="/schedule.html">schedule</a>, and recaps from past seasons are
     kept on the <a href="/history.html">Program History</a> page.</p>
-  </section>
+    </div>
+  </details>
 </div>
 </main>
 

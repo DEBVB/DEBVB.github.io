@@ -2,10 +2,7 @@
    Loaded after schedule.css + news.css. */
 
 /* Intro + combined numbers */
-.hist-intro { max-width: 53.75rem; margin-bottom: 3rem; }
-.hist-intro h2 { font-size: clamp(2.25rem, 4vw, 3rem); line-height: 1; color: var(--gold); text-shadow: var(--sh3); margin-bottom: 0.875rem; }
-.hist-intro p { font-size: 1.5rem; line-height: 1.4; text-shadow: none; margin-bottom: 0.875rem; }
-.hist-alltime { display: flex; flex-wrap: wrap; gap: 1.25rem 3.5rem; margin-top: 1.75rem; }
+.hist-alltime { display: flex; flex-wrap: wrap; gap: 1.25rem 3.5rem; margin-bottom: 3rem; }
 .hist-alltime[hidden] { display: none; }
 .ha-item { display: flex; flex-direction: column; }
 .ha-val { font-size: 4.5rem; line-height: 0.9; color: var(--gold); text-shadow: var(--sh4); }
@@ -57,5 +54,4 @@
   .sc-note { font-size: 1.1875rem; }
   .sc-more { display: none; }
   .ha-val { font-size: 3.5rem; }
-  .hist-intro p { font-size: 1.3125rem; }
 }

@@ -57,7 +57,11 @@ css: roster
   </section>
 
   <!-- Evergreen — stays put when the Roster tab is empty between seasons -->
-  <section class="page-about" aria-labelledby="about-roster-heading">
+  <!-- Evergreen page text: closed by default so it stays out of the way, but
+       still a real, openable panel that search engines read. -->
+  <details class="page-about">
+    <summary>About the roster</summary>
+    <div class="page-about-body">
     <h2 id="about-roster-heading">About the Downingtown East Boys Volleyball Roster</h2>
     <p>Downingtown East fields a <strong>varsity</strong> and a <strong>junior varsity</strong> team
     every spring. Both rosters are set after tryouts in early March, which are open to any
@@ -93,7 +97,8 @@ css: roster
       perfect pass and 0 is a reception error, then averages them.</li>
       <li><strong>Assists, digs, aces, and blocks</strong> are season totals.</li>
     </ul>
-  </section>
+    </div>
+  </details>
 </div>
 </main>
 

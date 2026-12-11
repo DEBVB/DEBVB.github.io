@@ -23,34 +23,39 @@ css: "schedule news history"
   <!-- ═══ SEASON LIST (default view) ═══ -->
   <div id="season-list">
 
-    <!-- Evergreen intro — present whether or not archive data has loaded -->
-    <section class="hist-intro">
-      <h2>Downingtown East Boys Volleyball, Season by Season</h2>
-      <p>This page is the record book for boys volleyball at <strong>Downingtown East High
-      School</strong> in Exton, Pennsylvania. Each archived season below links to that year's
-      full schedule and results, the roster that played it, and the recaps written along the way.
-      Use it to look up a <strong>Downingtown East volleyball record</strong> for any year, find a
-      former player's number and position, or trace how a match against a Ches-Mont opponent
-      turned out.</p>
-
-      <p>The Cougars play in the <strong>Ches-Mont League</strong> and <strong>PIAA District 1</strong>.
-      Boys volleyball is a spring sport in Pennsylvania, so a "season" here runs from tryouts in
-      early March through the regular season in April and May, into the District 1 tournament in
-      late May. District finishers who qualify advance to the PIAA state tournament in early June.
-      A season's record on this page counts regular-season and playoff matches; preseason
-      scrimmages are excluded.</p>
-
-      <div id="hist-alltime" class="hist-alltime" hidden>
-        <div class="ha-item"><span class="ha-val" id="ha-seasons">—</span><span class="ha-key">Seasons Archived</span></div>
-        <div class="ha-item"><span class="ha-val" id="ha-record">—</span><span class="ha-key">Combined Record</span></div>
-        <div class="ha-item"><span class="ha-val" id="ha-span">—</span><span class="ha-key">Years Covered</span></div>
-      </div>
-    </section>
+    <!-- All-time totals, filled in once the archive loads -->
+    <div id="hist-alltime" class="hist-alltime" hidden>
+      <div class="ha-item"><span class="ha-val" id="ha-seasons">—</span><span class="ha-key">Seasons Archived</span></div>
+      <div class="ha-item"><span class="ha-val" id="ha-record">—</span><span class="ha-key">Combined Record</span></div>
+      <div class="ha-item"><span class="ha-val" id="ha-span">—</span><span class="ha-key">Years Covered</span></div>
+    </div>
 
     <div class="sec-head-rule">Seasons</div>
     <div id="seasons-grid" class="seasons-grid">
       <div class="hist-loading">Loading seasons&hellip;</div>
     </div>
+
+    <!-- Evergreen page text: closed by default so it stays out of the way, but
+         still a real, openable panel that search engines read. -->
+    <details class="page-about">
+      <summary>About the record book</summary>
+      <div class="page-about-body">
+        <h2>Downingtown East Boys Volleyball, Season by Season</h2>
+        <p>This page is the record book for boys volleyball at <strong>Downingtown East High
+        School</strong> in Exton, Pennsylvania. Each archived season listed here links to that year's
+        full schedule and results, the roster that played it, and the recaps written along the way.
+        Use it to look up a <strong>Downingtown East volleyball record</strong> for any year, find a
+        former player's number and position, or trace how a match against a Ches-Mont opponent
+        turned out.</p>
+
+        <p>The Cougars play in the <strong>Ches-Mont League</strong> and <strong>PIAA District 1</strong>.
+        Boys volleyball is a spring sport in Pennsylvania, so a "season" here runs from tryouts in
+        early March through the regular season in April and May, into the District 1 tournament in
+        late May. District finishers who qualify advance to the PIAA state tournament in early June.
+        A season's record on this page counts regular-season and playoff matches; preseason
+        scrimmages are excluded.</p>
+      </div>
+    </details>
   </div>
 
   <!-- ═══ SEASON DETAIL (?season=YYYY) ═══ -->
