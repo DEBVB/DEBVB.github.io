@@ -83,7 +83,7 @@
 .play-where { padding-left: 1.625rem; }
 .play-where:empty { display: none; }
 .play-links { margin-top: 0.875rem; font-size: 2rem; text-shadow: var(--sh2); gap: 0.25rem 2rem; }
-.play-logo { flex: 0 0 auto; width: 13.125rem; height: auto; filter: drop-shadow(0.1875rem 0.1875rem 0 rgba(0,0,0,0.6)); }
+.play-logo { flex: 0 0 auto; width: 13.125rem; height: auto; image-rendering: pixelated; filter: drop-shadow(0.1875rem 0.1875rem 0 rgba(0,0,0,0.6)); }
 
 /* ── The program: link lists with hover arrows ───────────────────── */
 .program { padding-top: 3.25rem; padding-bottom: 3.75rem; }

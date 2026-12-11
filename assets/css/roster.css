@@ -10,7 +10,7 @@
 .player-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(16.5rem, 1fr)); gap: 2.5rem 1.75rem; }
 .player-card { display: flex; flex-direction: column; gap: 0.625rem; min-width: 0; text-align: left; text-transform: none; }
 .pc-photo { display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--tape); }
-.pc-logo { position: absolute; top: 1.75rem; left: 50%; width: 46%; transform: translateX(-50%); filter: drop-shadow(0.1875rem 0.1875rem 0 rgba(0,0,0,0.6)); }
+.pc-logo { position: absolute; top: 1.75rem; left: 50%; width: 56%; transform: translateX(-50%); image-rendering: pixelated; filter: drop-shadow(0.1875rem 0.1875rem 0 rgba(0,0,0,0.6)); }
 .pc-box { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; background: var(--box); padding: 0.75rem 1.125rem 0.875rem; display: flex; flex-direction: column; line-height: 1.05; text-shadow: none; text-transform: uppercase; }
 .pc-num { color: var(--gold); font-size: 2.5rem; }
 .pc-name { font-size: 2rem; overflow-wrap: anywhere; }
