@@ -58,7 +58,11 @@ css: events
   </div>
 
   <!-- Evergreen — stays put when nothing is on the calendar -->
-  <section class="page-about" aria-labelledby="ev-about-heading">
+  <!-- Evergreen page text: closed by default so it stays out of the way, but
+       still a real, openable panel that search engines read. -->
+  <details class="page-about">
+    <summary>About events</summary>
+    <div class="page-about-body">
     <h2 id="ev-about-heading">How to Use the Events Calendar</h2>
     <p>This page is the one place to check what's coming up for Downingtown East Cougars boys
     volleyball. It lists <strong>open gyms</strong>, <strong>tryouts</strong>,
@@ -78,7 +82,8 @@ css: events
     <a href="https://instagram.com/deastboysvb" target="_blank" rel="noopener noreferrer">Instagram</a>.
     Tryout details are posted in <a href="/news.html">news</a> ahead of the season. Questions?
     <a href="/contact.html">Contact the coaching staff</a>.</p>
-  </section>
+    </div>
+  </details>
 </div>
 </main>
 
