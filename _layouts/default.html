@@ -7,7 +7,14 @@
 </head>
 <body>
 <a href="#main" class="skip-link">Skip to content</a>
-{% if page.classic %}{% include nav.html %}{% else %}{% include cc-nav.html %}{% endif %}
+{% if page.classic %}{% include nav.html %}{% else %}{% include cc-nav.html %}
+<!-- Shown only on paper: brands a printed schedule or events list -->
+<div class="cc-print-head" aria-hidden="true">
+  <img src="/downingtown-east-volleyball-mark-print.png" alt="" width="273" height="300">
+  <span>Downingtown East Boys Volleyball</span>
+  <span class="cc-print-url">debvb.github.io</span>
+</div>
+{% endif %}
 {{ content }}
 {% if page.classic %}{% include footer.html %}{% else %}{% include cc-footer.html %}{% endif %}
 {% include nav-scripts.html %}

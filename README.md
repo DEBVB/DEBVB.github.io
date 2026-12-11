@@ -22,6 +22,8 @@ The official website of the **Downingtown East Cougars Boys Volleyball** program
 Static **Jekyll** site hosted on **GitHub Pages**. Shared chrome (head, nav,
 footer) lives in `_includes/` and `_layouts/default.html`; per-page styles in
 `assets/css/`.
+The look follows the team's Camcorder brand: colours, font, shadows and the
+rules for new pages are in [`BRAND.md`](BRAND.md).
 
 **Live data comes from a Google Sheet** — no code changes needed for routine
 updates. `js/sheets.js` fetches the published sheet's `Schedule`, `Roster`,
