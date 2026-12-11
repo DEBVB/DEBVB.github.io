@@ -84,6 +84,8 @@ Paragraphs and text inside black boxes have no shadow.
 | `downingtown-east-de-logo-print.png` | Black-ink version of the same mark, used only in print |
 | `downingtown-east-volleyball-mark.png` | Original DE monogram, used by the guide pages' menu and footer |
 | `downingtown-east-volleyball-logo.png` | Search results and structured data |
+| `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` | The pixel DE mark on royal, scaled by whole pixels (1×, 3× and 9×) so it stays sharp. The 16px and 32px favicon sizes are shrunk smoothly because the mark can't fit whole pixels at those sizes. |
+| `social-card.jpg` | Link preview (1200×630): the lineup photo with grain, the mark and title in a black box, and a tape-blue band with the web address |
 
 The word VOLLEYBALL is not part of the mark on the website; the menu bar already
 says "Boys Volleyball" next to it.
