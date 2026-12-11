@@ -131,7 +131,7 @@ function buildCard(p){
   if(hasStats){el.type='button';el.setAttribute('aria-label','Season stats for '+p.name);}
   el.className='player-card'+(hasStats?' clickable':'');
   el.innerHTML=
-    '<span class="pc-photo cc-grain"><img src="/downingtown-east-volleyball-logo-cutout.png" alt="" class="pc-logo" loading="lazy" decoding="async">'+
+    '<span class="pc-photo cc-grain"><img src="/downingtown-east-de-logo.png" alt="" class="pc-logo" loading="lazy" decoding="async">'+
       '<span class="pc-box">'+
         (p.jersey!=='—'?'<span class="pc-num">#'+esc(p.jersey)+'</span>':'')+
         '<span class="pc-name">'+esc(first)+'</span>'+(last?'<span class="pc-name">'+esc(last)+'</span>':'')+

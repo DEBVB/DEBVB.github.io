@@ -107,7 +107,7 @@ button:hover { color: var(--gold); }
 .cc-head { background: var(--royal); border-bottom: 1px solid var(--rule); position: sticky; top: 0; z-index: 200; }
 .cc-head-inner { max-width: var(--wrap); margin: 0 auto; padding: 0.625rem var(--pad); display: flex; align-items: center; justify-content: space-between; gap: 0.75rem 1.75rem; }
 .cc-brand { display: flex; align-items: center; gap: 0.875rem; text-transform: uppercase; flex-shrink: 0; }
-.cc-brand img { height: 3.25rem; width: auto; display: block; filter: drop-shadow(2px 2px 0 rgba(0,0,0,0.6)); }
+.cc-brand img { height: 3.25rem; width: auto; display: block; image-rendering: pixelated; filter: drop-shadow(2px 2px 0 rgba(0,0,0,0.6)); }
 .cc-brand-text { display: flex; flex-direction: column; line-height: 1; }
 .cc-brand-k { font-size: 1.25rem; }
 .cc-brand-n { font-size: 2rem; }
