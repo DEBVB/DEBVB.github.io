@@ -1,7 +1,7 @@
 /* ── Coaches (coaches.html), Camcorder theme ─────────────────────── */
-.coaches-intro { max-width: 53.75rem; font-size: 1.625rem; line-height: 1.4; text-shadow: none; margin-bottom: 3.5rem; }
 .coach-card { display: grid; grid-template-columns: 18.75rem minmax(0, 1fr); gap: 3rem; align-items: start; margin-bottom: 4rem; }
 .coach-card + .coach-card { padding-top: 3.5rem; border-top: 1px solid var(--rule); }
+.coach-card:last-of-type { margin-bottom: 0; }
 .coach-photo { position: sticky; top: 6.25rem; background: var(--tape); }
 .coach-photo img { width: 100%; height: auto; display: block; filter: saturate(1.05) contrast(1.03); }
 .coach-role { color: var(--gold); text-transform: uppercase; font-size: 1.75rem; }
@@ -19,7 +19,6 @@
   .coach-photo { position: relative; } /* not static: holds the grain overlay */
 }
 @media (max-width: 600px) {
-  .coaches-intro { font-size: 1.375rem; margin-bottom: 2.25rem; }
   .coach-card { grid-template-columns: 1fr; gap: 1.125rem; margin-bottom: 2.75rem; }
   .coach-card + .coach-card { padding-top: 2.5rem; }
   .coach-photo { max-width: 13.75rem; }
