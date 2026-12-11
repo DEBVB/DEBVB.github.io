@@ -1,69 +1,61 @@
-/* Loaded after schedule.css + news.css — widen the shared page wrap */
-.page-wrap { max-width: 1100px; }
+/* ── Program history (history.html), Camcorder theme ─────────────────
+   Loaded after schedule.css + news.css. */
 
-/* ── Season list ─────────────────────────────────────────────────── */
-.seasons-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
-.season-card { display: flex; flex-direction: column; gap: 6px; background: var(--white); border: 1px solid var(--rule); border-left: 4px solid var(--gold); border-radius: var(--radius-md); padding: 22px 24px; text-decoration: none; box-shadow: var(--shadow-card); transition: box-shadow 0.2s var(--ease), transform 0.2s var(--ease); }
-.season-card:hover { box-shadow: var(--shadow-card-hover); transform: translateY(-2px); }
-.sc-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.sc-year { font-family: 'DM Serif Display', serif; font-size: 34px; color: var(--navy); line-height: 1; letter-spacing: -1px; }
-.sc-record { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700; color: var(--ink); }
-.sc-finish { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-.sc-note { font-size: 13px; color: #3d3830; line-height: 1.55; }
-.sc-more { margin-top: 8px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--navy); }
-.hist-loading { grid-column: 1 / -1; text-align: center; padding: 40px 20px; color: var(--muted); font-size: 14px; font-style: italic; }
-
-/* ── Empty / setup states ────────────────────────────────────────── */
-.hist-empty { grid-column: 1 / -1; background: var(--white); border: 1px solid var(--rule); border-radius: var(--radius-md); padding: 32px 28px; text-align: center; }
-.hist-empty p { font-size: 15px; color: var(--ink); }
-.hist-empty-sub { margin-top: 8px; font-size: 12.5px !important; color: var(--muted) !important; line-height: 1.6; }
-.hist-empty code { font-family: 'JetBrains Mono', monospace; font-size: 11px; background: var(--soft); border: 1px solid var(--rule); border-radius: 3px; padding: 1px 5px; }
-
-/* ── Season detail ───────────────────────────────────────────────── */
-.hist-back { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--navy); text-decoration: none; margin-bottom: 18px; }
-.hist-back:hover { color: var(--gold); }
-.hist-finish { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--navy); font-weight: 700; margin-top: 4px; }
-#season-detail .older-label { padding-top: 28px; }
-
-/* ── Archive roster tables ───────────────────────────────────────── */
-.hroster-group { font-family: 'DM Serif Display', serif; font-size: 18px; color: var(--ink); margin: 18px 0 10px; }
-.hroster-group:first-child { margin-top: 0; }
-.hroster-scroll { overflow-x: auto; background: var(--white); border: 1px solid var(--rule); }
-.hroster-table { width: 100%; border-collapse: collapse; min-width: 480px; }
-.hroster-table thead tr { background: var(--navy); }
-.hroster-table thead th { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.5); padding: 10px 14px; text-align: left; font-weight: 500; }
-.hroster-table tbody tr { border-bottom: 1px solid var(--rule); }
-.hroster-table tbody tr:last-child { border-bottom: none; }
-.hroster-table tbody tr:nth-child(even) { background: #f7f9fd; }
-.hroster-table td { padding: 10px 14px; font-size: 13px; }
-.hr-num { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); width: 48px; }
-.hr-name { font-weight: 700; color: var(--ink); font-size: 14px; }
-.hr-ht, .hr-yr { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); white-space: nowrap; }
-
-@media (max-width: 640px) {
-  .seasons-grid { grid-template-columns: 1fr; }
-  .sc-year { font-size: 28px; }
-}
-.hr-st { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink); text-align: center; white-space: nowrap; width: 52px; }
-.hroster-table thead th.hr-st { text-align: center; }
-.hroster-table.has-stats { min-width: 760px; }
-
-/* ── Evergreen program prose ──────────────────────────────────────── */
-.hist-intro { margin-bottom: 40px; }
-.hist-intro h2 { font-family: 'DM Serif Display', serif; font-size: clamp(24px, 3vw, 32px); color: var(--ink); line-height: 1.2; letter-spacing: -0.4px; margin-bottom: 16px; }
-.hist-intro p { max-width: 72ch; font-size: 15px; line-height: 1.78; color: #3d3830; margin-bottom: 16px; }
-.hist-intro strong { color: var(--navy); font-weight: 600; }
-.hist-intro a { color: var(--navy); font-weight: 600; text-decoration: none; border-bottom: 1px solid var(--gold); }
-
-.hist-alltime { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: var(--radius-md); overflow: hidden; margin-top: 26px; }
+/* Intro + combined numbers */
+.hist-intro { max-width: 860px; margin-bottom: 48px; }
+.hist-intro h2 { font-size: clamp(36px, 4vw, 48px); line-height: 1; color: var(--gold); text-shadow: var(--sh3); margin-bottom: 14px; }
+.hist-intro p { font-size: 24px; line-height: 1.4; text-shadow: none; margin-bottom: 14px; }
+.hist-alltime { display: flex; flex-wrap: wrap; gap: 20px 56px; margin-top: 28px; }
 .hist-alltime[hidden] { display: none; }
-.ha-item { background: var(--white); padding: 20px 22px; text-align: center; }
-.ha-val { display: block; font-family: 'DM Serif Display', serif; font-size: 30px; color: var(--navy); line-height: 1; letter-spacing: -1px; }
-.ha-key { display: block; font-family: 'JetBrains Mono', monospace; font-size: 8.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-top: 8px; }
+.ha-item { display: flex; flex-direction: column; }
+.ha-val { font-size: 72px; line-height: 0.9; color: var(--gold); text-shadow: var(--sh4); }
+.ha-key { color: var(--dim); text-transform: uppercase; font-size: 22px; margin-top: 4px; }
 
-.sec-head-rule { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--muted); padding-bottom: 10px; border-bottom: 1px solid var(--rule); margin-bottom: 24px; }
+.sec-head-rule { padding-bottom: 8px; border-bottom: 2px solid var(--rule-strong); font-size: 44px; color: var(--gold); text-shadow: var(--sh3); text-transform: uppercase; }
 
-@media (max-width: 640px) {
-  .hist-alltime { grid-template-columns: 1fr; }
-  .hist-intro p { font-size: 14px; }
+/* Season list: one line per season */
+.seasons-grid { display: flex; flex-direction: column; }
+.season-card { display: grid; grid-template-columns: 120px 110px minmax(0, 1fr) auto; align-items: baseline; gap: 4px 24px; padding: 16px 0; border-bottom: 1px solid var(--rule); }
+.sc-top { display: contents; }
+.sc-year { font-size: 48px; line-height: 1; }
+.sc-record { font-size: 36px; color: var(--gold); text-shadow: var(--sh2); }
+.sc-finish { grid-column: 3; font-size: 26px; }
+.sc-note { grid-column: 3; color: var(--dim); font-size: 22px; text-shadow: none; }
+.sc-more { grid-column: 4; grid-row: 1; text-transform: uppercase; }
+.sc-more::before { content: '\25B6\00a0'; color: var(--gold); }
+.season-card:hover .sc-year, .season-card:hover .sc-more { color: var(--gold); }
+.hist-loading { color: var(--dim); padding: 16px 0; }
+
+/* Empty / setup states */
+.hist-empty { padding: 20px 0; }
+.hist-empty p { font-size: 26px; }
+.hist-empty-sub { color: var(--dim); font-size: 22px !important; margin-top: 6px; text-shadow: none; }
+
+/* Season detail */
+.hist-back { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-bottom: 18px; text-transform: uppercase; font-size: 26px; }
+.hist-back::before { content: '\25C0'; color: var(--gold); }
+.hist-finish { font-size: 32px; }
+#season-detail .older-label { margin-top: 48px; margin-bottom: 4px; }
+#season-detail .sched-scroll { margin-top: 0; }
+
+/* Archived rosters */
+.hroster-group { font-size: 30px; text-transform: uppercase; margin: 22px 0 6px; }
+.hroster-scroll { overflow-x: auto; }
+.hroster-table { width: 100%; border-collapse: collapse; min-width: 560px; font-size: 26px; }
+.hroster-table.has-stats { min-width: 860px; }
+.hroster-table th { color: var(--gold); text-transform: uppercase; font-weight: 400; text-align: left; font-size: 22px; padding: 6px 12px 6px 0; border-bottom: 2px solid var(--rule-strong); text-shadow: var(--sh2); }
+.hroster-table td { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--rule); }
+.hr-num { width: 56px; color: var(--gold); }
+.hr-ht, .hr-yr { color: var(--dim); white-space: nowrap; }
+.hr-st { text-align: center !important; width: 60px; }
+
+@media (max-width: 700px) {
+  .season-card { grid-template-columns: 84px minmax(0, 1fr); gap: 2px 14px; }
+  .sc-year { font-size: 38px; }
+  .sc-record { grid-column: 2; grid-row: 1; font-size: 30px; }
+  .sc-finish, .sc-note { grid-column: 2; font-size: 21px; }
+  .sc-note { font-size: 19px; }
+  .sc-more { display: none; }
+  .ha-val { font-size: 56px; }
+  .hist-intro p { font-size: 21px; }
 }

@@ -19,53 +19,22 @@ css: schedule
 <div class="page-header">
   <div class="page-header-kicker">Exton, PA · Ches-Mont League · PIAA District 1</div>
   <h1><span id="sched-year">{{ page.season_year }} </span>Downingtown East Boys Volleyball <em>Schedule</em></h1>
-  <div class="page-header-sub" id="sched-count">Varsity &amp; JV · Cougars home &amp; away matches</div>
-</div>
-
-<div class="sched-intro">
-  <p>Every varsity and junior varsity match on the Downingtown East Cougars boys volleyball
-  schedule, with dates, start times, home/away designation, and final scores as they are played.
-  Home matches are played in the Downingtown East gymnasium at 50 Devon Drive, Exton, PA 19341;
-  away rows include a directions link to the opposing gym. Results update within a day of each
-  match — see <a href="/news.html">news</a> for recaps and
-  <a href="/history.html">program history</a> for past seasons.</p>
+  <p class="page-header-sub"><span id="sched-count">Varsity &amp; JV · home &amp; away matches</span><span id="sched-rec-wrap" hidden> · record <span class="gold" id="sched-rec"></span></span></p>
+  <div class="page-header-tools no-print">
+    <div class="cc-links-row u">
+      <button type="button" class="cc-link" id="sched-ics" hidden>Add to calendar</button>
+      <button type="button" class="cc-link" id="sched-print">Print</button>
+    </div>
+  </div>
 </div>
 
 <div class="page-wrap">
-  <div class="record-banner">
-    <div>
-      <div class="record-banner-label" id="banner-record-label">Season Record</div>
-      <div class="record-banner-val" id="banner-record">—</div>
-    </div>
-    <div class="record-banner-divider"></div>
-    <div>
-      <div class="record-banner-label">Last Result</div>
-      <div id="banner-last" style="font-family:'JetBrains Mono',monospace;font-size:13px;color:#991b1b;font-weight:700;margin-top:4px;">—</div>
-    </div>
-    <div class="record-banner-divider"></div>
-    <div>
-      <div class="record-banner-label">Next Game</div>
-      <div id="banner-next" style="font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--navy);font-weight:700;margin-top:4px;">—</div>
-    </div>
-  </div>
-
-  <div class="legend">
-    <div class="legend-item"><div class="legend-swatch-home"></div>Home</div>
-    <div class="legend-item"><div class="legend-swatch-away"></div>Away</div>
-  </div>
-
-  <div class="sched-card">
-    <table class="sched-table">
-      <thead>
-        <tr>
-          <th>Date</th>
-          <th>Opponent</th>
-          <th>Time</th>
-          <th class="th-result">Result</th>
-        </tr>
-      </thead>
+  <div class="sched-scroll">
+    <table class="sched">
+      <caption class="sr-only">Match schedule and results</caption>
+      <thead><tr><th scope="col" class="s-date">Date</th><th scope="col" class="s-time">Time</th><th scope="col" class="s-opp">Opponent</th><th scope="col" class="s-where"><span class="s-long">Where</span><span class="s-short">H/A</span></th><th scope="col" class="s-res">Result</th></tr></thead>
       <tbody id="sched-tbody">
-        <tr><td colspan="4" class="sched-loading">Loading schedule from Google Sheets…</td></tr>
+        <tr><td colspan="5" class="cc-note">Loading the schedule&hellip;</td></tr>
       </tbody>
     </table>
   </div>
@@ -73,12 +42,18 @@ css: schedule
   <!-- Evergreen — stays put when the Schedule tab is empty between seasons -->
   <section class="page-about" aria-labelledby="season-heading">
     <h2 id="season-heading">How the Downingtown East Boys Volleyball Season Works</h2>
+    <p>Every varsity and junior varsity match on the Downingtown East Cougars boys volleyball
+    schedule, with dates, start times, home/away designation, and final scores as they are played.
+    Home matches are played in the Downingtown East gymnasium at 50 Devon Drive, Exton, PA 19341;
+    away rows include a directions link to the opposing gym. Results update within a day of each
+    match — see <a href="/news.html">news</a> for recaps and
+    <a href="/history.html">program history</a> for past seasons.</p>
     <p>Boys volleyball is a <strong>spring sport</strong> in Pennsylvania. Tryouts and first
     practices open with the PIAA spring season in early March, and the regular season runs from late
     March through May. The schedule mixes <strong>Ches-Mont League</strong> matches with non-league
     opponents, and those results set seeding for the <strong>PIAA District 1</strong> tournament in
     late May. District qualifiers advance to the PIAA state tournament in early June. Preseason
-    scrimmages are listed with a "Scrim" tag and don't count toward the season record.</p>
+    scrimmages are marked "scrim" and don't count toward the season record.</p>
 
     <h3>Match format</h3>
     <p>Varsity matches are best of five sets. The first four sets are played to 25 points and a
@@ -97,58 +72,59 @@ css: schedule
 
 <script src="/js/sheets.js?v={{ site.time | date: '%s' }}"></script>
 <script>
+  var schedRows = [];
+
+  document.getElementById('sched-print').addEventListener('click', function() { window.print(); });
+
   fetchSheet('Schedule', function(err, rows) {
     var tbody = document.getElementById('sched-tbody');
     if (err) {
-      tbody.innerHTML = '<tr><td colspan="4" class="sched-error">' +
+      tbody.innerHTML = '<tr><td colspan="5" class="cc-note">' +
         (err.message.indexOf('not configured') !== -1
           ? 'Set your Google Sheet ID in /js/sheets.js to enable live data.'
-          : 'Could not load schedule — check your connection and try again.') +
+          : 'Could not load the schedule. Check your connection and try again.') +
         '</td></tr>';
       return;
     }
     if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="4" class="sched-loading" style="font-style:normal;">Schedule will be posted soon.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" class="cc-note">The schedule will be posted soon.</td></tr>';
       return;
     }
-    _schedLastMonth = null;
-    tbody.innerHTML = rows.map(function(r) { return renderScheduleRow(r); }).join('');
+    schedRows = rows;
+
+    // Matches in date order; the next unplayed one gets the ▶
+    var next = schedNextGame(rows);
+    var sorted = rows.map(function(r, i) {
+      var d = parseISODate(r.Date) || (r.Date ? new Date(r.Date) : null);
+      return { r: r, t: (d && !isNaN(d)) ? d.getTime() : Infinity, i: i };
+    }).sort(function(a, b) { return a.t - b.t || a.i - b.i; });
+    tbody.innerHTML = sorted.map(function(x) {
+      return renderScheduleLine(x.r, { next: x.r === next });
+    }).join('');
 
     // Season year — derived from the schedule data, so labels never go stale
-    for (var i = 0; i < rows.length; i++) {
-      var sd = parseISODate(rows[i].Date) || (rows[i].Date ? new Date(rows[i].Date) : null);
-      if (sd && !isNaN(sd)) {
-        document.getElementById('sched-year').textContent = sd.getFullYear() + ' ';
-        document.getElementById('banner-record-label').textContent = sd.getFullYear() + ' Record';
-        break;
-      }
+    var year = null;
+    for (var i = 0; i < sorted.length; i++) {
+      if (sorted[i].t !== Infinity) { year = new Date(sorted[i].t).getFullYear(); break; }
     }
+    if (year) document.getElementById('sched-year').textContent = year + ' ';
 
     var rec = schedRecord(rows);
-    document.getElementById('banner-record').innerHTML = rec.w + '<em>&ndash;</em>' + rec.l;
-
-    var last = schedLastResult(rows);
-    if (last) {
-      var res = last.Result.toUpperCase() === 'W' ? 'W' : 'L';
-      var sc  = esc(last.Score || '').replace('-', '&ndash;');
-      var opp = ((last.Location || '').toLowerCase() === 'home' ? 'vs. ' : '@ ') + esc(last.Opponent);
-      document.getElementById('banner-last').style.color = res === 'W' ? '#166534' : '#991b1b';
-      document.getElementById('banner-last').innerHTML   = res + ' ' + sc + ' ' + opp + ' &middot; ' + fmtDateShort(last.Date);
-    }
-
-    var next = schedNextGame(rows);
-    if (next) {
-      var nOpp = ((next.Location || '').toLowerCase() === 'home' ? 'vs. ' : '@ ') + esc(next.Opponent);
-      document.getElementById('banner-next').innerHTML =
-        nOpp + ' &middot; ' + fmtDateShort(next.Date) + (next.Time ? ' &middot; ' + next.Time : '');
-    } else {
-      document.getElementById('banner-next').textContent = 'Season complete';
-    }
+    document.getElementById('sched-rec').textContent = rec.w + '–' + rec.l;
+    document.getElementById('sched-rec-wrap').hidden = false;
 
     var total = rows.filter(function(r) { return (r.Type || '').toLowerCase() !== 'scrim'; }).length;
-    document.getElementById('sched-count').textContent = 'Varsity & JV · ' + total + ' Games';
+    document.getElementById('sched-count').textContent =
+      (year ? year + ' season' : 'Varsity & JV') + ' · ' + total + ' match' + (total === 1 ? '' : 'es');
+
+    document.getElementById('sched-ics').hidden = !schedUpcoming(rows).length;
 
     injectEventSchema(rows);
+  });
+
+  // ── Add to calendar: every upcoming match in one .ics file ──────────────────
+  document.getElementById('sched-ics').addEventListener('click', function() {
+    downloadICS(schedICS(schedUpcoming(schedRows)), 'de-boys-volleyball-schedule.ics');
   });
 
   // ── SportsEvent structured data, built from the live schedule ──────────────

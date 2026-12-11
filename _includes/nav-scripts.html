@@ -12,6 +12,8 @@
     drawer.classList.toggle('open', isOpen);
     burger.setAttribute('aria-expanded', isOpen);
     burger.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
+    var lbl = burger.querySelector('.cc-burger-lbl');
+    if (lbl) { lbl.textContent = isOpen ? 'Close' : 'Menu'; }
     if (burgerIcon) {
       burgerIcon.querySelector('path').setAttribute('d', isOpen ? closePath : openPath);
     }

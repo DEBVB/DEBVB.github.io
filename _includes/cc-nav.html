@@ -1,0 +1,32 @@
+{% assign hudl = "https://fan.hudl.com/usa/pa/exton/organization/13507/downingtown-east-high-school/team/730061/boys-varsity-volleyball" %}
+<header class="cc-head">
+  <div class="cc-head-inner">
+    <a href="/" class="cc-brand"{% if page.nav_active == "home" %} aria-current="page"{% endif %}>
+      <img src="/downingtown-east-volleyball-logo-cutout.png" alt="" width="51" height="52">
+      <span class="cc-brand-text"><span class="cc-brand-k">Downingtown East</span><span class="cc-brand-n">Boys Volleyball</span></span>
+    </a>
+    <nav class="cc-links" aria-label="Main">
+      <a href="/"{% if page.nav_active == "home" %} aria-current="page"{% endif %}>Home</a>
+      <a href="/schedule.html"{% if page.nav_active == "schedule" %} aria-current="page"{% endif %}>Schedule</a>
+      <a href="/events.html"{% if page.nav_active == "events" %} aria-current="page"{% endif %}>Events</a>
+      <a href="/roster.html"{% if page.nav_active == "roster" %} aria-current="page"{% endif %}>Roster</a>
+      <a href="/coaches.html"{% if page.nav_active == "coaches" %} aria-current="page"{% endif %}>Coaches</a>
+      <a href="/news.html"{% if page.nav_active == "news" %} aria-current="page"{% endif %}>News</a>
+      <a href="/history.html"{% if page.nav_active == "history" %} aria-current="page"{% endif %}>History</a>
+      <a href="/contact.html"{% if page.nav_active == "contact" %} aria-current="page"{% endif %}>Contact</a>
+      <a href="{{ hudl }}" target="_blank" rel="noopener noreferrer" class="cc-watch">&#9654; Watch</a>
+    </nav>
+    <button type="button" class="cc-burger" id="nav-burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav-drawer"><span class="cc-burger-lbl">Menu</span></button>
+  </div>
+  <nav class="cc-drawer" id="nav-drawer" aria-label="Mobile navigation">
+    <a href="/"{% if page.nav_active == "home" %} aria-current="page"{% endif %}>Home</a>
+    <a href="/schedule.html"{% if page.nav_active == "schedule" %} aria-current="page"{% endif %}>Schedule</a>
+    <a href="/events.html"{% if page.nav_active == "events" %} aria-current="page"{% endif %}>Events</a>
+    <a href="/roster.html"{% if page.nav_active == "roster" %} aria-current="page"{% endif %}>Roster</a>
+    <a href="/coaches.html"{% if page.nav_active == "coaches" %} aria-current="page"{% endif %}>Coaches</a>
+    <a href="/news.html"{% if page.nav_active == "news" %} aria-current="page"{% endif %}>News</a>
+    <a href="/history.html"{% if page.nav_active == "history" %} aria-current="page"{% endif %}>History</a>
+    <a href="/contact.html"{% if page.nav_active == "contact" %} aria-current="page"{% endif %}>Contact</a>
+    <a href="{{ hudl }}" target="_blank" rel="noopener noreferrer" class="cc-watch">&#9654; Watch on Hudl</a>
+  </nav>
+</header>

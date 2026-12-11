@@ -15,7 +15,10 @@ css: roster
 <div class="page-header">
   <div class="kicker">Exton, PA &middot; Ches-Mont League &middot; PIAA District 1</div>
   <h1>Downingtown East Boys Volleyball <em>Roster</em></h1>
-  <div class="page-header-sub">Click any player card to view season stats &middot; Gold dot = stats available</div>
+  <div class="page-header-sub" id="roster-sub">Varsity &amp; JV &middot; select a player for season stats</div>
+  <nav class="page-header-tools" aria-label="Team level">
+    <div class="cc-links-row"><a href="#varsity" class="cc-link">&#9654; Varsity</a><a href="#jv" class="cc-link">JV</a></div>
+  </nav>
 </div>
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mName">
@@ -36,25 +39,22 @@ css: roster
   </div>
 </div>
 <div class="page-wrap">
-  <div class="roster-section">
+  <section class="roster-section" id="varsity" aria-labelledby="varsity-title">
     <div class="section-header">
-      <div class="section-title">Varsity</div>
-      <div class="section-rule"></div>
-      <div class="section-count" id="varsity-count">— Players</div>
+      <h2 class="section-title" id="varsity-title">Varsity</h2>
+      <span class="section-count" id="varsity-count">&mdash; players</span>
     </div>
-    <div class="section-coaches">Head Coach: Grant Shieh &nbsp;&middot;&nbsp; Asst. Coach: Chris D'Amore</div>
-    <div class="stats-note" id="varsity-note">&#9679; gold dot = season stats on file</div>
-    <div class="player-grid" id="varsityGrid"><div class="grid-note">Loading roster&hellip;</div></div>
-  </div>
-  <div class="roster-section">
+    <p class="section-coaches">Head coach Grant Shieh &middot; Assistant coach Chris D'Amore</p>
+    <div class="player-grid" id="varsityGrid"><p class="grid-note">Loading the roster&hellip;</p></div>
+  </section>
+  <section class="roster-section" id="jv" aria-labelledby="jv-title">
     <div class="section-header">
-      <div class="section-title">Junior Varsity</div>
-      <div class="section-rule"></div>
-      <div class="section-count" id="jv-count">— Players</div>
+      <h2 class="section-title" id="jv-title">Junior varsity</h2>
+      <span class="section-count" id="jv-count">&mdash; players</span>
     </div>
-    <div class="section-coaches">Coach: Chris D'Amore</div>
-    <div class="player-grid" id="jvGrid"><div class="grid-note">Loading roster&hellip;</div></div>
-  </div>
+    <p class="section-coaches">Coach Chris D'Amore</p>
+    <div class="player-grid" id="jvGrid"><p class="grid-note">Loading the roster&hellip;</p></div>
+  </section>
 
   <!-- Evergreen — stays put when the Roster tab is empty between seasons -->
   <section class="page-about" aria-labelledby="about-roster-heading">
@@ -84,11 +84,11 @@ css: roster
     <a href="/volleyball-rotations-explained.html">volleyball rotations explained</a>.</p>
 
     <h3>Reading the stats</h3>
-    <p>A gold dot on a player card means season stats are on file; select the card to open them. The
+    <p>A player card with a stat line has season stats on file; select the card to open them. The
     numbers are cumulative totals for the season.</p>
     <ul>
       <li><strong>Hitting efficiency</strong> is kills minus attack errors, divided by total attack
-      attempts. +25% and above shows in green.</li>
+      attempts. +25% and above shows in gold.</li>
       <li><strong>Serve-receive rating</strong> grades every pass on a 0 to 3 scale, where 3 is a
       perfect pass and 0 is a reception error, then averages them.</li>
       <li><strong>Assists, digs, aces, and blocks</strong> are season totals.</li>
@@ -102,47 +102,40 @@ css: roster
 // (hardcoded VARSITY/JV arrays removed — data now loaded from the Roster tab)
 function calcEff(k,e,a){if(!a||a===0)return null;return(k-e)/a;}
 function fmtEff(e){if(e===null)return'—';return(e>=0?'+':'')+(e*100).toFixed(1)+'%';}
-function effColor(e){if(e===null)return'#888780';if(e>=0.25)return'#166534';if(e>=0.05)return'#92400e';if(e<0)return'#991b1b';return'#0e1e45';}
+// Brand colours only: gold = strong, white = everything else, dimmed = weak
+var C_GOOD='#FCBD06',C_MID='#FFFFFF',C_LOW='rgba(255,255,255,0.6)';
+function effColor(e){if(e===null)return C_LOW;if(e>=0.25)return C_GOOD;if(e<0)return C_LOW;return C_MID;}
 function effClass(e){if(e===null)return'';if(e>=0.25)return'good';if(e<0)return'bad';return'warn';}
-function srColor(r){if(r===null||r===undefined)return'#888780';if(r>=2.0)return'#166534';if(r>=1.5)return'#92400e';return'#991b1b';}
+function srColor(r){if(r===null||r===undefined)return C_LOW;if(r>=2.0)return C_GOOD;if(r>=1.5)return C_MID;return C_LOW;}
 function srClass(r){if(r===null||r===undefined)return'';if(r>=2.0)return'good';if(r>=1.5)return'warn';return'bad';}
 function srGrade(r){if(!r)return'—';if(r>=2.5)return'A';if(r>=2.0)return'B+';if(r>=1.7)return'B';if(r>=1.4)return'C+';if(r>=1.0)return'C';return'D';}
-function roleClass(r) {
-  var m = { 'outside':'outside', 'middle':'middle', 'setter':'setter',
-            'ds':'ds', 'libero':'libero', 'ds / libero':'ds', 'right side':'rs' };
-  return 'role-' + (m[(r||'').toLowerCase()] || 'ds');
-}
+var YEARS={fr:'Freshman',so:'Sophomore',jr:'Junior',sr:'Senior'};
 function buildCard(p){
   var s=p.stats,hasStats=s!==null,eff=hasStats?calcEff(s.kills,s.errors,s.attempts):null;
-  var initials=p.name.split(' ').map(function(w){return w.charAt(0).toUpperCase();}).slice(0,2).join('');
-  var jerseyBadge=p.jersey!=='—'?'<span class="card-jersey-badge">#'+esc(p.jersey)+'</span>':'';
-  var statCols=[];
+  var parts=p.name.trim().split(/\s+/),first=parts.shift()||'',last=parts.join(' ');
+  var line=[];
   if(hasStats){
-    if(p.role==='Setter'){statCols.push({val:s.assists,key:'Ast'});statCols.push({val:s.digs,key:'Dig'});}
-    else if(p.role==='DS'||p.role==='DS / Libero'){statCols.push({val:s.digs,key:'Dig'});statCols.push({val:s.srRtg?s.srRtg.toFixed(2):'—',key:'SR'});}
-    else{if(s.kills===0&&s.blocks>0){statCols.push({val:s.blocks,key:'Blk'});statCols.push({val:eff!==null?fmtEff(eff):'—',key:'Eff'});}
-    else{statCols.push({val:s.kills,key:'K'});statCols.push({val:eff!==null?fmtEff(eff):'—',key:'Eff'});}}
+    if(p.role==='Setter'){line.push(s.assists+' assists');line.push(s.digs+' digs');}
+    else if(p.role==='DS'||p.role==='DS / Libero'||p.role==='Libero'){line.push(s.digs+' digs');if(s.srRtg)line.push(s.srRtg.toFixed(2)+' pass');}
+    else if(s.kills===0&&s.blocks>0){line.push(s.blocks+' blocks');}
+    else{line.push(s.kills+' kills');if(eff!==null)line.push(fmtEff(eff)+' eff');}
+    if(s.aces)line.push(s.aces+' aces');
   }
-  var statsHTML=hasStats
-    ?'<div class="card-stats">'+statCols.map(function(c){return'<div class="cs"><span class="cs-val">'+c.val+'</span><span class="cs-key">'+c.key+'</span></div>';}).join('')+'</div><div class="card-hint">View stats &#8250;</div>'
-    :'';
-  var div=document.createElement('div');div.className='player-card'+(hasStats?' has-stats clickable':'');
-  div.innerHTML=
-    '<div class="card-photo-area"><span class="card-initials">'+esc(initials)+'</span>'+jerseyBadge+'</div>'+
-    '<div class="card-body">'+
-      '<div class="card-role '+roleClass(p.role)+'">'+esc(p.role)+'</div>'+
-      '<div class="card-name">'+esc(p.name)+'</div>'+
-      '<div class="card-meta">'+esc(p.height||'—')+(p.year?' &nbsp;&middot;&nbsp; '+esc(p.year):'')+'</div>'+
-      statsHTML+
-    '</div>';
-  if(hasStats){
-    div.setAttribute('role','button');
-    div.setAttribute('tabindex','0');
-    div.setAttribute('aria-label','View season stats for '+p.name);
-    div.addEventListener('click',function(){openModal(p,div);});
-    div.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openModal(p,div);}});
-  }
-  return div;
+  var meta=[p.role,YEARS[(p.year||'').toLowerCase()]||p.year,p.height].filter(Boolean).join(' · ');
+  var el=document.createElement(hasStats?'button':'article');
+  if(hasStats){el.type='button';el.setAttribute('aria-label','Season stats for '+p.name);}
+  el.className='player-card'+(hasStats?' clickable':'');
+  el.innerHTML=
+    '<span class="pc-photo cc-grain"><img src="/downingtown-east-volleyball-logo-cutout.png" alt="" class="pc-logo" loading="lazy" decoding="async">'+
+      '<span class="pc-box">'+
+        (p.jersey!=='—'?'<span class="pc-num">#'+esc(p.jersey)+'</span>':'')+
+        '<span class="pc-name">'+esc(first)+'</span>'+(last?'<span class="pc-name">'+esc(last)+'</span>':'')+
+        '<span class="pc-meta">'+esc(meta)+'</span>'+
+      '</span></span>'+
+    (line.length?'<span class="pc-stats">'+esc(line.slice(0,3).join(' · '))+'</span>':'')+
+    (hasStats?'<span class="pc-hint">&#9654; Season stats</span>':'');
+  if(hasStats){el.addEventListener('click',function(){openModal(p,el);});}
+  return el;
 }
 function renderGrid(players, id) {
   var grid = document.getElementById(id);
@@ -160,7 +153,7 @@ function openModal(p,trigger){
   document.getElementById('mNum').textContent=p.jersey!=='—'?'#'+p.jersey:p.jersey;
   document.getElementById('mRole').textContent=p.role;
   document.getElementById('mName').textContent=p.name;
-  document.getElementById('mMeta').textContent=p.height+' · '+p.year;
+  document.getElementById('mMeta').textContent=[p.height,YEARS[(p.year||'').toLowerCase()]||p.year].filter(Boolean).join(' · ');
   document.getElementById('mFooter').textContent=(s?s.sp+' Sets Played':'Season in Progress')+' · Cumulative Totals';
   var body=document.getElementById('mBody');body.innerHTML='';
   if(!s){body.innerHTML='<div class="no-stats"><p>No stats on record yet.<br>Stats will appear here after matches are logged.</p></div>';_showModal();return;}
@@ -213,7 +206,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()
 <script>
 // ── Roster loads from the Google Sheet's Roster tab ──────────────────────────
 function gridMessage(id, msg) {
-  document.getElementById(id).innerHTML = '<div class="grid-note">' + msg + '</div>';
+  document.getElementById(id).innerHTML = '<p class="grid-note">' + msg + '</p>';
 }
 
 fetchSheet('Roster', function(err, rows) {
@@ -233,18 +226,18 @@ fetchSheet('Roster', function(err, rows) {
   if (varsity.length) {
     renderGrid(varsity, 'varsityGrid');
     document.getElementById('varsity-count').textContent =
-      varsity.length + ' Player' + (varsity.length !== 1 ? 's' : '');
+      varsity.length + ' player' + (varsity.length !== 1 ? 's' : '');
   } else {
     gridMessage('varsityGrid', 'Roster will be posted after tryouts.');
-    document.getElementById('varsity-count').textContent = '\u2014 Players';
+    document.getElementById('varsity-count').textContent = '\u2014 players';
   }
   if (jv.length) {
     renderGrid(jv, 'jvGrid');
     document.getElementById('jv-count').textContent =
-      jv.length + ' Player' + (jv.length !== 1 ? 's' : '');
+      jv.length + ' player' + (jv.length !== 1 ? 's' : '');
   } else {
     gridMessage('jvGrid', 'Roster will be posted after tryouts.');
-    document.getElementById('jv-count').textContent = '\u2014 Players';
+    document.getElementById('jv-count').textContent = '\u2014 players';
   }
 });
 </script>
