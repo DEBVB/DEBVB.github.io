@@ -18,7 +18,9 @@
 
 @media (max-width: 900px) {
   .coach-card { grid-template-columns: 12.5rem minmax(0, 1fr); gap: 1.75rem; }
-  .coach-photo { position: relative; } /* not static: holds the grain overlay */
+  /* Not static: holds the grain overlay. Reset the sticky offset, or relative
+     positioning shifts the photo down over the coach's name. */
+  .coach-photo { position: relative; top: auto; }
 }
 @media (max-width: 600px) {
   .coach-card { grid-template-columns: 1fr; gap: 1.125rem; margin-bottom: 2.75rem; }
