@@ -7,16 +7,18 @@
 </head>
 <body>
 <a href="#main" class="skip-link">Skip to content</a>
-{% if page.classic %}{% include nav.html %}{% else %}{% include cc-nav.html %}
+{% include bar.html %}
+{% include header.html %}
 <!-- Shown only on paper: brands a printed schedule or events list -->
-<div class="cc-print-head" aria-hidden="true">
-  <img src="/downingtown-east-de-logo-print.png" alt="" width="304" height="336">
+<div class="print-head" aria-hidden="true">
+  <img src="/downingtown-east-volleyball-mark.png" alt="" width="273" height="300">
   <span>Downingtown East Boys Volleyball</span>
-  <span class="cc-print-url">debvb.github.io</span>
+  <span class="print-url">debvb.github.io</span>
 </div>
-{% endif %}
 {{ content }}
-{% if page.classic %}{% include footer.html %}{% else %}{% include cc-footer.html %}{% endif %}
-{% include nav-scripts.html %}
-</body>
+{% include footer.html %}
+{% assign js_v = site.time | date: '%s' %}<script src="/js/sheets.js?v={{ js_v }}"></script>
+<script src="/js/site.js?v={{ js_v }}"></script>
+{% if page.js %}{% assign page_js = page.js | split: " " %}{% for f in page_js %}<script src="/js/{{ f }}.js?v={{ js_v }}"></script>
+{% endfor %}{% endif %}</body>
 </html>
