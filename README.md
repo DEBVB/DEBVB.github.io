@@ -6,46 +6,58 @@ The official website of the **Downingtown East Cougars Boys Volleyball** program
 
 ## What's on the site
 
-- **Home** — next match over the photo slideshow, record and last five results,
-  latest recap and what's coming up, roster/coaches/guides tiles with a row of
-  quick links (Instagram, Remind, Hudl, MaxPreps, Donate), and a
-  closed-by-default "About the program" panel
-- **Schedule** — full season schedule with results, home/away, and directions
-- **Roster** — Varsity & JV player cards with per-player season stats
-- **News** — match recaps with scoreboards and team stat lines
-- **History** — archives of past seasons: old rosters, schedules/results, and news
-- **Coaches / Contact / Donate** — staff bios, email links, Venmo support
-- **[Score Sheet Guide](https://debvb.github.io/volleyball-scoring-guide.html)** — interactive scorebook tutorial
+- **Home**: changes with the calendar. In season it leads with the next match or
+  last night's result, the record and team leaders. Between seasons it leads with
+  tryouts, open gyms, a look back at last season and the seniors
+- **Schedule**: every match on one calendar, with results, directions and an
+  "Add to calendar" button. Prints on one page
+- **Events**: open gyms, tryouts, practices, meetings and matches. Past ones drop
+  off by themselves
+- **Roster**: both teams with headshots; pick a varsity player for season stats
+- **News**: match recaps with set scores and team stats
+- **History**: a banner for every season, each with its schedule, rosters and recaps
+- **Coaches, Contact, Donate**
+- **Guides**: [score sheet](https://debvb.github.io/volleyball-scoring-guide.html)
+  (with an 11-step trainer), rotations, libero rules, and PIAA rules
+
+The bar across the top of every page runs through recent results and what's next.
 
 ## How it works
 
-Static **Jekyll** site hosted on **GitHub Pages**. Shared chrome (head, nav,
-footer) lives in `_includes/` and `_layouts/default.html`; per-page styles in
-`assets/css/`.
-The look follows the team's Camcorder brand: colours, font, shadows and the
-rules for new pages are in [`BRAND.md`](BRAND.md).
+Static **Jekyll** site hosted on **GitHub Pages**.
 
-**Live data comes from a Google Sheet** — no code changes needed for routine
-updates. `js/sheets.js` fetches the published sheet's `Schedule`, `Roster`,
-`News`, and `Events` tabs as CSV at page load (with a 24-hour localStorage fallback
-cache). Column formats for each tab are documented at the top of
-[`js/sheets.js`](js/sheets.js).
+| Where | What |
+|---|---|
+| `_layouts/default.html`, `_includes/` | The parts every page shares: running bar, menu, footer |
+| `assets/css/base.css` | Colors, type and shared pieces. Each page adds its own file, named in its `css:` line |
+| `js/sheets.js` | Reads the Google Sheet and makes sense of dates, scores and names |
+| `js/site.js` | The running bar, menu, calendar, score tables and player pictures |
+| `js/<page>.js` | What one page does, named in its `js:` line |
 
-**Photos**: drop images into `photos/` and push — a GitHub Action
-(`.github/workflows/update-photos.yml`) regenerates `photos/photos.json`,
-which drives the homepage slideshow. Keep images ≤1600px on the long edge.
+The look is called **Navy Out**. Colors, type and rules for new pages are in
+[`BRAND.md`](BRAND.md).
+
+**Live data comes from a Google Sheet**, so routine updates need no code changes.
+The `Schedule`, `Roster`, `News` and `Events` tabs are read each time a page opens,
+with a saved copy as a backup if Google can't be reached. The columns for each tab
+are listed at the top of [`js/sheets.js`](js/sheets.js).
 
 ## Updating content
 
 | Task | How |
 |---|---|
-| Add a game / result | Edit the `Schedule` tab in the Google Sheet |
-| Add an open gym, tryout, practice, meeting, clinic, or fundraiser | Add a row to the `Events` tab — it appears on `events.html` and the home page |
-| Post news / a recap | Add a row to the `News` tab (`ShowOnHome: yes` to feature it) |
+| Add a match or result | Edit the `Schedule` tab in the Google Sheet |
+| Add an open gym, tryout, practice, meeting, clinic or fundraiser | Add a row to the `Events` tab. It shows on Events, Home and the running bar |
+| Post news or a recap | Add a row to the `News` tab (`ShowOnHome: yes` puts it on Home) |
+| Show set scores with a recap | Put them in the recap ("25-18, 25-12, 25-16") or in a `SetScores` column |
 | Update player stats | Edit the `Roster` tab |
-| Add slideshow photos | Commit images to `photos/` |
-| Edit bios / pages | Edit the corresponding `.html` file |
-| Archive a season | Duplicate the live tabs as `Schedule YYYY` / `Roster YYYY` / `News YYYY` (spacing variants accepted), add a row to the `Seasons` tab, then clear the data rows in the live tabs — the live pages show "posted soon" placeholders until new-season data is entered (details in `js/sheets.js`) |
+| Add a headshot | Upload a photo named after the player to [`assets/headshots/`](assets/headshots/) |
+| Add photos to the Home gallery | Upload them to `photos/`, 1600px or less on the long side. A GitHub Action updates `photos/photos.json`; write a short description there for each new one |
+| Edit bios and other pages | Edit that page's `.html` file |
+| Archive a season | Duplicate the live tabs as `Schedule YYYY`, `Roster YYYY` and `News YYYY`, add a row to the `Seasons` tab, then clear the rows in the live tabs. Until the new season is entered, Schedule, Roster and Home show the archived one, labeled as last season (details in `js/sheets.js`) |
+
+The record on the site covers the regular season: scrimmages and playoff matches
+are left out, the same way the `Seasons` tab counts it.
 
 ## Contact
 

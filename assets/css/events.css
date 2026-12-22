@@ -88,7 +88,7 @@
   .try-t strong { margin-top: 20px; }
   .try-d { order: -1; gap: 20px 10px; }
   .try-t { order: -2; }
-  .try-d li { font-size: 16px; }
+  .try-d li { font-size: min(16px, 4.5vw); }
   .try-d b { font-size: clamp(120px, 40vw, 220px); }
   .ev-row { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 22px 0 24px; }
   .ev-row > div:first-child { display: flex; align-items: baseline; gap: 12px; }

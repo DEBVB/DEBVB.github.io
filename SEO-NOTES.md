@@ -12,7 +12,7 @@ Search Console login.
 |---|--------|-------|
 | 1 | Homepage `<title>` rewritten to `Downingtown East Boys Volleyball — Schedule, Roster & Scores` | `index.html` front matter |
 | 2 | Homepage `<h1>` now reads "Downingtown East Boys Volleyball"; "Cougars" moved to the subhead | `index.html` |
-| 3 | Permanent program text on the homepage — description, league, season, tryout timing, quick facts, and last season's record pulled from the `Seasons` sheet tab. It now sits in an "About the program" panel that starts closed: still in the page for Google, out of the way for visitors | `index.html`, `assets/css/index.css` |
+| 3 | Permanent program text on the homepage — description, league, season, tryout timing, quick facts, and last season's record pulled from the `Seasons` sheet tab. It now sits in an "About the program" panel that starts closed: still in the page for Google, out of the way for visitors | `index.html` |
 | 4 | JSON-LD: expanded `SportsTeam` + `WebSite` on the homepage, `SportsEvent` list generated from the live schedule, `Person` on coaches, `HowTo` + `FAQPage` on the score sheet guide, `Article` + `FAQPage` + `BreadcrumbList` on the three new guides | all pages |
 | 6 | Unique, keyword-first titles on every page | all front matter |
 | 7 | History page gained evergreen prose, a combined-record rollup, and public-facing empty states | `history.html`, `assets/css/history.css` |
@@ -22,8 +22,8 @@ Search Console login.
 | — | `meta keywords` removed sitewide | `_includes/head.html` |
 | — | Images renamed descriptively; alt text rewritten | repo root, `_includes/`, `photos/photos.json` |
 | — | Sitemap updated with the new pages | `sitemap.xml` |
-| — | Permanent text on the schedule, roster, and news pages (how the season works, positions and stat definitions, what gets posted), so they aren't empty placeholders between seasons. News `<h1>` now names the program | `schedule.html`, `roster.html`, `news.html`, `.page-about` in `assets/css/site.css` |
-| — | Home links point to `/` instead of `/index.html`, matching the homepage canonical | `_includes/nav.html`, `_includes/footer.html`, `404.html`, `volleyball-scoring-guide.html` |
+| — | Permanent text on the schedule, roster, and news pages (how the season works, positions and stat definitions, what gets posted), so they aren't empty placeholders between seasons. News `<h1>` now names the program | `schedule.html`, `roster.html`, `news.html`, the `<details class="about">` panels |
+| — | Home links point to `/` instead of `/index.html`, matching the homepage canonical | `_includes/header.html`, `_includes/footer.html`, `404.html`, `volleyball-scoring-guide.html` |
 
 New pages:
 

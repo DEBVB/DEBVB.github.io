@@ -1,22 +1,22 @@
-/* ── Contact (contact.html), Camcorder theme ─────────────────────── */
-.contact-cards { display: flex; flex-wrap: wrap; gap: 1.75rem; margin-bottom: 2.25rem; }
-.contact-card { flex: 1 1 23.75rem; background: var(--box); padding: 1.625rem 2rem 1.5rem; text-shadow: none; display: flex; flex-direction: column; gap: 0.25rem; }
-.contact-card-role { color: var(--gold); text-transform: uppercase; font-size: 1.625rem; }
-.contact-card-name { font-size: clamp(2.75rem, 5vw, 4rem); line-height: 1; text-transform: uppercase; }
-.email-row { display: flex; align-items: center; gap: 0.625rem; color: var(--dim); font-size: 1.625rem; margin-top: 0.375rem; }
-.email-row svg { display: none; }
-.email-row a { overflow-wrap: anywhere; }
-.email-btn { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 3rem; margin-top: 0.5rem; font-size: 1.875rem; text-transform: uppercase; color: var(--gold); }
-.email-btn svg { display: none; }
-.email-btn::before { content: '\25B6'; }
-.email-btn:hover { color: var(--white); }
-.email-btn.secondary { color: var(--white); }
-.email-btn.secondary::before { content: none; }
-.email-btn.secondary:hover { color: var(--gold); }
-.contact-note { color: var(--dim); font-size: 1.625rem; padding-top: 1.125rem; border-top: 1px solid var(--rule); max-width: 53.75rem; text-shadow: none; }
-
-@media (max-width: 600px) {
-  .contact-card { padding: 1.125rem 1.125rem 1rem; }
-  .email-row { font-size: 1.375rem; }
-  .email-btn { font-size: 1.625rem; }
+/* Contact */
+.ct { max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.ct > img { grid-area: 1 / 1 / 2 / 8; width: 100%; height: 100%; min-height: 620px; object-fit: cover; object-position: 50% 40%; }
+.ct-card { grid-area: 1 / 6 / 2 / 13; position: relative; margin: 56px max(var(--pad), calc((min(100vw, 1440px) - 1200px) / 2)) 56px 0; padding: 16px min(56px, 4vw) 18px; }
+.ct-card > div { padding: 44px 0; }
+.ct-card > div + div { border-top: 2px solid var(--navy); }
+.ct-card h2 { font: 900 clamp(46px, 5vw, 64px)/1 var(--disp); }
+.ct-card p { margin: 8px 0 20px; font-size: 18px; color: var(--ink2); }
+.ct-card .acts { gap: 14px 28px; }
+.ct-mail { font-size: 19px; font-weight: 600; }
+.ct-more { padding-top: clamp(72px, 8.2vw, 104px); padding-bottom: clamp(84px, 9.4vw, 120px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 56px 88px; }
+.ct-more .h2 { margin-bottom: 20px; }
+.ct-more p { max-width: 27em; font-size: 20px; line-height: 1.55; }
+.ct-more p + p { margin-top: 24px; }
+@media (max-width: 860px) {
+  .ct { display: block; }
+  .ct > img { height: clamp(260px, 72vw, 520px); min-height: 0; }
+  .ct-card { margin: -40px 16px 0; padding: 4px 22px 8px; }
+  .ct-card > div { padding: 32px 0; }
+  .ct-more p { font-size: 18px; }
 }
+@media print { .ct-card { margin: 0; padding: 0; } .ct-card > div { padding: 8pt 0; } }

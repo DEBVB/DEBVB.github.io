@@ -390,10 +390,11 @@ function schedSorted(rows) {
     .map(function(x) { return x.r; });
 }
 
+/** Regular season only, the way the Seasons tab counts it: no scrimmages, no playoffs. */
 function schedRecord(rows) {
   var w = 0, l = 0;
   rows.forEach(function(r) {
-    if (isScrim(r)) return;
+    if (isScrim(r) || isPlayoff(r)) return;
     if (resultOf(r) === 'W') w++;
     else if (resultOf(r) === 'L') l++;
   });
@@ -622,15 +623,16 @@ function parseRecord(s) {
   return m ? { w: +m[1], l: +m[2] } : null;
 }
 /**
- * The matches a season's record is made of. Some years the record in the
- * Seasons tab leaves out playoff matches; when it does, so does this.
+ * The matches a season's record is made of: the regular season, unless the
+ * record in the Seasons tab only adds up with the playoffs counted in.
  */
 function recordMatches(rows, record) {
   var all = schedSorted(rows).filter(function(r) { return resultOf(r) && !isScrim(r) && rowDate(r); });
-  if (!record) return all;
-  function fits(list) { var x = schedRecord(list); return x.w === record.w && x.l === record.l; }
   var regular = all.filter(function(r) { return !isPlayoff(r); });
-  return !fits(all) && fits(regular) ? regular : all;
+  function fits(list) {
+    return record && list.length === record.w + record.l && list.filter(function(r) { return resultOf(r) === 'W'; }).length === record.w;
+  }
+  return !fits(regular) && fits(all) ? all : regular;
 }
 
 // ── Calendar entries: one shape for matches and events ────────────────────────

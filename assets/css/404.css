@@ -1,0 +1,20 @@
+/* Page not found: the ball lands just past the line */
+.nf { position: relative; overflow: hidden; }
+.nf-court { position: absolute; left: -12%; top: -70%; width: 74%; height: 190%; transform: rotate(9deg); background: repeating-linear-gradient(90deg, rgba(110, 62, 14, .16) 0, rgba(110, 62, 14, .16) 1px, transparent 1px, transparent 46px) var(--wood); border-right: 16px solid #fff; }
+.nf-ball { position: absolute; left: 67.5%; top: 130px; width: 118px; filter: drop-shadow(-16px 22px 10px rgba(9, 18, 52, .45)); }
+.nf-in { position: relative; min-height: min(760px, 88vh); display: flex; align-items: flex-end; justify-content: space-between; gap: 40px 48px; padding-top: 80px; padding-bottom: 76px; }
+.nf-t { flex: 0 1 620px; color: var(--navy); }
+.nf-t .h1 { font-size: clamp(110px, 15vw, 196px); line-height: .84; }
+.nf-t p { margin-top: 30px; font-size: 21px; font-weight: 600; }
+.nf nav { flex: 0 0 min(250px, 24vw); }
+.nf nav p { font-size: 18px; margin-bottom: 6px; }
+.nf nav a { display: inline-flex; align-items: center; min-height: 50px; font-size: 20px; }
+.nf nav a:focus-visible { outline-color: var(--gold); }
+@media (max-width: 720px) {
+  .nf-court { left: -30%; top: -200px; width: 170%; height: calc(348px + 49vw); transform: rotate(-7deg); border-right: 0; border-bottom: 12px solid #fff; background: repeating-linear-gradient(0deg, rgba(110, 62, 14, .16) 0, rgba(110, 62, 14, .16) 1px, transparent 1px, transparent 38px) var(--wood); }
+  .nf-ball { left: auto; right: 32px; top: calc(196px + 49vw); width: 92px; }
+  .nf-in { display: block; min-height: 0; padding-top: 48px; padding-bottom: 56px; }
+  .nf-t .h1 { font-size: clamp(88px, 29vw, 130px); }
+  .nf-t p { margin-top: 18px; font-size: 19px; }
+  .nf nav { margin-top: 124px; }
+}

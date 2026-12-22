@@ -4,6 +4,7 @@
   $('sched-print').addEventListener('click', function() { window.print(); });
 
   function draw(rows, archived) {
+    $('sched-print').hidden = false;
     var next = archived ? null : schedUpcoming(rows)[0] || null, items = matchItems(rows, next, archived), year = schedYear(rows);
     var open = rows.filter(function(r) { return !rowDate(r) && r.Opponent; });
     if (year) $('sched-year').textContent = year;
@@ -15,7 +16,9 @@
     $('sched-rec').textContent = rec.w + rec.l ? 'Record ' + rec.w + '–' + rec.l : '';
     $('sched-cal').innerHTML = archived ? '' : addCalHTML('Add to calendar', schedUpcoming(rows).map(calFromMatch));
   }
-  function say(html) { $('sched').innerHTML = '<p class="note" role="status">' + html + '</p>'; $('sched-keys').hidden = true; }
+  function say(html) {
+    $('sched-print').hidden = true;
+    $('sched').innerHTML = '<p class="note" role="status">' + html + '</p>'; $('sched-keys').hidden = true; }
 
   fetchSheet('Schedule', function(err, rows) {
     if (err) { say('Could not load the schedule. Check your connection and try again.'); return; }

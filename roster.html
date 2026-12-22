@@ -9,59 +9,38 @@ twitter_title: "Roster | Downingtown East Boys Volleyball"
 twitter_description: "Current roster for Downingtown East Boys Volleyball. View varsity and JV players with season stats."
 canonical: "https://debvb.github.io/roster.html"
 css: roster
+js: roster
 ---
 
 <main id="main">
-<div class="page-header">
-  <div class="kicker">Exton, PA &middot; Ches-Mont League &middot; PIAA District 1</div>
-  <h1>Downingtown East Boys Volleyball <em>Roster</em></h1>
-  <div class="page-header-sub" id="roster-sub">Varsity &amp; JV &middot; select a player for season stats</div>
-  <nav class="page-header-tools" aria-label="Team level">
-    <div class="cc-links-row"><a href="#varsity" class="cc-link">&#9654; Varsity</a><a href="#jv" class="cc-link">JV</a></div>
-  </nav>
+<div class="wrap page-top ro-top">
+  <h1 class="h1"><span class="sr">Downingtown East Boys Volleyball </span>Roster</h1>
+  <p class="note ro-note" id="ro-note" hidden></p>
 </div>
-<div class="modal-overlay" id="modalOverlay">
-  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mName">
-    <div class="modal-top-bar"></div>
-    <div class="modal-header">
-      <div class="mh-left">
-        <div class="mh-num" id="mNum"></div>
-        <div class="mh-info">
-          <div class="mh-role" id="mRole"></div>
-          <div class="mh-name" id="mName"></div>
-          <div class="mh-meta" id="mMeta"></div>
-        </div>
-      </div>
-      <button class="modal-close" id="modalClose" aria-label="Close player stats">&#10005;</button>
-    </div>
-    <div class="modal-body" id="mBody"></div>
-    <div class="modal-footer" id="mFooter"></div>
-  </div>
-</div>
-<div class="page-wrap">
-  <section class="roster-section" id="varsity" aria-labelledby="varsity-title">
-    <div class="section-header">
-      <h2 class="section-title" id="varsity-title">Varsity</h2>
-      <span class="section-count" id="varsity-count">&mdash; players</span>
-    </div>
-    <p class="section-coaches">Head coach Grant Shieh &middot; Assistant coach Chris D'Amore</p>
-    <div class="player-grid" id="varsityGrid"><p class="grid-note cc-loading">Loading the roster</p></div>
-  </section>
-  <section class="roster-section" id="jv" aria-labelledby="jv-title">
-    <div class="section-header">
-      <h2 class="section-title" id="jv-title">Junior varsity</h2>
-      <span class="section-count" id="jv-count">&mdash; players</span>
-    </div>
-    <p class="section-coaches">Coach Chris D'Amore</p>
-    <div class="player-grid" id="jvGrid"><p class="grid-note cc-loading">Loading the roster</p></div>
-  </section>
 
-  <!-- Evergreen — stays put when the Roster tab is empty between seasons -->
-  <!-- Evergreen page text: closed by default so it stays out of the way, but
-       still a real, openable panel that search engines read. -->
-  <details class="page-about">
-    <summary>About the roster</summary>
-    <div class="page-about-body">
+<section class="wrap ro-varsity" id="varsity" aria-labelledby="varsity-title">
+  <div class="ro-head"><h2 class="h2" id="varsity-title">Varsity</h2><p>Head coach Grant Shieh, assistant coach Chris D'Amore<span id="ro-pick" hidden>. Pick a player to see season stats.</span></p></div>
+  <div class="ro-in" id="ro-in">
+    <div class="ro-panel" id="ro-panel" aria-live="polite" hidden></div>
+    <ul class="ro-grid" id="varsity-grid"><li class="ro-say wait" role="status">Loading the roster</li></ul>
+  </div>
+</section>
+
+<section class="on-royal ro-jv" id="jv" aria-labelledby="jv-title">
+  <div class="wrap">
+    <div class="ro-head"><h2 class="h2" id="jv-title">Junior varsity</h2><p>Coach Chris D'Amore</p></div>
+    <ul class="ro-grid" id="jv-grid"><li class="ro-say wait" role="status">Loading the roster</li></ul>
+  </div>
+</section>
+
+<dialog class="ro-dialog" id="ro-dialog" aria-label="Player stats"><button type="button" class="btn btn-line" id="ro-close">Close</button><div id="ro-dialog-in"></div></dialog>
+
+<!-- Evergreen page text: closed by default so it stays out of the way, but
+     still a real, openable panel that search engines read. -->
+<details class="about">
+  <summary><span class="wrap">About the roster<svg class="plus" viewBox="0 0 22 22" aria-hidden="true"><path d="M2 11h18"/><path class="v" d="M11 2v18"/></svg></span></summary>
+  <div class="wrap about-in">
+    <div>
     <h2 id="about-roster-heading">About the Downingtown East Boys Volleyball Roster</h2>
     <p>Downingtown East fields a <strong>varsity</strong> and a <strong>junior varsity</strong> team
     every spring. Both rosters are set after tryouts in early March, which are open to any
@@ -88,161 +67,21 @@ css: roster
     <a href="/volleyball-rotations-explained.html">volleyball rotations explained</a>.</p>
 
     <h3>Reading the stats</h3>
-    <p>A player card with a stat line has season stats on file; select the card to open them. The
-    numbers are cumulative totals for the season.</p>
+    <p>During the season, pick a varsity player to see that player's numbers. They are cumulative
+    totals for the season.</p>
     <ul>
       <li><strong>Hitting efficiency</strong> is kills minus attack errors, divided by total attack
-      attempts. +25% and above shows in gold.</li>
+      attempts. .250 and above shows in gold.</li>
       <li><strong>Serve-receive rating</strong> grades every pass on a 0 to 3 scale, where 3 is a
       perfect pass and 0 is a reception error, then averages them.</li>
       <li><strong>Assists, digs, aces, and blocks</strong> are season totals.</li>
     </ul>
     </div>
-  </details>
-</div>
+  </div>
+</details>
 </main>
 
+{% comment %} Every picture in assets/headshots, by file name. "Parker LaVeyra.jpg" and "parker-laveyra.jpg" both work. {% endcomment %}
 <script>
-// Grids populated by Google Sheets fetch below
-// (hardcoded VARSITY/JV arrays removed — data now loaded from the Roster tab)
-function calcEff(k,e,a){if(!a||a===0)return null;return(k-e)/a;}
-function fmtEff(e){if(e===null)return'—';return(e>=0?'+':'')+(e*100).toFixed(1)+'%';}
-// Brand colours only: gold = strong, white = everything else, dimmed = weak
-var C_GOOD='#FCBD06',C_MID='#FFFFFF',C_LOW='rgba(255,255,255,0.6)';
-function effColor(e){if(e===null)return C_LOW;if(e>=0.25)return C_GOOD;if(e<0)return C_LOW;return C_MID;}
-function effClass(e){if(e===null)return'';if(e>=0.25)return'good';if(e<0)return'bad';return'warn';}
-function srColor(r){if(r===null||r===undefined)return C_LOW;if(r>=2.0)return C_GOOD;if(r>=1.5)return C_MID;return C_LOW;}
-function srClass(r){if(r===null||r===undefined)return'';if(r>=2.0)return'good';if(r>=1.5)return'warn';return'bad';}
-function srGrade(r){if(!r)return'—';if(r>=2.5)return'A';if(r>=2.0)return'B+';if(r>=1.7)return'B';if(r>=1.4)return'C+';if(r>=1.0)return'C';return'D';}
-var YEARS={fr:'Freshman',so:'Sophomore',jr:'Junior',sr:'Senior'};
-function buildCard(p){
-  var s=p.stats,hasStats=s!==null,eff=hasStats?calcEff(s.kills,s.errors,s.attempts):null;
-  var parts=p.name.trim().split(/\s+/),first=parts.shift()||'',last=parts.join(' ');
-  var line=[];
-  if(hasStats){
-    if(p.role==='Setter'){line.push(s.assists+' assists');line.push(s.digs+' digs');}
-    else if(p.role==='DS'||p.role==='DS / Libero'||p.role==='Libero'){line.push(s.digs+' digs');if(s.srRtg)line.push(s.srRtg.toFixed(2)+' pass');}
-    else if(s.kills===0&&s.blocks>0){line.push(s.blocks+' blocks');}
-    else{line.push(s.kills+' kills');if(eff!==null)line.push(fmtEff(eff)+' eff');}
-    if(s.aces)line.push(s.aces+' aces');
-  }
-  var meta=[p.role,YEARS[(p.year||'').toLowerCase()]||p.year,p.height].filter(Boolean).join(' · ');
-  var el=document.createElement(hasStats?'button':'article');
-  if(hasStats){el.type='button';el.setAttribute('aria-label','Season stats for '+p.name);}
-  el.className='player-card'+(hasStats?' clickable':'');
-  el.innerHTML=
-    '<span class="pc-photo cc-grain"><img src="/downingtown-east-de-logo.png" alt="" class="pc-logo" loading="lazy" decoding="async">'+
-      '<span class="pc-box">'+
-        (p.jersey!=='—'?'<span class="pc-num">#'+esc(p.jersey)+'</span>':'')+
-        '<span class="pc-name">'+esc(first)+'</span>'+(last?'<span class="pc-name">'+esc(last)+'</span>':'')+
-        '<span class="pc-meta">'+esc(meta)+'</span>'+
-      '</span></span>'+
-    (line.length?'<span class="pc-stats">'+esc(line.slice(0,3).join(' · '))+'</span>':'')+
-    (hasStats?'<span class="pc-hint">&#9654; Season stats</span>':'');
-  if(hasStats){el.addEventListener('click',function(){openModal(p,el);});}
-  return el;
-}
-function renderGrid(players, id) {
-  var grid = document.getElementById(id);
-  grid.innerHTML = '';
-  players.forEach(function(p) { grid.appendChild(buildCard(p)); });
-}
-var _modalTrigger=null;
-function _showModal(){
-  document.getElementById('modalOverlay').classList.add('open');
-  document.getElementById('modalClose').focus();
-}
-function openModal(p,trigger){
-  _modalTrigger=trigger||null;
-  var s=p.stats;
-  document.getElementById('mNum').textContent=p.jersey!=='—'?'#'+p.jersey:p.jersey;
-  document.getElementById('mRole').textContent=p.role;
-  document.getElementById('mName').textContent=p.name;
-  document.getElementById('mMeta').textContent=[p.height,YEARS[(p.year||'').toLowerCase()]||p.year].filter(Boolean).join(' · ');
-  document.getElementById('mFooter').textContent=(s?s.sp+' Sets Played':'Season in Progress')+' · Cumulative Totals';
-  var body=document.getElementById('mBody');body.innerHTML='';
-  if(!s){body.innerHTML='<div class="no-stats"><p>No stats on record yet.<br>Stats will appear here after matches are logged.</p></div>';_showModal();return;}
-  var eff=calcEff(s.kills,s.errors,s.attempts),html='';
-  if(s.attempts>0&&p.role!=='Setter'){
-    var killPct=((s.kills/s.attempts)*100).toFixed(1),errPct=((s.errors/s.attempts)*100).toFixed(1);
-    var effBarW=Math.max(2,Math.min(100,((eff+0.5)/1.0)*100));
-    html+='<div class="ms-title">Attacking</div><div class="ms-grid">'+
-      cell(s.kills,'Kills','')+cell(s.errors,'Atk Err',s.errors>=8?'bad':'')+
-      cell(s.attempts,'Attempts','')+cell(s.blocks,'Blocks',s.blocks>=5?'good':'')+
-      cell(fmtEff(eff),'Hit Eff.',effClass(eff))+cell(killPct+'%','Kill %','')+
-      cell(errPct+'%','Error %',parseFloat(errPct)>28?'bad':'')+cell(s.digs,'Digs','')+'</div>'+
-      bar('Hitting Efficiency',fmtEff(eff),effBarW,effColor(eff));
-  }
-  if(p.role==='Setter'&&s.assists>0){
-    var setPctStr=s.setPct!==undefined&&s.setPct!==null?(s.setPct*100).toFixed(1)+'%':'—';
-    html+='<div class="ms-title">Setting</div><div class="ms-grid">'+
-      cell(s.assists,'Assists',s.assists>=20?'good':'')+cell(s.setAtt||'—','Set Att','')+
-      cell(setPctStr,'Set %','')+cell(s.kills+' / '+s.errors,'Dump K/E','')+'</div>';
-  }
-  var svcAttDisplay=(s.svcAtt!==null&&s.svcAtt!==undefined)?s.svcAtt:'—';
-  html+='<div class="ms-title">Serving</div><div class="ms-grid">'+
-    cell(s.aces,'Aces',s.aces>=3?'good':'')+cell(s.svcErr,'Svc Err',s.svcErr>=8?'bad':s.svcErr>=5?'warn':'')+
-    cell(svcAttDisplay,'Serve Att','')+cell(s.sRtg?s.sRtg.toFixed(2):'—','Srv Rtg','')+'</div>';
-  if(s.srAtt>=5&&s.srRtg!==null){
-    var srBarW=(s.srRtg/3.0)*100;
-    html+='<div class="ms-title">Serve Receive</div><div class="ms-grid">'+
-      cell(s.srRtg.toFixed(2),'SR Rating',srClass(s.srRtg))+cell(srGrade(s.srRtg),'SR Grade',srClass(s.srRtg))+
-      cell(s.srAtt,'Receptions','')+cell(s.digs,'Digs','')+'</div>'+
-      bar('Pass Rating (0 – 3 scale)',s.srRtg.toFixed(2)+' / 3.00',srBarW,srColor(s.srRtg));
-  }else if(s.attempts===0&&(s.digs>0||s.blocks>0)){
-    html+='<div class="ms-title">Defense</div><div class="ms-grid">'+
-      cell(s.digs,'Digs','')+cell(s.blocks,'Blocks',s.blocks>=5?'good':'')+
-      cell(s.srAtt||'—','SR Att','')+cell(s.srRtg?s.srRtg.toFixed(2):'—','SR Rtg',s.srRtg?srClass(s.srRtg):'')+'</div>';
-  }
-  body.innerHTML=html;_showModal();
-}
-function cell(val,key,cls){return'<div class="ms-cell"><div class="ms-val '+cls+'">'+val+'</div><div class="ms-key">'+key+'</div></div>';}
-function bar(label,valStr,widthPct,color){return'<div class="bar-wrap"><div class="bar-label-row"><span class="bar-label">'+label+'</span><span class="bar-value" style="color:'+color+'">'+valStr+'</span></div><div class="bar-track"><div class="bar-fill" style="width:'+widthPct.toFixed(1)+'%;background:'+color+'"></div></div></div>';}
-function closeModal(){
-  document.getElementById('modalOverlay').classList.remove('open');
-  if(_modalTrigger){_modalTrigger.focus();_modalTrigger=null;}
-}
-document.getElementById('modalClose').addEventListener('click',closeModal);
-document.getElementById('modalOverlay').addEventListener('click',function(e){if(e.target===this)closeModal();});
-document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal();});
-</script>
-
-<script src="/js/sheets.js?v={{ site.time | date: '%s' }}"></script>
-<script>
-// ── Roster loads from the Google Sheet's Roster tab ──────────────────────────
-function gridMessage(id, msg) {
-  document.getElementById(id).innerHTML = '<p class="grid-note">' + msg + '</p>';
-}
-
-fetchSheet('Roster', function(err, rows) {
-  if (err) {
-    gridMessage('varsityGrid', "Couldn't load the roster &mdash; check back soon.");
-    gridMessage('jvGrid',      "Couldn't load the roster &mdash; check back soon.");
-    return;
-  }
-
-  var varsity = [], jv = [];
-  rows.forEach(function(r) {
-    var t = (r.Team || '').toLowerCase();
-    if (t === 'varsity') varsity.push(csvRowToPlayer(r));
-    else if (t === 'jv')  jv.push(csvRowToPlayer(r));
-  });
-
-  if (varsity.length) {
-    renderGrid(varsity, 'varsityGrid');
-    document.getElementById('varsity-count').textContent =
-      varsity.length + ' player' + (varsity.length !== 1 ? 's' : '');
-  } else {
-    gridMessage('varsityGrid', 'Roster will be posted after tryouts.');
-    document.getElementById('varsity-count').textContent = '\u2014 players';
-  }
-  if (jv.length) {
-    renderGrid(jv, 'jvGrid');
-    document.getElementById('jv-count').textContent =
-      jv.length + ' player' + (jv.length !== 1 ? 's' : '');
-  } else {
-    gridMessage('jvGrid', 'Roster will be posted after tryouts.');
-    document.getElementById('jv-count').textContent = '\u2014 players';
-  }
-});
+window.HEADSHOTS = { {% for f in site.static_files %}{% if f.path contains '/assets/headshots/' %}{% assign x = f.extname | downcase %}{% if x == '.jpg' or x == '.jpeg' or x == '.png' or x == '.webp' %}{{ f.basename | slugify | jsonify }}: {{ f.path | uri_escape | jsonify }}, {% endif %}{% endif %}{% endfor %} };
 </script>

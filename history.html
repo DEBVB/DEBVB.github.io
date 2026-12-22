@@ -8,38 +8,37 @@ og_description: "Season archives for DE Boys Volleyball — past rosters, schedu
 twitter_title: "Program History | Downingtown East Boys Volleyball"
 twitter_description: "Season archives for DE Boys Volleyball — past rosters, schedules, results, and news."
 canonical: "https://debvb.github.io/history.html"
-css: "schedule news history"
+css: "news history"
+js: "recaps history"
 ---
 
 <main id="main">
-<div class="page-header">
-  <div class="page-header-kicker">Downingtown East &middot; Program History</div>
-  <h1>Program <em>History</em></h1>
-  <div class="page-header-sub" id="hist-sub">Season archives &middot; Rosters, schedules &amp; news</div>
-</div>
 
-<div class="page-wrap">
-
-  <!-- ═══ SEASON LIST (default view) ═══ -->
-  <div id="season-list">
-
-    <!-- All-time totals, filled in once the archive loads -->
-    <div id="hist-alltime" class="hist-alltime" hidden>
-      <div class="ha-item"><span class="ha-val" id="ha-seasons">—</span><span class="ha-key">Seasons Archived</span></div>
-      <div class="ha-item"><span class="ha-val" id="ha-record">—</span><span class="ha-key">Combined Record</span></div>
-      <div class="ha-item"><span class="ha-val" id="ha-span">—</span><span class="ha-key">Years Covered</span></div>
+<!-- Every season -->
+<div id="season-list">
+  <div class="wrap page-top">
+    <h1 class="h1"><span class="sr">Downingtown East Boys Volleyball Program </span>History</h1>
+    <p class="hi-all" id="hi-all" hidden></p>
+  </div>
+  <section class="hi-wall">
+    <img src="/assets/img/gym.webp" alt="" width="1600" height="1200" decoding="async">
+    <div class="hi-wall-in" id="seasons"><p class="note wait" role="status">Loading seasons</p></div>
+  </section>
+  <section class="wrap hi-book">
+    <img src="/assets/img/banners.webp" alt="The Cougars pose under championship banners after a match" width="1360" height="830" loading="lazy" decoding="async">
+    <div>
+      <h2 class="h2">The record book</h2>
+      <p>Each season links to its full schedule and results, the roster that played it, and the recaps written along the way.</p>
+      <p>Look up a record for any year, find a former player's number, or trace how a match against a Ches-Mont opponent turned out.</p>
+      <p><a class="link" href="https://www.maxpreps.com/pa/exton/downingtown-east-cougars/volleyball/boys/" target="_blank" rel="noopener noreferrer">Older results on MaxPreps</a></p>
     </div>
-
-    <div class="sec-head-rule">Seasons</div>
-    <div id="seasons-grid" class="seasons-grid">
-      <div class="hist-loading cc-loading">Loading seasons</div>
-    </div>
-
-    <!-- Evergreen page text: closed by default so it stays out of the way, but
-         still a real, openable panel that search engines read. -->
-    <details class="page-about">
-      <summary>About the record book</summary>
-      <div class="page-about-body">
+  </section>
+  <!-- Evergreen page text: closed by default so it stays out of the way, but
+     still a real, openable panel that search engines read. -->
+<details class="about">
+  <summary><span class="wrap">About the record book<svg class="plus" viewBox="0 0 22 22" aria-hidden="true"><path d="M2 11h18"/><path class="v" d="M11 2v18"/></svg></span></summary>
+  <div class="wrap about-in">
+    <div>
         <h2>Downingtown East Boys Volleyball, Season by Season</h2>
         <p>This page is the record book for boys volleyball at <strong>Downingtown East High
         School</strong> in Exton, Pennsylvania. Each archived season listed here links to that year's
@@ -54,227 +53,22 @@ css: "schedule news history"
         late May. District finishers who qualify advance to the PIAA state tournament in early June.
         A season's record on this page counts regular-season and playoff matches; preseason
         scrimmages are excluded.</p>
-      </div>
-    </details>
-  </div>
-
-  <!-- ═══ SEASON DETAIL (?season=YYYY) ═══ -->
-  <div id="season-detail" hidden>
-    <a href="/history.html" class="hist-back">All seasons</a>
-
-    <div class="record-banner">
-      <div>
-        <div class="record-banner-label" id="det-year-label">Season</div>
-        <div class="record-banner-val" id="det-record">&mdash;</div>
-      </div>
-      <div class="record-banner-divider"></div>
-      <div>
-        <div class="record-banner-label">Finish</div>
-        <div class="hist-finish" id="det-finish">&mdash;</div>
-      </div>
-    </div>
-
-    <div id="det-sched-section" hidden>
-      <div class="older-label">Schedule &amp; Results</div>
-      <div class="sched-scroll">
-        <table class="sched" id="det-sched">
-          <caption class="sr-only">Schedule and results</caption>
-          <tbody id="det-sched-body"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div id="det-roster-section" hidden>
-      <div class="older-label">Roster</div>
-      <div id="det-roster"></div>
-    </div>
-
-    <div id="det-news-section" hidden>
-      <div class="older-label">News &amp; Recaps</div>
-      <div id="det-news"></div>
-    </div>
-
-    <div id="det-empty" class="hist-empty" hidden>
-      <p>No archive data found for this season yet.</p>
-      <p class="hist-empty-sub" id="det-empty-tabs">Try <a href="/history.html">another season</a>, or look this year up on <a href="https://www.maxpreps.com/pa/exton/downingtown-east-cougars/volleyball/boys/" target="_blank" rel="noopener noreferrer">MaxPreps</a>.</p>
     </div>
   </div>
+</details>
+</div>
 
+<!-- One season: /history.html?season=2026 -->
+<div id="season-detail" hidden>
+  <p class="wrap hi-back"><a class="link" href="/history.html">All seasons</a></p>
+  <div class="wrap page-top hi-top"><h1 class="h1" id="det-title">Season</h1><p class="h1 gold nw" id="det-record"></p></div>
+  <section class="on-gold" id="det-finish" hidden></section>
+  <section class="wrap hi-results" id="det-results" hidden></section>
+  <section class="on-deep hi-rosters" id="roster" hidden></section>
+  <section class="wrap hi-recaps" id="det-recaps" hidden></section>
+  <div class="wrap hi-none" id="det-none" hidden>
+    <p class="note" role="status">Nothing is archived for this season yet.</p>
+    <div class="acts"><a class="btn" href="/history.html">See every season</a><a class="link" href="https://www.maxpreps.com/pa/exton/downingtown-east-cougars/volleyball/boys/" target="_blank" rel="noopener noreferrer">Look it up on MaxPreps</a></div>
+  </div>
 </div>
 </main>
-
-<script src="/js/sheets.js?v={{ site.time | date: '%s' }}"></script>
-<script>
-(function () {
-  var m = /^(19|20)\d{2}$/.exec(new URLSearchParams(location.search).get('season') || '');
-  var season = m ? m[0] : null;
-
-  // ── Season list view ───────────────────────────────────────────
-  function showList() {
-    fetchSheet('Seasons', function (err, rows) {
-      var grid = document.getElementById('seasons-grid');
-      var EMPTY = '<div class="hist-empty"><p>Season archives are being added.</p>' +
-        '<p class="hist-empty-sub">Past results are on ' +
-        '<a href="https://www.maxpreps.com/pa/exton/downingtown-east-cougars/volleyball/boys/" target="_blank" rel="noopener noreferrer">MaxPreps</a> ' +
-        'in the meantime, and the current season is on the ' +
-        '<a href="/schedule.html">schedule page</a>.</p></div>';
-      if (err) { grid.innerHTML = EMPTY; return; }
-
-      var seasons = rows.filter(function (r) { return /^(19|20)\d{2}$/.test((r.Year || '').trim()); });
-      seasons.sort(function (a, b) { return +b.Year - +a.Year; });
-      if (!seasons.length) { grid.innerHTML = EMPTY; return; }
-
-      showAllTime(seasons);
-      grid.innerHTML = seasons.map(function (s) {
-        return '<a class="season-card" href="/history.html?season=' + s.Year.trim() + '">' +
-          '<div class="sc-top"><span class="sc-year">' + esc(s.Year.trim()) + '</span>' +
-          (s.Record ? '<span class="sc-record">' + esc(s.Record).replace('-', '&ndash;') + '</span>' : '') + '</div>' +
-          (s.Finish ? '<div class="sc-finish">' + esc(s.Finish) + '</div>' : '') +
-          (s.Notes ? '<div class="sc-note">' + esc(s.Notes) + '</div>' : '') +
-          '<span class="sc-more">View season</span></a>';
-      }).join('');
-    });
-  }
-
-  /** Roll the archived seasons up into a combined program record. */
-  function showAllTime(seasons) {
-    var w = 0, l = 0, counted = 0, years = [];
-    seasons.forEach(function (s) {
-      years.push(+s.Year);
-      var m = /^\s*(\d+)\s*[-–]\s*(\d+)\s*$/.exec(s.Record || '');
-      if (m) { w += +m[1]; l += +m[2]; counted++; }
-    });
-
-    document.getElementById('ha-seasons').textContent = seasons.length;
-    document.getElementById('ha-span').textContent =
-      years.length > 1 ? Math.min.apply(null, years) + '–' + Math.max.apply(null, years)
-                       : String(years[0]);
-    // Only claim a combined record when every archived season contributed one.
-    document.getElementById('ha-record').textContent =
-      (counted && counted === seasons.length) ? w + '–' + l : '—';
-    document.getElementById('hist-alltime').hidden = false;
-  }
-
-  // ── Season detail view ─────────────────────────────────────────
-
-  // Try the documented tab name first, then common spelling variants.
-  function fetchSeasonTab(base, yr, cb) {
-    var names = [base + ' ' + yr, base + yr, yr + ' ' + base];
-    (function tryName(i) {
-      if (i >= names.length) { cb(new Error('No "' + names[0] + '" tab'), null); return; }
-      fetchSheet(names[i], function (err, rows) {
-        if (!err && rows && rows.length) { cb(null, rows); }
-        else { tryName(i + 1); }
-      });
-    }(0));
-  }
-
-  var STAT_COLS = [
-    { key: 'GP', label: 'GP' }, { key: 'Kills', label: 'K' }, { key: 'Assists', label: 'Ast' },
-    { key: 'Aces', label: 'Ace' }, { key: 'Blocks', label: 'Blk' }, { key: 'Digs', label: 'Dig' }
-  ];
-
-  function rosterTable(players) {
-    var hasStats = players.some(function (r) { return (parseInt(r.GP, 10) || 0) > 0; });
-    var statHead = hasStats ? STAT_COLS.map(function (c) {
-      return '<th class="hr-st">' + c.label + '</th>';
-    }).join('') : '';
-    return '<div class="hroster-scroll"><table class="hroster-table' + (hasStats ? ' has-stats' : '') + '">' +
-      '<thead><tr><th class="hr-num">#</th><th>Name</th><th>Position</th><th class="hr-ht">Height</th><th class="hr-yr">Year</th>' + statHead + '</tr></thead><tbody>' +
-      players.map(function (r) {
-        var statCells = hasStats ? STAT_COLS.map(function (c) {
-          return '<td class="hr-st">' + (r[c.key] ? esc(r[c.key]) : '&mdash;') + '</td>';
-        }).join('') : '';
-        return '<tr>' +
-          '<td class="hr-num">' + (r.Jersey ? esc(r.Jersey) : '&mdash;') + '</td>' +
-          '<td class="hr-name">' + esc(r.Name || '') + '</td>' +
-          '<td>' + esc(r.Role || '') + '</td>' +
-          '<td class="hr-ht">' + esc(r.Height || '') + '</td>' +
-          '<td class="hr-yr">' + esc(r.Year || '') + '</td>' +
-          statCells +
-          '</tr>';
-      }).join('') + '</tbody></table></div>';
-  }
-
-  function showDetail(yr) {
-    document.getElementById('season-list').hidden = true;
-    document.getElementById('season-detail').hidden = false;
-    document.getElementById('hist-sub').textContent = yr + ' Season Archive';
-    document.getElementById('det-year-label').textContent = yr + ' Record';
-    document.title = yr + ' Season Record & Roster — Downingtown East Boys Volleyball';
-    var found = { any: false, done: 0 };
-    function section(id, on) {
-      document.getElementById(id).hidden = !on;
-      if (on) found.any = true;
-      if (++found.done === 3 && !found.any) {
-        document.getElementById('det-empty').hidden = false;
-      }
-    }
-
-    // Finish / record label from the Seasons tab (falls back to computed record)
-    fetchSheet('Seasons', function (err, rows) {
-      if (err) return;
-      var row = rows.filter(function (r) { return (r.Year || '').trim() === yr; })[0];
-      if (!row) return;
-      if (row.Record) document.getElementById('det-record').innerHTML = esc(row.Record).replace('-', '&ndash;');
-      if (row.Finish) document.getElementById('det-finish').textContent = row.Finish;
-    });
-
-    fetchSeasonTab('Schedule', yr, function (err, rows) {
-      if (err || !rows.length) { section('det-sched-section', false); return; }
-      if (!document.getElementById('det-sched').tHead) {
-        document.getElementById('det-sched-body').insertAdjacentHTML('beforebegin', scheduleHeadHTML());
-      }
-      document.getElementById('det-sched-body').innerHTML =
-        rows.map(function (r) { return renderScheduleLine(r, { archive: true }); }).join('');
-      var rec = schedRecord(rows);
-      if (document.getElementById('det-record').textContent.trim() === '—') {
-        document.getElementById('det-record').innerHTML = rec.w + '&ndash;' + rec.l;
-      }
-      section('det-sched-section', true);
-    });
-
-    fetchSeasonTab('Roster', yr, function (err, rows) {
-      if (err || !rows.length) { section('det-roster-section', false); return; }
-      var varsity = rows.filter(function (r) { return (r.Team || '').toLowerCase() === 'varsity'; });
-      var jv      = rows.filter(function (r) { return (r.Team || '').toLowerCase() === 'jv'; });
-      var html = '';
-      if (varsity.length) html += '<div class="hroster-group">Varsity</div>' + rosterTable(varsity);
-      if (jv.length)      html += '<div class="hroster-group">Junior Varsity</div>' + rosterTable(jv);
-      if (!html) { section('det-roster-section', false); return; }
-      document.getElementById('det-roster').innerHTML = html;
-      section('det-roster-section', true);
-    });
-
-    fetchSeasonTab('News', yr, function (err, rows) {
-      if (err || !rows.length) { section('det-news-section', false); return; }
-      rows.sort(function (a, b) {
-        var da = parseISODate(a.Date) || (a.Date ? new Date(a.Date) : null);
-        var db = parseISODate(b.Date) || (b.Date ? new Date(b.Date) : null);
-        return ((db && !isNaN(db)) ? db.getTime() : 0) - ((da && !isNaN(da)) ? da.getTime() : 0);
-      });
-      document.getElementById('det-news').innerHTML =
-        rows.map(function (r) { return renderNewsAccordion(r); }).join('');
-      section('det-news-section', true);
-    });
-  }
-
-  // Accordion toggling (same behavior as news.html)
-  document.getElementById('det-news').addEventListener('click', function (e) {
-    var btn = e.target.closest('.acc-trigger');
-    if (!btn) return;
-    var acc = btn.parentElement;
-    var isOpen = acc.classList.contains('open');
-    document.querySelectorAll('#det-news .post-accordion').forEach(function (a) {
-      a.classList.remove('open');
-      a.querySelector('.acc-trigger').setAttribute('aria-expanded', 'false');
-    });
-    if (!isOpen) {
-      acc.classList.add('open');
-      btn.setAttribute('aria-expanded', 'true');
-    }
-  });
-
-  if (season) { showDetail(season); } else { showList(); }
-}());
-</script>

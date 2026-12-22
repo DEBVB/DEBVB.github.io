@@ -100,21 +100,21 @@
       $('posts-in').innerHTML = posts.slice(0, 2).map(function(r) {
         var full = paras(r.Body), text = String(r.Body || '').replace(/\s+/g, ' '), long = text.length > 380;
         return '<article><h3>' + esc(newsTitle(r)) + '</h3><small>' + dateOf(r, dayLong) + '</small>' +
-          (long ? '<p>' + esc(text.slice(0, text.lastIndexOf(' ', 340))) + '…</p><p><a class="link" href="/news.html">Read the rest</a></p>' : full) + '</article>';
+          (long ? '<p>' + esc(text.slice(0, text.lastIndexOf(' ', 340))) + '…</p><p><a class="link" href="/news.html#' + postId(r) + '">Read the rest</a></p>' : full) + '</article>';
       }).join('');
       return;
     }
     var top = posts.filter(function(r) { return newsType(r) !== 'info' && r.SetsDE !== ''; })[0];
     if (top) {
       $('recap-card').innerHTML = '<h2 class="h3">' + esc(newsTitle(top)) + '</h2>' + setsHTML(top) +
-        '<p><a class="link" href="/news.html">' + (top.Body ? 'Read the full recap' : 'All team news') + '</a></p>';
+        '<p><a class="link" href="/news.html' + (top.Body ? '#' + postId(top) : '') + '">' + (top.Body ? 'Read the full recap' : 'All team news') + '</a></p>';
       show('recap');
     }
     var rest = posts.filter(function(r) { return r !== top; }).slice(0, 3);
     if (rest.length) {
       show('heads', '<ul>' + rest.map(function(r) {
         var t = newsType(r), has = t !== 'info' && r.SetsDE !== '', d = newsDate(r);
-        return '<li><a href="/news.html"><b class="' + (has ? (t === 'win' ? 'won' : '') : 'is-date') + '">' +
+        return '<li><a href="/news.html#' + postId(r) + '"><b class="' + (has ? (t === 'win' ? 'won' : '') : 'is-date') + '">' +
           (has ? esc(r.SetsDE) + '–' + esc(r.SetsOpp) : d ? _MONS[d.getMonth()] + ' ' + d.getDate() : 'News') + '</b><strong>' + esc(newsTitle(r)) + '</strong><small>' + (has ? dateOf(r, dayLong) : 'Team news') + '</small></a></li>';
       }).join('') + '</ul>');
     }

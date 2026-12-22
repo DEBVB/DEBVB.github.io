@@ -145,7 +145,7 @@ button.link { padding: 0; border: 0; background: none; }
   .brand img { width: 47px; height: 52px; }
   .brand-t { font-size: 22px; line-height: 1.15; }
 }
-@media (max-width: 350px) { .brand-t { font-size: 19px; } .brand img { width: 40px; height: 44px; } }
+@media (max-width: 350px) { .brand { gap: 10px; } .brand-t { font-size: 18px; } .brand img { width: 38px; height: 42px; } .menu-btn { min-width: 0; padding: 0 12px; } }
 
 /* ── Page title ──────────────────────────────────────────────────────────── */
 .page-top { padding-top: 36px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 22px 48px; margin-bottom: clamp(26px, 3.4vw, 44px); }
@@ -312,7 +312,7 @@ details[open] > summary .plus .v { display: none; }
   html, body { background: #fff !important; }
   *, *::before, *::after { color: #000 !important; background: transparent !important; box-shadow: none !important; border-color: #999 !important; }
   body { font-size: 11pt; }
-  .bar, .head, .foot, .skip-link, .about, .no-print, img, video, .bleachers, .addcal, .page-tools { display: none !important; }
+  .bar, .head, .foot, .skip-link, .about, .no-print, img, video, .bleachers, .addcal, .page-tools, main button { display: none !important; }
   .print-head { display: flex; align-items: center; gap: 8pt; margin-bottom: 12pt; padding-bottom: 6pt; border-bottom: 2pt solid #000 !important; font: 800 15pt/1 var(--disp); }
   .print-head img { display: block !important; width: auto; height: 26pt; }
   .print-url { margin-left: auto; font: 400 11pt/1 var(--text); }
@@ -321,15 +321,15 @@ details[open] > summary .plus .v { display: none; }
   .h1, .big { font-size: 38pt; }
   .h2, .h3 { font-size: 22pt; }
   h1, h2, h3 { break-after: avoid; }
-  tr, li, article { break-inside: avoid; }
+  tr, li, details { break-inside: avoid; }
   a { text-decoration: none !important; }
   .cal-box { display: block !important; overflow: visible; }
   .agenda { display: none !important; }
-  .cal td { height: 58pt; padding: 4pt 5pt; font-size: 9pt; border: .75pt solid #888 !important; }
-  .cal-in { min-height: 46pt; }
-  .cal-t { font-size: 12pt; margin-bottom: 1pt; }
-  .cal-r { font-size: 12pt; }
-  .cal-s { font-size: 9pt; }
+  .cal td { height: 44pt; padding: 3pt 5pt; font-size: 8pt; line-height: 1.2; border: .75pt solid #888 !important; }
+  .cal-in { min-height: 36pt; }
+  .cal-t { font-size: 10.5pt; line-height: 1.05; margin-bottom: 1pt; }
+  .cal-r { font-size: 10.5pt; line-height: 1.05; }
+  .cal-s { font-size: 8pt; }
   .cal-s a { display: none; }
   .cal td.is-home, .cal td.is-gold { border: 2pt solid #000 !important; }
 }

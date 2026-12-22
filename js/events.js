@@ -82,7 +82,7 @@
     return '<section class="on-gold"><div class="wrap try-in"><div class="try-t"><h2>' + (same ? _MONL[m] + '<br>tryouts' : 'Tryouts') + '</h2>' +
       '<strong>' + esc(times ? timePlace(g[0]) : placeText(g[0].place)) + '</strong>' +
       '<p>' + (g[0].notes ? esc(stop(g[0].notes)) + ' ' : '') + 'Open to every Downingtown East student. No club experience required.</p>' +
-      '<div class="acts">' + addCalHTML(g.length > 1 ? 'Add all ' + numWord(g.length) + ' days' : 'Add to calendar', g.map(calFromEvent), 'btn btn-navy') +
+      '<div class="acts">' + addCalHTML(g.length > 1 ? 'Add ' + (g.length === 2 ? 'both' : 'all ' + numWord(g.length)) + ' days' : 'Add to calendar', g.map(calFromEvent), 'btn btn-navy') +
       '<a class="link"' + ext(REMIND_URL) + '>Join the Remind list</a></div></div>' +
       '<ul class="try-d' + (g.length > 3 ? ' is-many' : '') + '">' + g.map(function(e) {
         return '<li>' + (daysBetween(today0(), e.d) === 0 ? 'Today' : _DOWL[e.d.getDay()]) + (same ? '' : ', ' + _MONL[e.d.getMonth()]) + '<b>' + e.d.getDate() + '</b>' + (times ? '' : '<small>' + esc(eventTimeText(e)) + '</small>') + '</li>';

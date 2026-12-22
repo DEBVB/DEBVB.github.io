@@ -1,7 +1,5 @@
 ---
 layout: default
-# Guides keep the original design (site.css), not the Camcorder theme.
-classic: true
 title: "PIAA Volleyball Rules & Scoring — PA High School Volleyball"
 description: "How Pennsylvania high school volleyball works: PIAA boys and girls seasons, NFHS scoring, match format, net heights, substitutions, and district playoffs."
 og_title: "PIAA Volleyball Rules & Scoring | Downingtown East Boys Volleyball"
@@ -9,7 +7,8 @@ og_description: "Seasons, match format, scoring, net heights, and the playoff pa
 twitter_title: "PIAA Volleyball Rules & Scoring"
 twitter_description: "Seasons, match format, scoring, net heights, and the playoff path for Pennsylvania high school volleyball."
 canonical: "https://debvb.github.io/piaa-volleyball-rules.html"
-css: article
+css: guide
+js: guide
 ---
 
 <script type="application/ld+json">
@@ -75,20 +74,42 @@ css: article
 </script>
 
 <main id="main">
-<div class="page-header">
-  <div class="page-header-kicker">Pennsylvania · Downingtown East</div>
-  <h1>PIAA Volleyball <em>Rules &amp; Scoring</em></h1>
-  <div class="page-header-sub">Seasons · Match format · Scoring · District 1 playoff path</div>
-</div>
-
-<article class="article">
-  <p class="article-lead">Pennsylvania high school volleyball runs on <strong>NFHS playing
+<section class="on-royal gd-hero is-piaa">
+  <div class="wrap">
+    <div>
+      <h1>PIAA volleyball rules and scoring</h1>
+    </div>
+    <p class="lead">Pennsylvania high school volleyball runs on <strong>NFHS playing
   rules</strong>, administered by the <strong>PIAA</strong>. If you have watched college or
   international volleyball, most of what you know transfers — but the season calendar, the match
   format, and a handful of rules are specific to the high school game. This page covers what a
   parent, new player, or first-time scorekeeper needs before a PIAA match.</p>
+    <div class="pi-sets">
+      <ol aria-label="Points needed in each set">
+        <li>Set 1<b>25</b></li><li>Set 2<b>25</b></li><li>Set 3<b>25</b></li><li>Set 4<b>25</b></li><li>Set 5<b>15</b></li>
+      </ol>
+      <p>First team to win three sets takes the match. Every set must be won by two.</p>
+    </div>
+  </div>
+</section>
 
-  <div class="art-note">
+<section class="on-white gd">
+<div class="wrap">
+<nav class="gd-toc" aria-label="On this page">
+  <p>On this page</p>
+  <ul>
+  <li><a href="#season">Season calendar</a></li>
+  <li><a href="#format">Match format</a></li>
+  <li><a href="#scoring">How scoring works</a></li>
+  <li><a href="#specifics">High school specifics</a></li>
+  <li><a href="#libero">The libero in NFHS play</a></li>
+  <li><a href="#playoffs">Districts &amp; states</a></li>
+  <li><a href="#chesmont">The Ches-Mont League</a></li>
+  <li><a href="#faq">FAQ</a></li>
+</ul>
+</nav>
+<article class="article">
+  <div class="gd-note">
     <p><strong>Before you rely on a number here:</strong> NFHS revises its rulebook annually and
     the PIAA issues sport-specific bulletins each season, including state adoptions of optional
     rules. Everything below reflects the general shape of the high school game; confirm specific
@@ -96,26 +117,12 @@ css: article
     materials for the season you are playing.</p>
   </div>
 
-  <nav class="art-toc" aria-label="On this page">
-    <div class="art-toc-head">On this page</div>
-    <ul>
-      <li><a href="#season">Season calendar</a></li>
-      <li><a href="#format">Match format</a></li>
-      <li><a href="#scoring">How scoring works</a></li>
-      <li><a href="#specifics">High school specifics</a></li>
-      <li><a href="#libero">The libero in NFHS play</a></li>
-      <li><a href="#playoffs">Districts &amp; states</a></li>
-      <li><a href="#chesmont">The Ches-Mont League</a></li>
-      <li><a href="#faq">FAQ</a></li>
-    </ul>
-  </nav>
-
   <h2 id="season">The PIAA volleyball calendar</h2>
   <p>Pennsylvania splits volleyball across two seasons, which is the first thing that surprises
   families moving in from other states:</p>
-  <div class="art-table-wrap">
-    <table class="art-table">
-      <thead><tr><th></th><th>Boys volleyball</th><th>Girls volleyball</th></tr></thead>
+  <div class="gd-table">
+    <table>
+      <thead><tr><th scope="col"></th><th scope="col">Boys volleyball</th><th scope="col">Girls volleyball</th></tr></thead>
       <tbody>
         <tr><td>Season</td><td>Spring</td><td>Fall</td></tr>
         <tr><td>Tryouts / first practice</td><td>Early March</td><td>Mid-August</td></tr>
@@ -212,59 +219,44 @@ css: article
   <a href="/schedule.html">current schedule</a> shows this year's league opponents.</p>
 
   <h2 id="faq">Frequently asked questions</h2>
-  <div class="art-faq">
-    <div class="art-qa">
-      <h3>When is boys volleyball season in Pennsylvania?</h3>
+  <div class="faq">
+    <details class="qa">
+      <summary><h3>When is boys volleyball season in Pennsylvania?</h3></summary>
       <p>Spring. Tryouts open in early March, the regular season runs from late March through May,
       district playoffs are in late May, and the state tournament is in early June. Girls volleyball
       is a fall sport.</p>
-    </div>
-    <div class="art-qa">
-      <h3>How many sets are in a high school volleyball match?</h3>
+    </details>
+    <details class="qa">
+      <summary><h3>How many sets are in a high school volleyball match?</h3></summary>
       <p>Varsity is best of five — first to win three sets. JV is commonly best of three.</p>
-    </div>
-    <div class="art-qa">
-      <h3>How many points is a high school volleyball set?</h3>
+    </details>
+    <details class="qa">
+      <summary><h3>How many points is a high school volleyball set?</h3></summary>
       <p>25 points with a two-point margin for sets one through four; 15 with a two-point margin for
       a deciding set.</p>
-    </div>
-    <div class="art-qa">
-      <h3>Does PIAA use NCAA volleyball rules?</h3>
+    </details>
+    <details class="qa">
+      <summary><h3>Does PIAA use NCAA volleyball rules?</h3></summary>
       <p>No. PIAA plays under NFHS high school rules plus state adoptions. The libero serving rule
       is the most visible difference from NCAA men's play.</p>
-    </div>
-    <div class="art-qa">
-      <h3>Is a serve off the net still good?</h3>
+    </details>
+    <details class="qa">
+      <summary><h3>Is a serve off the net still good?</h3></summary>
       <p>Yes. The let serve is legal at every level of the modern game.</p>
-    </div>
-    <div class="art-qa">
-      <h3>What district and league is Downingtown East in?</h3>
+    </details>
+    <details class="qa">
+      <summary><h3>What district and league is Downingtown East in?</h3></summary>
       <p>PIAA District 1 for postseason play, and the Ches-Mont League for the regular season.</p>
-    </div>
+    </details>
   </div>
 
-  <h2>Related guides</h2>
-  <div class="art-related">
-    <a class="art-rel" href="/volleyball-scoring-guide.html">
-      <span class="ar-kicker">Scorekeeping</span>
-      <span class="ar-title">Volleyball Score Sheet Guide</span>
-      <span class="ar-desc">Every symbol, step by step, with a worked example.</span>
-    </a>
-    <a class="art-rel" href="/volleyball-rotations-explained.html">
-      <span class="ar-kicker">Basics</span>
-      <span class="ar-title">Volleyball Rotations Explained</span>
-      <span class="ar-desc">Positions 1–6, overlap rules, and the 5-1 and 6-2 systems.</span>
-    </a>
-    <a class="art-rel" href="/libero-rules-volleyball.html">
-      <span class="ar-kicker">Rules</span>
-      <span class="ar-title">Libero Rules Explained</span>
-      <span class="ar-desc">What the libero can and cannot do, and how replacements work.</span>
-    </a>
-  </div>
-
-  <p class="art-footnote">Compiled by the <a href="/">Downingtown East boys volleyball</a> program
+  <p class="gd-foot">Compiled by the <a href="/">Downingtown East boys volleyball</a> program
   in Exton, Pennsylvania, for our players, parents, and scorekeepers. This page is an orientation,
   not an official rules interpretation — the NFHS volleyball rulebook and the PIAA's published
   bulletins are the authority, and both are revised annually.</p>
 </article>
+</div>
+</section>
+
+{% include guides.html skip="piaa" %}
 </main>

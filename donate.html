@@ -11,42 +11,65 @@ css: donate
 ---
 
 <main id="main">
-<div class="page-header">
-  <div class="page-header-kicker">Downingtown East &middot; Support the Program</div>
-  <h1>Support Cougar <em>Volleyball</em></h1>
-  <p>Your donation directly funds equipment, uniforms, tournaments, and travel expenses. Every contribution helps our athletes succeed.</p>
-</div>
-
-<div class="page-wrap">
-
-  <div class="info-strip">
-    <div class="info-strip-label">How donations are used</div>
-    <p>100% of donations go toward team equipment, uniform costs, tournament entry fees, and travel expenses for the Cougars program.</p>
-  </div>
-
-  <div class="donate-card">
-    <h2>Make a Donation</h2>
-    <div class="sub">Via Venmo &mdash; @DECougarsVB</div>
-    <div class="preset-row">
-      <a href="https://venmo.com/u/DECougarsVB" target="_blank" rel="noopener noreferrer" class="preset-btn">$25</a>
-      <a href="https://venmo.com/u/DECougarsVB" target="_blank" rel="noopener noreferrer" class="preset-btn">$50</a>
-      <a href="https://venmo.com/u/DECougarsVB" target="_blank" rel="noopener noreferrer" class="preset-btn">$100</a>
+<section class="on-royal dn">
+  <div class="wrap">
+    <h1 class="big">Support Cougar volleyball</h1>
+    <div class="dn-in">
+      <div class="dn-give">
+        <p class="lead">Every dollar goes to the team: equipment, uniforms, tournaments and travel. Every contribution helps our athletes succeed.</p>
+        <div class="dn-amts" id="dn-amts" role="group" aria-label="Choose an amount" hidden>
+          <button type="button" aria-pressed="false">$25</button>
+          <button type="button" aria-pressed="true">$50</button>
+          <button type="button" aria-pressed="false">$100</button>
+        </div>
+        <div class="acts">
+          <a class="btn" id="dn-go" href="https://venmo.com/u/DECougarsVB" target="_blank" rel="noopener noreferrer">Donate on Venmo</a>
+          <strong>@DECougarsVB</strong>
+        </div>
+        <p class="dn-how">Venmo opens on the team's page, and you enter the amount there. Any amount helps.</p>
+      </div>
+      <picture class="dn-five">
+        <source media="(max-width: 720px)" srcset="/assets/img/cut-five-low.webp">
+        <img src="/assets/img/cut-five.webp" alt="Five Cougars pose arm in arm" decoding="async">
+      </picture>
     </div>
-    <p class="donate-note">All donations are processed through Venmo. Tap the button below to open Venmo and donate any amount to <strong>@DECougarsVB</strong>.</p>
-    <a href="https://venmo.com/u/DECougarsVB" target="_blank" rel="noopener noreferrer" class="btn-venmo">
-      <span class="btn-venmo-icon">&#9654;</span>
-      Donate via Venmo &mdash; @DECougarsVB
-    </a>
   </div>
+</section>
 
-  <div class="donate-card">
-    <h2>Other Ways to Help</h2>
-    <div class="sub">Support beyond donations</div>
-    <p class="donate-note">
-      Follow us on <a href="https://instagram.com/deastboysvb" target="_blank" rel="noopener noreferrer">Instagram @deastboysvb</a> and <a href="https://x.com/devbboys" target="_blank" rel="noopener noreferrer">Twitter @devbboys</a> to stay up to date with the season.<br><br>
-      Join our Remind group at <a href="https://www.remind.com/join/boysdevb" target="_blank" rel="noopener noreferrer">@BOYSDEVB</a> for schedule updates and announcements.
-    </p>
+<section class="wrap dn-uses">
+  <h2 class="h2">All of it goes to four things</h2>
+  <ul>
+    <li>Team equipment</li>
+    <li>Uniforms</li>
+    <li>Tournament entry fees</li>
+    <li>Travel</li>
+  </ul>
+</section>
+
+<section class="on-deep dn-free">
+  <div class="wrap">
+    <div>
+      <h2 class="h2">Help without spending a dollar</h2>
+      <p>Follow the team to stay up to date with the season, share a match, and join our Remind group for schedule updates and announcements.</p>
+    </div>
+    <ul>
+      <li><a class="link" href="https://instagram.com/deastboysvb" target="_blank" rel="noopener noreferrer">Instagram @deastboysvb</a></li>
+      <li><a class="link" href="https://x.com/devbboys" target="_blank" rel="noopener noreferrer">X @devbboys</a></li>
+      <li><a class="link" href="https://www.remind.com/join/boysdevb" target="_blank" rel="noopener noreferrer">Remind @BOYSDEVB</a></li>
+    </ul>
   </div>
+</section>
 
-</div>
+<script>
+(function() {
+  var box = document.getElementById('dn-amts'), go = document.getElementById('dn-go');
+  function pick(b) {
+    box.querySelectorAll('button').forEach(function(x) { x.setAttribute('aria-pressed', x === b); });
+    go.textContent = 'Give ' + b.textContent + ' on Venmo';
+  }
+  box.hidden = false;
+  pick(box.children[1]);
+  box.addEventListener('click', function(e) { if (e.target.closest('button')) pick(e.target.closest('button')); });
+}());
+</script>
 </main>
