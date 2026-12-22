@@ -31,6 +31,11 @@
     }
 
     var tr = y.events.filter(function(e) { return e.key === 'tryouts'; });
+    var e = y.events.filter(function(x) { return x.key !== 'practice' && x.key !== 'meeting'; })[0];
+    // Whatever families can come to next: an open gym leads until the week of
+    // tryouts, or until the first match is three weeks off
+    var big = tr[0] ? tr[0].d : n ? addDays(rowDate(n), -14) : null;
+    if (e && e.key !== 'tryouts' && (!big || (e.d < big && daysBetween(today, big) > 7))) return leadEvent(y, e, tr);
     if (tr.length) {
       var first = tr[0], when = placeText(first.place) + (eventTimeText(first) ? ',<br>' + eventTimeText(first) : '');
       var began = y.allEvents.some(function(e) { return e.key === 'tryouts' && e.d < today && daysBetween(e.d, today) < 14; });
@@ -44,20 +49,36 @@
       return { t: 'Season opens ' + monthDay(rowDate(n)), a: capital(oppText(n)) + (matchTime(n) ? '<br>' + matchTime(n) : '') + (isScrim(n) ? ', scrimmage' : ''), b: noZip(matchWhere(n)),
         acts: btn('/schedule.html', 'See the schedule') + addCalHTML('Add to calendar', [calFromMatch(n)], 'link') };
     }
-    var e = y.events.filter(function(x) { return x.key !== 'practice' && x.key !== 'meeting'; })[0];
-    if (e) {
-      return { t: esc(e.name) + ' ' + monthDay(e.d), a: dayLong(e.d) + '<br>' + eventTimeText(e), b: esc(capital(placeText(e.place)) + (e.notes ? '. ' + e.notes : '')),
-        acts: btn('/events.html', 'See all events') + addCalHTML('Add to calendar', [calFromEvent(e)], 'link'), raw: true };
-    }
-    return null;
+    return e ? leadEvent(y, e, tr) : null;
+  }
+
+  /** "Open gym January 4", when and where, then the nights after it and tryouts. */
+  function leadEvent(y, e, tr) {
+    var wait = daysBetween(today0(), e.d), start = eventTimes(e).start;
+    var more = y.events.filter(function(x) { return x.key === e.key && x.name === e.name && x.d > e.d; }), dates = more.slice(0, 3).map(function(x) { return x.d; });
+    var then = dates.map(function(d, i) { return i && d.getMonth() === dates[i - 1].getMonth() ? d.getDate() : monthDay(d); });
+    var say = [];
+    if (e.notes) say.push(e.notes.replace(/\s*[.!]*\s*$/, ''));
+    if (then.length) say.push((more.length > 3 ? 'Next ones after that: ' : e.key === 'opengym' ? 'More open gyms ' : 'Also ') + (then.length > 1 ? then.slice(0, -1).join(', ') + ' and ' + then[then.length - 1] : then[0]));
+    if (tr.length) say.push(tr.length > 1 ? 'Tryouts start ' + monthDay(tr[0].d) : 'Tryouts are ' + monthDay(tr[0].d));
+    return {
+      // Hard spaces keep "Open gym" and "January 4" whole when the line wraps
+      t: (e.key === 'opengym' ? e.name.replace(/ /g, '\u00a0') : e.name) + ' ' + (wait === 0 ? (start >= 1020 ? 'tonight' : 'today') : wait === 1 ? 'tomorrow' : monthDay(e.d).replace(' ', '\u00a0')),
+      dated: true,
+      a: [dayLong(e.d), esc(eventTimeText(e))].filter(Boolean).join('<br>') + (e.place ? ' ' + esc(placeText(e.place)) : ''),
+      b: say.length ? say.join('. ') + '.' : '',
+      acts: btn(REMIND_URL, 'Join the Remind list') + (e.key === 'opengym' ? btn('/events.html#open-gym', more.length ? 'See every open gym' : 'See open gym details', 'link') : btn('/events.html', 'See all events', 'link'))
+    };
   }
 
   function drawLead(y) {
     var x = lead(y);
     if (!x) return;
-    $('now-t').innerHTML = x.raw ? x.t : esc(x.t);
+    $('now-t').textContent = x.t;
     $('now-t').classList.toggle('is-long', x.t.length > 21);
-    $('now-b').innerHTML = '<p class="now-1">' + x.a + '</p>' + (x.b ? '<p class="now-2">' + (x.raw ? x.b : esc(x.b)) + '</p>' : '') + '<div class="acts">' + x.acts + '</div>';
+    $('now-t').classList.toggle('is-dated', !!x.dated);
+    $('now-t').classList.toggle('is-wide', !!x.dated && x.t.length - x.t.lastIndexOf(' ') > 11);
+    $('now-b').innerHTML = '<p class="now-1">' + x.a + '</p>' + (x.b ? '<p class="now-2">' + esc(x.b) + '</p>' : '') + '<div class="acts">' + x.acts + '</div>';
   }
 
   // ── In season ───────────────────────────────────────────────────────────────

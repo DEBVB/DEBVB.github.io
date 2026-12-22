@@ -156,6 +156,8 @@
   .now { padding-top: 26px; gap: 26px; }
   .now-t { flex-basis: 100%; font-size: clamp(76px, 23.6vw, 128px); }
   .now-t.is-long { font-size: clamp(62px, 19vw, 112px); }
+  .now-t.is-dated { font-size: clamp(50px, 17vw, 112px); }
+  .now-t.is-wide { font-size: clamp(44px, 15.6vw, 100px); }
   .now-b { flex-basis: 100%; }
   .now-1 { font-size: 20px; }
   .now-2 { font-size: 17px; }
