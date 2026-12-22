@@ -1,118 +1,94 @@
-# Camcorder brand: website reference
+# Navy Out: how the website looks
 
-The site uses the web version of the team's Camcorder Reels brand. It is softer
-than the Reels so pages stay easy to read. Use this page when you add or change
-a page, so new work matches what is already there.
+A reference for adding or changing a page, so new work matches what is there.
+Everything below lives in [`assets/css/base.css`](assets/css/base.css). Use the
+variables (`var(--gold)`), not raw colors.
 
-The values below live in [`assets/css/camcorder.css`](assets/css/camcorder.css)
-(`:root`). Use the variables (`var(--gold)`), not raw colours.
-
-## Which pages use it
-
-- **Camcorder:** home, schedule, events, roster, coaches, news, history, contact,
-  donate, 404. Shared menu and footer: `_includes/cc-nav.html` and
-  `_includes/cc-footer.html`.
-- **Original design (do not restyle):** the guide pages (Score Sheet Guide,
-  Rotations Explained, Libero Rules, PIAA Rules). Guides set `classic: true` in
-  their front matter and load `site.css`. The Score Sheet Guide is a standalone
-  page.
-
-A new team page gets the Camcorder look automatically. A new guide page should
-set `classic: true`.
-
-## Colour
+## Color
 
 | Variable | Value | Use |
 |---|---|---|
-| `--royal` | `#004696` | Page background |
-| `--tape` | `#0057CB` | **Highlight bands only:** the blue title band at the top of each page, the record strip, the open gym band. Never a full page. |
-| `--night` | `#00346F` | Footer |
-| `--gold` | `#FCBD06` | Big titles, labels, ▶ markers, wins, the main link |
-| `--white` | `#FFFFFF` | Main text |
-| `--dim` | 80% white | Secondary text: dates, places, notes |
-| `--rule` | 22% white | Thin dividers between rows |
-| `--rule-strong` | 80% white | Lines under section headings |
-| `--box` | 85% black | Text boxes over photos (home hero, events "Next up", roster cards) |
+| `--navy` | `#0E1B45` | Page background, and text on white or gold |
+| `--deep` | `#091234` | Footer and quiet panels |
+| `--royal` | `#1E3FAE` | Running bar, home matches, big panels |
+| `--gold` | `#FCBD06` | Wins, whatever is next, the main button |
+| white | `#FFFFFF` | Text on navy; score cards and guide pages |
+| `--soft`, `--pale` | | Second line of text on navy, on royal |
+| `--ink2`, `--ink3` | | Second line of text on white |
+| `--wood` | `#E2A85C` | Court floors only |
+| `--red` | `#B3261E` | Red ink in the score sheet guide only |
+
+- Gold always means something: a win, the next thing on the calendar, or the one
+  button that matters. If everything is gold, nothing is.
+- Losses are slate or plain white, never red.
+- **No teal or green**, photos included. Some gym photos turn the blue bleachers
+  green; leave those out or correct the color first.
 
 ## Type
 
-- **One font: VT323.** It is the only web font loaded. If it can't load, a
-  size-matched monospace font stands in. Do not add other fonts.
-- **Capitals** for headings, the menu, labels and buttons.
-  **Normal case** for details and paragraphs (dates, places, notes, body text).
-- Big gold page titles use the `.page-header` pattern:
-  `<h1>Program name <em>Page</em></h1>`. The `<em>` becomes the big gold word,
-  and the full text stays in the heading for search engines.
-- Sizes are in `rem`. The root size is 100% on phones and eases down to 85% from
-  about 1280px wide, so desktop doesn't look zoomed in. Write new sizes in
-  `rem` (16px = 1rem); borders and shadows stay in `px`.
+- **Big Shoulders Display** for scores, headlines, dates and opponents.
+- **Instrument Sans** for everything else, 17px or larger for reading.
+- Normal case everywhere. No all-capital labels, no small label above a heading,
+  no monospace, no arrows on links.
+- One very large thing per screen (a score, a date, a headline). Keep the rest quiet.
 
-## Shadows
+## Layout
 
-Hard drop shadows, no blur.
+- Square corners. No shadows on boxes.
+- `.wrap` sets the page width and side margins. Leave real space between sections
+  (`--gap`).
+- Photos fade into the navy page or meet it at a clean edge. White cards may
+  overlap a photo; text never sits straight on a busy one.
+- The running bar stays at the top of every page.
+- Phones: everything stacks in one column at 720px. The menu becomes a button
+  below 1060px.
 
-| Variable | Size | Use |
-|---|---|---|
-| `--sh1` | 1px, soft black | Body text (set on `body`) |
-| `--sh2` | 2px black | Medium labels, menu, buttons |
-| `--sh3` | 3px black | Section headings |
-| `--sh4` | 4px black | **Only** the big gold titles |
+## Pieces to reuse
 
-Paragraphs and text inside black boxes have no shadow.
+| Class | What it is |
+|---|---|
+| `.h1` `.h2` `.h3` `.big` | Headline sizes |
+| `.btn`, `.btn-line`, `.btn-navy`, `.btn-royal` | Buttons. `.btn` is gold: one per group |
+| `.link` | Underlined text link |
+| `.on-royal` `.on-gold` `.on-deep` `.on-white` | Section backgrounds, with text to match |
+| `.cal`, `.agenda`, `.tiles` | Calendar, and its phone versions |
+| `.sets` | Set-by-set score table |
+| `.jersey` | A sleeveless jersey with a number |
+| `.bleachers` | EAST across the bleachers, with the team in front |
+| `.about` | The closed panel of page text at the foot of a page |
 
-## Marks and links
+## Results and events
 
-- **▶ in gold** marks the current page in the menu, the current filter, the
-  next match on the schedule and the main link in a row. Use it once per group,
-  not on every link.
-- Links in paragraphs are underlined. Links in menus and rows are plain
-  capitals.
-- Results: a win (W) is gold; a loss stays white.
+- Home match: royal. Away: outlined. Next up: gold.
+- A win is gold and says "Won 3–1". A loss says "Lost 1–3".
+- Season chart: up and gold is a win, down and slate is a loss, white is the one
+  picked.
 
 ## Photos
 
-- Photos get a light grain overlay with the `.cc-grain` class. The photo files
-  themselves are not edited.
-- Text over a photo always sits in a `--box` black box, never directly on the
-  photo.
+- Pictures the design depends on are in `assets/img/`. The Home gallery reads
+  `photos/`.
+- Headshots go in `assets/headshots/`; see the note in that folder.
+- Every photo needs a short description of what is in it (`alt`).
 
 ## Logos
 
 | File | Use |
 |---|---|
-| `downingtown-east-de-logo.png` | **The Camcorder mark:** pixel-art DE in gold, tape blue and royal, with a hard black shadow. Menu bar, roster cards, tryouts band. Always add `image-rendering: pixelated` so it stays crisp when scaled. |
-| `downingtown-east-de-logo-print.png` | Black-ink version of the same mark, used only in print |
-| `downingtown-east-volleyball-mark.png` | Original DE monogram, used by the guide pages' menu and footer |
+| `downingtown-east-volleyball-mark.png` | The DE monogram on a clear background: menu, print and icons |
 | `downingtown-east-volleyball-logo.png` | Search results and structured data |
-| `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` | The pixel DE mark on royal, scaled by whole pixels (1×, 3× and 9×) so it stays sharp. The 16px and 32px favicon sizes are shrunk smoothly because the mark can't fit whole pixels at those sizes. |
-| `social-card.jpg` | Link preview (1200×630): the lineup photo with grain, the mark and title in a black box, and a tape-blue band with the web address |
+| `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` | The monogram on navy |
+| `social-card.jpg` | Link preview, 1200 x 630 |
+| `downingtown-east-de-logo.png`, `-print.png` | The pixel DE from the Camcorder Reels. Not used on the website now |
 
-The word VOLLEYBALL is not part of the mark on the website; the menu bar already
-says "Boys Volleyball" next to it.
+## Page text for search
 
-## States and small touches
-
-- **Loading:** add the `cc-loading` class to a "Loading …" message (no "…").
-  It shows dim text with a blinking gold block cursor.
-- **Selected text:** gold highlight with black text (site-wide).
-- **Long page text for search:** put it in the closed
-  `<details class="page-about">` panel at the foot of the page, with a short
-  `<summary>` such as "About the season". Never hide text with `display: none`
-  or screen-reader-only styles: search engines treat text no one can open as
-  spam.
+Put longer text in the closed `<details class="about">` panel at the foot of the
+page. Never hide text with `display: none`: search engines treat text no one can
+open as spam. Each page has one `<h1>` that includes the program name.
 
 ## Print
 
-Every Camcorder page prints on white paper with black text and no shadows.
-Menus, footer, photos and the About panels are left out. The black pixel DE mark,
-the team name and the web address are printed at the top. Use `.no-print` on anything else that should
-not print.
-
-## What stays out of the website
-
-These belong to the Reels only:
-
-- REC dot, SP/LP, timecode, battery or other camcorder readouts
-- Tape blue as a full page background
-- All-capital paragraphs or details
-- 4px shadows on anything but the big gold titles
+Pages print black on white with the logo, team name and web address on top. The
+bar, menu, footer, photos and About panels are left out. Add `.no-print` to
+anything else that shouldn't print.

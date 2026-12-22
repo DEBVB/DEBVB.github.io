@@ -9,25 +9,22 @@ twitter_title: "News & Updates | Downingtown East Boys Volleyball"
 twitter_description: "Latest news and updates for Downingtown East Boys Volleyball."
 canonical: "https://debvb.github.io/news.html"
 css: news
+js: "recaps news"
 ---
 
 <main id="main">
-<div class="page-header">
-  <div class="page-header-kicker">Downingtown East &middot; PIAA District 1 &middot; Cougars Volleyball</div>
-  <h1>Downingtown East Boys Volleyball <em>News</em></h1>
+<div class="wrap page-top">
+  <h1 class="h1"><span class="sr">Downingtown East Boys Volleyball </span>News</h1>
+  <div class="nw-note" id="nw-note" hidden></div>
 </div>
+<div id="nw"><div class="wrap nw-say"><p class="note wait" role="status">Loading news</p></div></div>
 
-<div class="page-wrap">
-  <div class="posts" id="posts-container">
-    <div class="news-note cc-loading">Loading news</div>
-  </div>
-
-  <!-- Evergreen — stays put when the News tab is empty between seasons -->
-  <!-- Evergreen page text: closed by default so it stays out of the way, but
-       still a real, openable panel that search engines read. -->
-  <details class="page-about">
-    <summary>About news</summary>
-    <div class="page-about-body">
+<!-- Evergreen page text: closed by default so it stays out of the way, but
+     still a real, openable panel that search engines read. -->
+<details class="about">
+  <summary><span class="wrap">About news<svg class="plus" viewBox="0 0 22 22" aria-hidden="true"><path d="M2 11h18"/><path class="v" d="M11 2v18"/></svg></span></summary>
+  <div class="wrap about-in">
+    <div>
     <h2 id="about-news-heading">About Cougars Volleyball News</h2>
     <p>This page carries news from the Downingtown East boys volleyball program in Exton,
     Pennsylvania: <strong>match recaps</strong> with set scores and team stat lines, season
@@ -42,61 +39,6 @@ css: news
     Every result is on the <a href="/schedule.html">schedule</a>, and recaps from past seasons are
     kept on the <a href="/history.html">Program History</a> page.</p>
     </div>
-  </details>
-</div>
+  </div>
+</details>
 </main>
-
-<script>
-function toggleAcc(btn) {
-  const accordion = btn.parentElement;
-  const isOpen = accordion.classList.contains('open');
-  document.querySelectorAll('.post-accordion').forEach(acc => {
-    acc.classList.remove('open');
-    acc.querySelector('.acc-trigger').setAttribute('aria-expanded', 'false');
-  });
-  if (!isOpen) {
-    accordion.classList.add('open');
-    btn.setAttribute('aria-expanded', 'true');
-  }
-}
-
-document.getElementById('posts-container').addEventListener('click', function(e) {
-  var btn = e.target.closest('.acc-trigger');
-  if (btn) toggleAcc(btn);
-});
-</script>
-
-<script src="/js/sheets.js?v={{ site.time | date: '%s' }}"></script>
-<script>
-fetchSheet('News', function(err, rows) {
-  var container = document.getElementById('posts-container');
-  if (err) {
-    container.innerHTML = '<div class="news-note">Couldn\'t load news &mdash; check back soon.</div>';
-    return;
-  }
-  if (!rows.length) {
-    container.innerHTML = '<div class="news-note">No news yet &mdash; check back once the season is underway. ' +
-      'Past seasons live on the <a href="/history.html">Program History</a> page.</div>';
-    return;
-  }
-
-  function toMs(dateStr) {
-    if (!dateStr) return 0;
-    var d = new Date(dateStr);
-    if (!isNaN(d)) return d.getTime();
-    var p = dateStr.split('-');
-    if (p.length === 3) return new Date(+p[0], +p[1]-1, +p[2]).getTime();
-    return 0;
-  }
-  rows.sort(function(a, b) { return toMs(b.Date) - toMs(a.Date); });
-
-  var html = renderNewsExpanded(rows[0]);
-  if (rows.length > 1) {
-    html += '<div class="older-label">Previous Posts</div>';
-    for (var i = 1; i < rows.length; i++) {
-      html += renderNewsAccordion(rows[i]);
-    }
-  }
-  container.innerHTML = html;
-});
-</script>

@@ -1,0 +1,69 @@
+/* The 11-step score sheet trainer */
+.tr > .wrap { padding-top: clamp(48px, 5.6vw, 72px); padding-bottom: clamp(56px, 6.9vw, 88px); display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 36px 56px; align-items: start; }
+.tr-rail { position: sticky; top: 24px; }
+.tr-rail button { display: flex; align-items: center; width: 100%; min-height: 46px; padding: 6px 16px; border: 0; background: none; font-weight: 600; text-align: left; }
+.tr-rail button:hover { background: var(--navy); }
+.tr-rail [aria-current] { background: var(--gold) !important; color: var(--navy); }
+.tr-rail b { flex: 0 0 34px; font-variant-numeric: tabular-nums; }
+.tr-pick { display: none; }
+.tr-page { min-width: 0; padding: clamp(28px, 3.8vw, 52px) clamp(20px, 4vw, 56px) 40px; scroll-margin-top: 0; }
+#tr-body:focus { outline: 0; }
+.tr-page h2 { font: 900 clamp(40px, 4.4vw, 56px)/1 var(--disp); text-wrap: balance; }
+.tr-page h3 { margin: 44px 0 14px; font: 800 30px/1.1 var(--disp); }
+.tr-page h4 { margin: 0 0 4px; font-size: 18px; line-height: 1.35; }
+.tr-page p, .tr-page li { max-width: 42em; }
+.tr-page p + p { margin-top: 12px; }
+.tr-lead { margin: 16px 0 30px; font-size: 19px; line-height: 1.55; }
+.tr-small { margin-top: 14px; font-size: 16px; color: var(--ink2); }
+.tr-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-top: 44px; padding-top: 26px; border-top: 2px solid var(--navy); }
+.tr-foot .btn-line { border-color: var(--royal); color: var(--royal); }
+.tr-foot .btn-line:hover { background: var(--royal); color: #fff; }
+.tr-foot .btn:disabled { background: none; border-color: currentColor; color: var(--ink3); }
+.tr-foot span { color: var(--ink2); }
+
+/* What to write on the sheet */
+.mark { display: block; margin-top: 10px; padding: 12px 18px; background: var(--tint); font: 800 22px/1.35 var(--disp); letter-spacing: .01em; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tr-steps { counter-reset: s; }
+.tr-steps > li { counter-increment: s; display: grid; grid-template-columns: 56px minmax(0, 1fr); padding: 22px 0; border-top: 1px solid var(--rule-lt); max-width: none; }
+.tr-steps > li::before { content: counter(s); font: 900 52px/.9 var(--disp); color: var(--royal); }
+.tr-rows > li { padding: 20px 0; border-top: 1px solid var(--rule-lt); max-width: none; }
+.tr-tip, .tr-warn { margin-top: 30px; padding: 22px 26px; background: var(--gold); }
+.tr-steps .tr-tip { margin-top: 12px; padding: 0; background: none; font-size: 16px; color: var(--ink2); }
+.tr-warn { background: none; border: 3px solid var(--red); }
+.tr-warn ul { margin-top: 10px; padding-left: 22px; list-style: disc; } .tr-warn li { margin-bottom: 6px; }
+.tr-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: 28px 44px; }
+.tr-two > div > h4 { padding-top: 16px; border-top: 3px solid var(--royal); }
+.tr-page table { width: 100%; }
+.tr-page th, .tr-page td { padding: 10px 14px 10px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule-lt); line-height: 1.4; }
+.tr-page thead th { border-bottom: 2px solid var(--navy); font-size: 16px; color: var(--ink2); font-weight: 600; }
+.tr-page .n { font: 800 26px/1.05 var(--disp); color: var(--royal); white-space: nowrap; }
+.tr-page .n .bx { padding: 0 7px; border: 2px solid var(--red); color: var(--red); }
+.tr-syms .n { width: 132px; }
+.tr-syms td strong { display: block; }
+.tr-scroll { overflow-x: auto; }
+.tr-page .tr-acts { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; }
+.tr-match { margin-top: 36px; padding: 26px 28px; background: var(--navy); color: #fff; }
+.tr-match h3 { margin-top: 0; }
+.tr-match li { margin-bottom: 8px; }
+.tr-res { display: flex; flex-wrap: wrap; gap: 20px 48px; }
+.tr-res b { display: block; font: 900 46px/1 var(--disp); white-space: nowrap; }
+.tr-check { margin-top: 30px; padding: 0; border: 0; min-width: 0; }
+.tr-check legend { padding: 0 0 6px; font: 800 30px/1.1 var(--disp); }
+.tr-check label { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 16px; align-items: start; padding: 12px 0; border-top: 1px solid var(--rule-lt); cursor: pointer; }
+.tr-check input { width: 24px; height: 24px; margin: 1px 0 0; accent-color: var(--royal); }
+.tr-check input:checked + span { color: var(--ink2); text-decoration: line-through; }
+
+@media (max-width: 960px) {
+  .tr > .wrap { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .tr-rail { display: none; }
+  .tr-pick { display: flex; align-items: center; gap: 16px; font-weight: 700; }
+  .tr-pick select { flex: 1; min-width: 0; min-height: 50px; padding: 8px 14px; border: 2px solid #fff; border-radius: 0; background: var(--navy); color: #fff; font: 600 17px/1.3 var(--text); }
+}
+@media (max-width: 720px) {
+  .tr > .wrap { padding-left: 0; padding-right: 0; padding-bottom: 0; }
+  .tr-pick { margin: 0 var(--pad); }
+  .tr-steps > li { grid-template-columns: 42px minmax(0, 1fr); } .tr-steps > li::before { font-size: 42px; }
+  .tr-syms .n { width: 96px; font-size: 22px; }
+  .mark { font-size: 20px; padding: 11px 14px; }
+  .tr-foot .btn { flex: 1 1 120px; }
+}

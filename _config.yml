@@ -1,5 +1,6 @@
 exclude:
   - README.md
+  - assets/headshots/README.md
   - BRAND.md
   - SEO-NOTES.md
   - hero-preview.html

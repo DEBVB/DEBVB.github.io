@@ -1,0 +1,13 @@
+{% assign menu = "Home,/,home;Schedule,/schedule.html,schedule;Events,/events.html,events;Roster,/roster.html,roster;Coaches,/coaches.html,coaches;News,/news.html,news;History,/history.html,history;Contact,/contact.html,contact;Donate,/donate.html,donate" | split: ";" %}
+<header class="head">
+  <div class="wrap head-in">
+    <a href="/" class="brand"><img src="/downingtown-east-volleyball-mark.png" alt="" width="62" height="68">{% if page.nav_active == "home" %}<h1 class="brand-t">Downingtown East <br>Boys Volleyball</h1>{% else %}<span class="brand-t">Downingtown East <br>Boys Volleyball</span>{% endif %}</a>
+    <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav class="menu" id="menu" aria-label="Main">
+      <ul>
+        {% for m in menu %}{% assign i = m | split: "," %}<li{% if i[2] == "donate" %} class="menu-only"{% endif %}><a href="{{ i[1] }}"{% if page.nav_active == i[2] %} aria-current="page"{% endif %}>{{ i[0] }}</a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+  </div>
+</header>

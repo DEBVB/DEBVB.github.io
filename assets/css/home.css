@@ -1,0 +1,236 @@
+/* Home. Shared pieces (bleachers, calendar, set scores, jersey, court) are in base.css. */
+
+/* ── Right now ───────────────────────────────────────────────────────────── */
+.now { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 36px 72px; padding-top: 44px; padding-bottom: clamp(88px, 9.6vw, 132px); }
+.now-t { flex: 1 1 600px; font: 900 clamp(80px, 10.6vw, 136px)/.98 var(--disp); text-wrap: balance; }
+.now-b { flex: 0 1 400px; }
+.now-1 { font-size: 24px; line-height: 1.4; font-weight: 600; text-wrap: balance; }
+.now-2 { margin-top: 8px; font-size: 18px; color: var(--soft); }
+.now .acts { margin-top: 30px; }
+
+/* ── Recap card over the photo ───────────────────────────────────────────── */
+.recap { max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); padding-bottom: 144px; }
+.recap > img { grid-area: 1 / 5 / 2 / 13; width: 100%; height: 640px; object-fit: cover; object-position: 100% 50%; }
+.recap-card { grid-area: 1 / 1 / 2 / 8; align-self: end; position: relative; margin: 0 0 -72px max(var(--pad), calc(50vw - 600px)); padding: 56px min(52px, 3.6vw) 52px; }
+@media (min-width: 1440px) { .recap-card { margin-left: 120px; } }
+.recap-card .h3 { margin-bottom: 40px; }
+.recap-card .link { display: inline-block; margin-top: 32px; color: var(--royal); }
+
+.heads { padding-top: 32px; padding-bottom: 104px; }
+.heads ul { display: flex; flex-wrap: wrap; gap: 40px 48px; }
+.heads li { flex: 1 1 250px; border-top: 3px solid var(--rule); }
+.heads a { display: block; padding-top: 24px; }
+.heads b { display: block; font: 900 84px/.9 var(--disp); color: var(--mute); white-space: nowrap; }
+.heads b.won { color: var(--gold); }
+.heads strong { display: block; margin-top: 18px; font: 800 32px/1.1 var(--disp); text-wrap: balance; }
+.heads small { display: block; margin-top: 8px; font-size: 17px; color: var(--soft); }
+
+/* ── Record over the gym ─────────────────────────────────────────────────── */
+.gym { position: relative; overflow: hidden; }
+.gym > img { position: absolute; left: 0; top: 2px; width: 100%; height: calc(100% - 4px); object-fit: cover; object-position: 50% 58%; }
+.gym::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to left, var(--navy) 14%, rgba(14, 27, 69, .94) 36%, rgba(14, 27, 69, .55) 52%, rgba(14, 27, 69, .06) 74%, rgba(14, 27, 69, 0) 100%); }
+.gym-in { position: relative; z-index: 1; min-height: 680px; display: flex; flex-direction: column; justify-content: center; align-items: flex-end; }
+.gym-t { width: min(460px, 100%); }
+.gym-n, .season-n { font: 900 clamp(170px, 20vw, 256px)/.8 var(--disp); letter-spacing: .01em; color: var(--gold); white-space: nowrap; }
+.gym-t h2 { margin: 40px 0 18px; }
+.gym-t .acts { margin-top: 28px; }
+
+/* ── Team leaders ────────────────────────────────────────────────────────── */
+.leaders { padding: clamp(64px, 7.4vw, 96px) 0 clamp(68px, 8vw, 104px); }
+.leaders ul { display: flex; flex-wrap: wrap; gap: 48px 32px; }
+.leaders li { flex: 1 1 260px; display: flex; align-items: center; gap: 26px; }
+.leaders .jersey { flex: 0 1 148px; min-width: 0; font-size: 76px; }
+.leaders b { display: block; font: 900 clamp(100px, 11.5vw, 148px)/.82 var(--disp); color: var(--gold); }
+.leaders-w { font-size: 20px; line-height: 1.3; margin-top: 14px; }
+.leaders-w strong { display: block; }
+.leaders-n { margin-top: 44px; color: var(--pale); }
+
+/* ── Calendar and news, between seasons ──────────────────────────────────── */
+.ahead { padding-top: 8px; padding-bottom: clamp(88px, 10vw, 128px); }
+.ahead .sec-head { margin-bottom: 28px; }
+.posts { padding-bottom: clamp(88px, 10vw, 128px); }
+.posts-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 48px 72px; }
+.posts article { padding-top: 24px; border-top: 3px solid var(--gold); }
+.posts h3 { margin-bottom: 8px; font: 800 38px/1.08 var(--disp); text-wrap: balance; }
+.posts small { display: block; margin-bottom: 16px; font-size: 16px; color: var(--soft); }
+.posts p { max-width: 36em; }
+.posts p + p { margin-top: 14px; }
+
+/* ── Last season ─────────────────────────────────────────────────────────── */
+.season-top { position: relative; overflow: hidden; }
+.season-top > img { position: absolute; right: 0; top: 0; width: 62%; height: 100%; object-fit: cover; object-position: 100% 60%; }
+.season-top::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, var(--deep) 38%, rgba(9, 18, 52, .82) 50%, rgba(9, 18, 52, .14) 72%, rgba(9, 18, 52, 0) 100%), linear-gradient(to top, var(--deep) 0, rgba(9, 18, 52, .42) 12%, rgba(9, 18, 52, 0) 30%); }
+.season-t { position: relative; z-index: 1; min-height: 560px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-top: 72px; padding-bottom: 40px; }
+.season-n { font-size: clamp(190px, 23vw, 296px); letter-spacing: -.005em; }
+.season-t h2 { max-width: 11em; margin: 36px 0 18px; }
+.season-t .note { max-width: 29em; margin-bottom: 26px; }
+
+.chart { padding-top: 32px; padding-bottom: clamp(72px, 8vw, 104px); display: grid; grid-template-columns: minmax(240px, 280px) minmax(0, 1fr); gap: 36px 56px; --u: 46px; }
+.chart h3 { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+.chart-w p { color: var(--soft); max-width: 17em; }
+.chart-b { grid-area: 1 / 2 / 3 / 3; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); align-self: start; }
+.chart-b button { min-width: 0; padding: 0; border: 0; background: none; }
+.chart-b button:hover { background: rgba(255, 255, 255, .06); }
+.chart-b button span { display: flex; justify-content: center; height: calc(var(--u) * 3); }
+.chart-b .up { align-items: flex-end; border-bottom: 2px solid var(--rule-hi); }
+.chart-b i { display: block; width: min(28px, 72%); height: calc(var(--u) * var(--h)); }
+.chart-b .up i { background: var(--gold); }
+.chart-b .dn i { background: var(--slate); }
+.chart-b [aria-pressed=true] i { background: #fff; }
+.chart-b em { margin-right: 10px; padding-top: 10px; border-top: 1px solid var(--rule); font-size: 16px; font-weight: 600; font-style: normal; color: var(--soft); }
+.chart-p { padding-top: 22px; border-top: 3px solid var(--gold); min-height: 128px; }
+.chart-p b { display: block; font: 900 58px/1 var(--disp); }
+.chart-p strong { display: block; margin-top: 12px; font: 800 28px/1.1 var(--disp); }
+.chart-p span { display: block; margin-top: 6px; color: var(--soft); }
+.chart-mv { display: none; }
+
+.seniors { padding: clamp(68px, 8vw, 104px) 0; }
+.seniors-in { display: flex; flex-wrap: wrap; align-items: center; gap: 48px 72px; }
+.seniors-t { flex: 1 1 320px; }
+.seniors .big { font-size: clamp(64px, 6.6vw, 80px); line-height: .98; }
+.seniors .note { max-width: 20em; margin: 20px 0 26px; }
+.seniors ul { flex: 999 1 640px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(136px, 30%), 1fr)); gap: 30px 24px; }
+.seniors strong { display: block; margin-top: 18px; line-height: 1.25; }
+.seniors small { display: block; margin-top: 4px; font-size: 15px; line-height: 1.35; color: var(--pale); }
+
+/* ── Photo wall ──────────────────────────────────────────────────────────── */
+.photos { padding-top: clamp(88px, 9.4vw, 120px); }
+.wall { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: clamp(300px, 34.4vw, 520px) clamp(260px, 29.7vw, 460px); gap: 10px; }
+.wall img { width: 100%; height: 100%; object-fit: cover; }
+.w1 { grid-area: 1 / 1 / 2 / 8; object-position: 46% 70%; }
+.w2 { grid-area: 1 / 8 / 2 / 13; object-position: 50% 40%; }
+.w3 { grid-area: 2 / 1 / 3 / 5; object-position: 40% 20%; }
+.w4 { grid-area: 2 / 5 / 3 / 9; object-position: 60% 40%; }
+.w5 { grid-area: 2 / 9 / 3 / 13; object-position: 30% 62%; }
+.more-photos { margin-top: 10px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 47%), 1fr)); gap: 10px; }
+.more-photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 35%; }
+.photos-more { padding-top: 36px; padding-bottom: clamp(80px, 8vw, 104px); text-align: center; }
+
+/* ── New to volleyball? ──────────────────────────────────────────────────── */
+.learn-in { padding-top: clamp(72px, 8vw, 104px); padding-bottom: clamp(76px, 8.6vw, 112px); display: flex; flex-wrap: wrap; align-items: center; gap: 56px 96px; }
+.learn-t { flex: 1 1 400px; min-width: 0; }
+.learn-h { font: 900 clamp(54px, 5.6vw, 72px)/1 var(--disp); margin-bottom: 16px; text-wrap: balance; }
+.learn-t > p { max-width: 26em; margin-bottom: 40px; font-size: 19px; }
+.learn-l { flex: 1 1 520px; border-top: 2px solid var(--navy); }
+.learn-l li { border-bottom: 1px solid var(--rule-lt); }
+.learn-l a { display: block; padding: 26px 0 28px; }
+.learn-l b { display: block; font: 800 42px/1.1 var(--disp); }
+.learn-l span { display: block; margin-top: 6px; font-size: 18px; color: var(--ink2); }
+
+/* ── Gold band with the jumper standing on it ────────────────────────────── */
+.cta { padding-top: 232px; overflow: hidden; }
+.cta-in { position: relative; min-height: 440px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+.cta-t { margin-bottom: 20px; font: 900 clamp(65px, 10vw, 128px)/.94 var(--disp); text-wrap: balance; }
+.cta p { max-width: 28em; margin-bottom: 32px; font-size: 20px; }
+.cta-in > div { max-width: 740px; position: relative; z-index: 1; }
+.cta-in > img { position: absolute; right: 88px; bottom: 0; width: 290px; height: 612px; object-fit: cover; object-position: 50% 0; }
+
+/* ── About ───────────────────────────────────────────────────────────────── */
+.facts dl { border-top: 1px solid var(--rule); }
+.facts dl > div { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.facts dt { font-weight: 600; }
+.facts dd { color: var(--soft); }
+.facts p { margin-top: 20px; }
+
+@media (min-width: 900px) { .about-home { grid-template-columns: minmax(0, 1fr) 400px; } }
+
+@media (max-width: 1060px) {
+  .cta-in > img { right: 40px; width: 240px; height: 507px; }
+  .cta { padding-top: 150px; }
+  .cta-in > div { max-width: calc(100% - 270px); }
+}
+@media (max-width: 900px) {
+  .chart { grid-template-columns: minmax(0, 1fr); gap: 26px; --u: 34px; }
+  .chart-w p { max-width: none; }
+  .chart-b { grid-area: auto; }
+  .chart-b em { margin-right: 6px; padding-top: 8px; font-size: 15px; }
+  .chart-p { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-top: 24px; min-height: 0; }
+  .chart-p > div { flex: 1 1 0; min-width: 0; text-align: center; }
+  .chart-p b { font-size: 48px; }
+  .chart-p strong { margin-top: 8px; font-size: 22px; line-height: 1.15; }
+  .chart-p span { margin-top: 4px; font-size: 16px; }
+  .chart-mv { flex: 0 0 52px; height: 52px; display: flex; align-items: center; justify-content: center; padding: 0; border: 2px solid #fff; background: none; }
+  .chart-mv:disabled { opacity: .3; }
+}
+@media (max-width: 720px) {
+  .now { padding-top: 26px; gap: 26px; }
+  .now-t { flex-basis: 100%; font-size: clamp(76px, 23.6vw, 128px); }
+  .now-t.is-long { font-size: clamp(62px, 19vw, 112px); }
+  .now-b { flex-basis: 100%; }
+  .now-1 { font-size: 20px; }
+  .now-2 { font-size: 17px; }
+
+  .recap { display: block; padding-bottom: 0; }
+  .recap > img { height: clamp(260px, 84vw, 460px); object-position: 72% 100%; }
+  .recap-card { margin: -40px 16px 0; padding: 34px 22px 32px; container-type: inline-size; }
+  .recap-card .h3 { margin-bottom: 30px; font-size: 36px; line-height: 1.08; }
+  .recap-card .sets th[scope=row] { padding: 14px 6px 14px 0; font-size: min(18px, 5.6cqw); }
+  .recap-card .sets td { padding: 14px 0; font-size: min(33px, 10.4cqw); }
+  .recap-card .sets.is-final td { font-size: 54px; }
+  .recap-card .sets.is-final th[scope=row] { font-size: 27px; }
+
+  .heads { padding-top: 72px; padding-bottom: 0; }
+  .heads ul { display: block; border-top: 1px solid var(--rule); }
+  .heads li { border-top: 0; border-bottom: 1px solid var(--rule); }
+  .heads a { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 0 20px; align-items: center; padding: 20px 0; }
+  .heads b { grid-row: 1 / 3; font-size: 60px; }
+  .heads b.is-date { font-size: 38px; }
+  .heads strong { margin-top: 0; font-size: 25px; align-self: end; }
+  .heads small { margin-top: 4px; font-size: 16px; align-self: start; }
+
+  .gym { margin-top: 88px; padding-bottom: 88px; }
+  .gym > img { position: static; height: clamp(260px, 77vw, 420px); object-position: 32% 60%; }
+  .gym::after { bottom: auto; height: clamp(260px, 77vw, 420px); background: linear-gradient(to top, var(--navy) 0, rgba(14, 27, 69, 0) 46%); }
+  .gym-in { min-height: 0; display: block; padding-top: 12px; }
+  .gym-n { font-size: clamp(150px, 42vw, 240px); }
+  .gym-t h2 { margin: 32px 0 12px; }
+
+  .leaders ul { display: grid; gap: 28px; }
+  .leaders li { gap: 20px; }
+  .leaders .jersey { flex: 0 0 108px; font-size: 58px; }
+  .leaders li > div:last-child { display: flex; align-items: center; gap: 20px; }
+  .leaders b { flex: 0 0 104px; font-size: 118px; }
+  .leaders-w { margin-top: 0; font-size: 18px; }
+  .leaders-n { margin-top: 32px; font-size: 16px; }
+
+  .season-top > img { position: static; width: 100%; height: clamp(260px, 84vw, 460px); object-position: 72% 100%; }
+  .season-top::after { bottom: auto; height: clamp(260px, 84vw, 460px); background: linear-gradient(to top, var(--deep) 0, var(--deep) 2%, rgba(9, 18, 52, .72) 20%, rgba(9, 18, 52, .24) 40%, rgba(9, 18, 52, 0) 58%); }
+  .season-t { min-height: 0; margin-top: -34px; padding-top: 0; padding-bottom: 32px; }
+  .season-n { font-size: clamp(130px, 39.5vw, 230px); }
+  .season-t h2 { margin: 32px 0 12px; font-size: 40px; line-height: 1.02; }
+  .season-t .note { font-size: 18px; margin-bottom: 22px; }
+  .chart { padding-top: 24px; }
+  .chart-b { margin: 0 -8px; }
+  .chart-b i { width: min(14px, 78%); }
+
+  .seniors ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px 16px; }
+  .seniors .jersey { font-size: 58px; }
+  .seniors strong { margin-top: 12px; font-size: 16px; }
+  .seniors small { font-size: 14px; }
+
+  .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; gap: 6px; }
+  .wall img { grid-area: auto; height: clamp(200px, 60vw, 380px); }
+  .wall .w1 { grid-column: 1 / 3; height: clamp(230px, 72vw, 480px); object-position: 46% 74%; }
+  .w3 { object-position: 34% 20%; }
+  .more-photos { gap: 6px; margin-top: 6px; }
+
+  .learn-in { gap: 40px; }
+  .learn-t, .learn-l { flex-basis: 100%; }
+  .learn-t > p { font-size: 18px; margin-bottom: 30px; }
+  .learn-l a { padding: 20px 0 22px; }
+  .learn-l b { font-size: 32px; }
+  .learn-l span { margin-top: 4px; font-size: 17px; }
+
+  .cta { padding-top: 330px; }
+  .cta-in { padding-top: 48px; padding-bottom: 60px; min-height: 0; }
+  .cta-in > div { max-width: none; }
+  .cta-t { margin-bottom: 14px; line-height: 1; }
+  .cta p { margin-bottom: 28px; font-size: 18px; }
+  .cta-in > img { right: 44px; bottom: 100%; width: 204px; height: 330px; }
+}
+/* The smallest phones */
+@media (max-width: 370px) {
+  .tiles .tile { padding-left: 7px; padding-right: 4px; } .tiles .tile span { font-size: 13.5px; }
+  .seniors ul { gap: 26px 10px; } .seniors strong { font-size: 14px; }
+  .leaders li, .leaders li > div:last-child { gap: 14px; } .leaders .jersey { flex-basis: 84px; font-size: 46px; } .leaders b { flex-basis: 78px; font-size: 90px; } .leaders-w { font-size: 16px; min-width: 0; }
+}

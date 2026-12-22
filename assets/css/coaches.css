@@ -1,30 +1,27 @@
-/* ── Coaches (coaches.html), Camcorder theme ─────────────────────── */
-.coach-card { display: grid; grid-template-columns: 18.75rem minmax(0, 1fr); gap: 3rem; align-items: start; margin-bottom: 4rem; }
-.coach-card + .coach-card { padding-top: 3.5rem; border-top: 1px solid var(--rule); }
-.coach-card:last-of-type { margin-bottom: 0; }
-.coach-photo { position: sticky; top: 6.25rem; background: var(--tape); }
-.coach-photo img { width: 100%; height: auto; display: block; filter: saturate(1.05) contrast(1.03); }
-.coach-role { color: var(--gold); text-transform: uppercase; font-size: 1.75rem; }
-.coach-name { font-size: clamp(3.25rem, 6vw, 5.25rem); line-height: 0.95; text-transform: uppercase; color: var(--gold); text-shadow: var(--sh4); margin-bottom: 1.5rem; }
-.bio-heading { font-size: 2rem; text-transform: uppercase; padding-bottom: 0.375rem; border-bottom: 2px solid var(--rule-strong); margin-bottom: 0.875rem; text-shadow: var(--sh2); }
-.bio-sub { font-size: 1.75rem; text-transform: uppercase; color: var(--gold); margin: 1.625rem 0 0.5rem; }
-.bio-text { font-size: 1.5rem; line-height: 1.4; text-shadow: none; margin-bottom: 0.875rem; max-width: 70ch; }
-.phil-list { list-style: none; margin: 0.5rem 0 1.25rem; }
-.phil-list li { position: relative; padding: 0.5rem 0 0.5rem 1.875rem; border-bottom: 1px solid var(--rule); font-size: 1.5rem; line-height: 1.35; text-shadow: none; }
-.phil-list li::before { content: '\25B6'; position: absolute; left: 0; top: 0.625rem; color: var(--gold); font-size: 1.125rem; }
-.phil-list li strong { color: var(--gold); }
-
-@media (max-width: 900px) {
-  .coach-card { grid-template-columns: 12.5rem minmax(0, 1fr); gap: 1.75rem; }
-  .coach-photo { position: relative; } /* not static: holds the grain overlay */
-}
-@media (max-width: 600px) {
-  .coach-card { grid-template-columns: 1fr; gap: 1.125rem; margin-bottom: 2.75rem; }
-  .coach-card + .coach-card { padding-top: 2.5rem; }
-  .coach-photo { max-width: 13.75rem; }
-  .coach-name { font-size: 3rem; }
-  .bio-text, .phil-list li { font-size: 1.3125rem; }
-}
-@media print {
-  .coach-card { grid-template-columns: 1fr; }
+/* Coaches */
+.co-lead { max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+.co-lead > img { width: 100%; height: 100%; min-height: 760px; object-fit: cover; object-position: 62% 50%; }
+.co-lead .co-t { padding: 24px max(var(--pad), calc((min(100vw, 1440px) - 1200px) / 2)) 24px 64px; display: flex; flex-direction: column; justify-content: center; }
+.co-role { margin: 18px 0 28px; font-size: 21px; font-weight: 600; color: var(--gold); }
+.co-t h3 { margin: 0 0 10px; font-size: 20px; line-height: 1.3; }
+.co-t p + h3 { margin-top: 30px; }
+.co-t > p:not(.co-role) { font-size: 18px; line-height: 1.6; max-width: 36em; }
+.co-t > p:not(.co-role) + p { margin-top: 18px; }
+.co-t strong { font-weight: 600; }
+.co-t .co-mail { margin-top: 32px !important; }
+.co-phil .wrap { padding-top: 72px; padding-bottom: 80px; }
+.co-phil .note { margin: 14px 0 40px; }
+.co-three { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 36px 56px; }
+.co-three h3 { margin-bottom: 8px; font-size: 20px; }
+.co-second { padding-top: clamp(80px, 9.4vw, 120px); padding-bottom: clamp(88px, 10vw, 128px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 56px 80px; align-items: center; }
+.co-second > img { width: 100%; height: 560px; object-fit: cover; object-position: 100% 20%; }
+.co-list { margin: 18px 0 26px; max-width: 36em; font-size: 18px; }
+.co-list li { padding: 14px 0; border-top: 1px solid var(--rule); }
+.co-list li:last-child { border-bottom: 1px solid var(--rule); }
+@media (max-width: 960px) {
+  .co-lead { grid-template-columns: minmax(0, 1fr); }
+  .co-lead > img { min-height: 0; height: clamp(340px, 98vw, 640px); object-position: 60% 34%; }
+  .co-lead .co-t { padding: 36px var(--pad) 72px; }
+  .co-second { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .co-second > img { order: -1; height: clamp(340px, 98vw, 560px); max-width: 480px; }
 }

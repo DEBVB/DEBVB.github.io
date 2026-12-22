@@ -1,5 +1,5 @@
 /* =============================================================================
-   DEBVB Google Sheets automation  ·  /js/sheets.js
+   DEBVB Google Sheets automation: /js/sheets.js
    =============================================================================
 
    SETUP (one time):
@@ -17,10 +17,10 @@
    Date | Opponent | Location | Address | Time | Type | Result | Score
 
      Date      – YYYY-MM-DD, e.g. 2026-04-07
-     Opponent  – name only, e.g. Avon Grove  (no "vs." or "@" prefix)
+     Opponent  – name only, e.g. Avon Grove  (no "vs." or "at" in front)
      Location  – Home  or  Away
      Address   – Google Maps destination, e.g. 10 Waltman Way, West Grove, PA
-     Time      – e.g. 5:00 PM
+     Time      – e.g. 5:00 PM  (a match typed as 5:00 AM is read as 5:00 PM)
      Type      – Scrim  |  Regular  |  Playoff  (blank = Regular)
      Result    – W  |  L  (leave blank for upcoming games)
      Score     – DE sets–Opp sets, e.g. 3-0  or  3-1  (blank until played)
@@ -31,11 +31,17 @@
    SetAtt | SetPct | Blocks | Digs
 
      Team   – Varsity  or  JV
-     Jersey – number only (leave blank → shows —)
+     Jersey – number only (leave blank when a player has none yet)
+     Role   – OH, MH, M, RS, S, L or DS, or the full name. Codes show as full
+              names on the site, e.g. OH → Outside hitter. S/L also works.
      Height – e.g. 6'2"
-     Year   – Fr | So | Jr | Sr
+     Year   – Fr | So | Jr | Sr, or the full word
      GP     – games played (0 or blank = no stats card)
      All stat columns accept whole numbers or decimals; blank = 0 / null.
+
+   Headshots are not in the sheet. Add a photo to  assets/headshots/  named
+   after the player, e.g. parker-laveyra.jpg, and it shows up on its own.
+   See the README in that folder.
 
    ── News tab ────────────────────────────────────────────────────────────────
    Date | Title | Type | Opponent | SetsDE | SetsOpp | Kills | Assists |
@@ -45,13 +51,16 @@
      SetsDE      – DE sets won, e.g. 3
      SetsOpp     – Opponent sets won, e.g. 1
      HitEff      – e.g. +.312 or -.009
-     Body        – plain-text body / caption (newlines become <br>)
+     Body        – the story. Each new line becomes a new paragraph.
+     SetScores   – optional extra column with every set, East first, e.g.
+                   25-21, 25-23, 22-25, 25-21. Without it the site looks for
+                   the set scores in Body, and shows them when they add up.
      ShowOnHome  – yes  (leave blank to hide from homepage)
 
-   Most recent row (by Date) is shown expanded on news.html; older posts
-   are in collapsible accordions. Only ShowOnHome=yes rows appear on index.html.
+   The most recent row (by Date) leads news.html; older posts open on click.
+   Only ShowOnHome=yes rows appear on the home page.
 
-   ── Events tab (events.html + "What's coming up" on the home page) ──────────
+   ── Events tab (events.html, the home page and the bar at the top) ──────────
    Date | Title | Type | Time | EndTime | Location | Address | Notes
 
      Date      – YYYY-MM-DD, e.g. 2027-01-12  (1/12/2027 and 1/12 also work;
@@ -68,10 +77,11 @@
 
    One row per date — a weekly open gym is one row per week. Rows that are
    identical apart from the date (same Title, Type, Time, EndTime, Location,
-   Address and Notes) show on the site as ONE entry, e.g. "Open Gym ·
-   Tuesdays · 6:00 PM", with a list of every date. Change a row's time or
+   Address and Notes) show on the site as ONE entry, e.g. "Open
+   gym", with a list of every date. Change a row's time or
    note (or mark it CANCELLED) and that date shows separately. Matches are NOT
    entered here: events.html pulls them from the Schedule tab automatically.
+   The gold Tryouts band shows while a Type = Tryouts date is still ahead.
    Past rows drop into the "Past events" list on their own; delete them
    whenever you like. To cancel, delete the row or put CANCELLED in the Title.
 
@@ -92,6 +102,7 @@
    Per-season data lives in tabs named with the year appended (same column
    formats as the live tabs):  Schedule 2025  |  Roster 2025  |  News 2025
    ("Schedule2025" and "2025 Schedule" spellings also work.)
+   Between seasons, Schedule, Roster and Home show the newest of these.
    Any of the three may be omitted — history.html only shows sections that
    have data. Archived Roster tabs that include stats (GP > 0) get extra
    stat columns (GP/K/Ast/Ace/Blk/Dig) on the history page.
@@ -101,9 +112,9 @@
    2. Rename the copies "Schedule YYYY", "Roster YYYY", "News YYYY".
    3. Add a row for YYYY to the Seasons tab.
    4. Clear the data rows (keep the header row) in the live tabs.
-      The live pages then show "posted soon" placeholders until the new
-      season's data is entered — season-year labels update automatically
-      from the new schedule dates.
+      The live pages then show the season you just archived, labelled as
+      last season, until the new season's data is entered. Season-year
+      labels update from the new schedule dates.
    =========================================================================== */
 
 var SHEET_ID = '1pgwjllLVC1JOYkgskhWiZ-Kwgw_klYM2UvbKBf27UO4';
@@ -133,6 +144,19 @@ function _parseCSV(text) {
   return rows;
 }
 
+/**
+ * Misspellings that have turned up in the sheet, put right on the way in.
+ * Fixing the sheet itself is still the better fix; these then do nothing.
+ */
+var _SPELLING = [
+  [/\bapperance\b/g, 'appearance'], [/\bRecond\b/g, 'record'], [/\bWissahicken\b/g, 'Wissahickon'],
+  [/\bSophmore\b/g, 'Sophomore'], [/\bNovemeber\b/g, 'November'], [/\bAvon Grov\b/g, 'Avon Grove']
+];
+function _tidy(s) {
+  _SPELLING.forEach(function(p) { s = s.replace(p[0], p[1]); });
+  return s;
+}
+
 function _csvToObjects(rows) {
   if (!rows.length) return [];
   var hdrs = rows[0].map(function(h) { return h.replace(/^\uFEFF/, '').trim(); });
@@ -140,7 +164,7 @@ function _csvToObjects(rows) {
     return r.some(function(c) { return c !== ''; });
   }).map(function(row) {
     var obj = {};
-    hdrs.forEach(function(h, i) { obj[h] = (row[i] || '').trim(); });
+    hdrs.forEach(function(h, i) { obj[h] = _tidy((row[i] || '').trim()); });
     return obj;
   });
 }
@@ -150,6 +174,22 @@ function esc(s) {
   return String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;')
     .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/**
+ * Google answers a request for a tab that doesn't exist with the FIRST tab in
+ * the sheet. Each kind of tab is checked by its own columns, so a missing
+ * "Schedule 2025" is reported as missing instead of showing the wrong rows.
+ */
+function _isRightTab(tab, rows) {
+  if (!rows.length) return true;
+  var r = rows[0], t = tab.toLowerCase();
+  if (t.indexOf('schedule') !== -1) return ('Opponent' in r) && !('Title' in r);
+  if (t.indexOf('roster')   !== -1) return ('Jersey' in r);
+  if (t.indexOf('news')     !== -1) return ('Title' in r) && ('Body' in r);
+  if (t.indexOf('events')   !== -1) return ('Title' in r) && !('Opponent' in r);
+  if (t.indexOf('seasons')  !== -1) return ('Record' in r) && !('Opponent' in r);
+  return true;
 }
 
 // ── localStorage cache (serve last good copy instantly, refresh in background) ─
@@ -171,312 +211,83 @@ function _cacheSet(tab, rows) {
 
 // ── Public fetch API ──────────────────────────────────────────────────────────
 
+var _live = {};      // tab → rows already loaded on this page
+var _waiting = {};   // tab → [{ callback, cached }] sharing one request
+
 /**
  * Fetch a named tab from the Google Sheet and return parsed row objects.
  * callback(err, rows[])  —  rows is an array of {ColumnHeader: value} objects.
  * A cached copy (if any) is delivered immediately; the callback runs a second
  * time only when the live data differs. Errors are suppressed when cached
- * data was already shown.
+ * data was already shown. Several parts of a page can ask for the same tab:
+ * they share one request and one rows array, so never sort or edit it in place.
  */
 function fetchSheet(tab, callback) {
-  if (!SHEET_ID || SHEET_ID === 'YOUR_GOOGLE_SHEET_ID_HERE') {
-    callback(new Error('SHEET_ID not configured in /js/sheets.js'), null);
-    return;
-  }
+  if (_live[tab]) { callback(null, _live[tab]); return; }
   var cached = _cacheGet(tab);
+  if (cached && !_isRightTab(tab, cached)) cached = null;
   if (cached) { callback(null, cached); }
+  if (_waiting[tab]) { _waiting[tab].push({ callback: callback, cached: cached }); return; }
+  _waiting[tab] = [{ callback: callback, cached: cached }];
+
+  function finish(err, rows) {
+    var list = _waiting[tab];
+    delete _waiting[tab];
+    if (!err) { _live[tab] = rows; _cacheSet(tab, rows); }
+    list.forEach(function(w) {
+      if (err) { if (!w.cached) w.callback(err, null); }
+      else if (!w.cached || JSON.stringify(rows) !== JSON.stringify(w.cached)) { w.callback(null, rows); }
+    });
+  }
 
   var xhr = new XMLHttpRequest();
   xhr.open('GET', _sheetsURL(tab), true);
   xhr.onload = function() {
-    if (xhr.status === 200) {
-      try {
-        var rows = _csvToObjects(_parseCSV(xhr.responseText));
-        var changed = !cached || JSON.stringify(rows) !== JSON.stringify(cached);
-        _cacheSet(tab, rows);
-        if (changed) { callback(null, rows); }
-      } catch (e) {
-        if (!cached) { callback(e, null); }
-      }
-    } else if (!cached) {
-      callback(new Error('HTTP ' + xhr.status + ' fetching tab "' + tab + '"'), null);
-    }
+    if (xhr.status !== 200) { finish(new Error('HTTP ' + xhr.status + ' fetching tab "' + tab + '"')); return; }
+    var rows;
+    try { rows = _csvToObjects(_parseCSV(xhr.responseText)); } catch (e) { finish(e); return; }
+    if (!_isRightTab(tab, rows)) { finish(new Error('No tab named "' + tab + '"')); return; }
+    finish(null, rows);
   };
-  xhr.onerror = function() { if (!cached) { callback(new Error('Network error'), null); } };
+  xhr.onerror = function() { finish(new Error('Network error')); };
   xhr.send();
 }
 
-// ── Date utilities ────────────────────────────────────────────────────────────
+/** One archived tab, e.g. ('Schedule', '2026'), trying each spelling of its name. */
+function fetchSeasonTab(base, yr, callback) {
+  var names = [base + ' ' + yr, base + yr, yr + ' ' + base];
+  (function tryName(i) {
+    if (i >= names.length) { callback(new Error('No "' + names[0] + '" tab'), null); return; }
+    fetchSheet(names[i], function(err, rows) {
+      if (!err && rows && rows.length) { callback(null, rows); }
+      else if (err && err.message === 'Network error') { callback(err, null); }
+      else { tryName(i + 1); }
+    });
+  }(0));
+}
+
+// ── Dates and times ───────────────────────────────────────────────────────────
 
 var _MONS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 var _MONL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+var _DOWS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+var _DOWL = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+var DAY_MS = 86400000;
+
+function today0() { var t = new Date(); t.setHours(0, 0, 0, 0); return t; }
+/** Whole days from a to b, unaffected by the clocks changing. */
+function daysBetween(a, b) { return Math.round((b - a) / DAY_MS); }
+function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
 
 function parseISODate(iso) {
   var p = (iso || '').split('-');
   return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2]) : null;
 }
 
-function fmtDateShort(iso) {   // "2026-03-10" → "Mar 10, 2026"
-  var p = (iso || '').split('-');
-  return p.length === 3 ? _MONS[+p[1] - 1] + ' ' + +p[2] + ', ' + p[0] : iso || '';
-}
-
-function fmtDateLong(iso) {    // "2026-03-10" → "March 10, 2026"
-  var p = (iso || '').split('-');
-  return p.length === 3 ? _MONL[+p[1] - 1] + ' ' + +p[2] + ', ' + p[0] : iso || '';
-}
-
-// ── Schedule helpers ──────────────────────────────────────────────────────────
-
-function schedRecord(rows) {
-  var w = 0, l = 0;
-  rows.forEach(function(r) {
-    if ((r.Type || '').toLowerCase() === 'scrim') return;
-    var res = (r.Result || '').toUpperCase();
-    if (res === 'W') w++;
-    else if (res === 'L') l++;
-  });
-  return { w: w, l: l };
-}
-
-/** Unplayed games from today on, earliest first. */
-function schedUpcoming(rows) {
-  var today = new Date(); today.setHours(0, 0, 0, 0);
-  var upcoming = [];
-  rows.forEach(function(r) {
-    if (r.Result) return;               // already played
-    var d = parseISODate(r.Date) || (r.Date ? new Date(r.Date) : null);
-    if (d && !isNaN(d) && d >= today) upcoming.push({ row: r, d: d });
-  });
-  upcoming.sort(function(a, b) { return a.d - b.d; }); // earliest first
-  return upcoming.map(function(u) { return u.row; });
-}
-
-function schedNextGame(rows) {
-  return schedUpcoming(rows)[0] || null;
-}
-
-/** Games with a W or L result, most recent first. */
-function schedPlayed(rows) {
-  var played = [];
-  rows.forEach(function(r) {
-    var res = (r.Result || '').toUpperCase();
-    if (res !== 'W' && res !== 'L') return;
-    var d = parseISODate(r.Date) || (r.Date ? new Date(r.Date) : null);
-    if (d && !isNaN(d)) played.push({ row: r, d: d });
-  });
-  played.sort(function(a, b) { return b.d - a.d; }); // most recent first
-  return played.map(function(p) { return p.row; });
-}
-
-function schedLastResult(rows) {
-  return schedPlayed(rows)[0] || null;
-}
-
-var DE_HUDL_URL = 'https://fan.hudl.com/usa/pa/exton/organization/13507/downingtown-east-high-school/team/730061/boys-varsity-volleyball';
-
-/** <thead> for the one-line schedule table (schedule.html, history.html). */
-function scheduleHeadHTML() {
-  return '<thead><tr>' +
-    '<th scope="col" class="s-date">Date</th>' +
-    '<th scope="col" class="s-time">Time</th>' +
-    '<th scope="col" class="s-opp">Opponent</th>' +
-    '<th scope="col" class="s-where"><span class="s-long">Where</span><span class="s-short">H/A</span></th>' +
-    '<th scope="col" class="s-res">Result</th>' +
-    '</tr></thead>';
-}
-
-/**
- * One schedule row, kept to a single line: a long opponent name is cut off
- * with an ellipsis (the full name is in its title). opts.next marks the next
- * match (gold, with a ▶ outside the table); opts.archive drops the links.
- */
-function renderScheduleLine(row, opts) {
-  opts = opts || {};
-  var d = parseISODate(row.Date) || (row.Date ? new Date(row.Date) : null);
-  if (d && isNaN(d)) d = null;
-  var isHome = (row.Location || '').toLowerCase() === 'home';
-  var type   = (row.Type || '').toLowerCase();
-  var res    = (row.Result || '').toUpperCase();
-  var tag    = type === 'scrim' ? 'scrim' : type === 'playoff' ? 'playoff' : '';
-  var opp    = (isHome ? 'vs ' : '@ ') + (row.Opponent || 'TBD');
-
-  var dLong  = d ? _DOWS[d.getDay()] + ', ' + _MONS[d.getMonth()] + ' ' + d.getDate() : esc(row.Date || 'TBA');
-  var dShort = d ? (d.getMonth() + 1) + '/' + d.getDate() : dLong;
-  var mins   = parseClock(row.Time);
-  var tShort = mins == null ? esc(row.Time || 'TBA')
-             : ((Math.floor(mins / 60) % 12) || 12) + ':' + _pad2(mins % 60) + (mins < 720 ? 'a' : 'p');
-
-  var result = '';
-  if (res === 'W' || res === 'L') {
-    result = '<span class="s-' + res.toLowerCase() + '">' + res + '</span>' +
-      (row.Score ? ' ' + esc(row.Score).replace('-', '&ndash;') : '');
-  } else if (!opts.archive && opts.next) {
-    result = '<a class="s-watch" href="' + DE_HUDL_URL + '" target="_blank" rel="noopener noreferrer">' +
-      '&#9654; Watch<span class="s-long"> on Hudl</span></a>';
-  } else if (!opts.archive && row.Address) {
-    result = '<a href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(row.Address) +
-      '" target="_blank" rel="noopener noreferrer" title="' + esc(row.Address) + '">' +
-      '<span class="s-long">Directions</span><span class="s-short">Map</span> &#9654;</a>';
-  }
-
-  return '<tr' + (opts.next ? ' class="is-next"' : '') + '>' +
-    '<th scope="row" class="s-date">' +
-      (opts.next ? '<span class="s-arrow" aria-hidden="true">&#9654;</span>' : '') +
-      '<span class="s-long">' + dLong + '</span><span class="s-short">' + dShort + '</span>' +
-      (opts.next ? '<span class="sr-only"> (next match)</span>' : '') + '</th>' +
-    '<td class="s-time"><span class="s-long">' + (row.Time ? esc(row.Time) : 'TBA') + '</span>' +
-      '<span class="s-short">' + tShort + '</span></td>' +
-    '<td class="s-opp" title="' + esc(opp + (tag ? ' · ' + tag : '')) + '">' + esc(opp) +
-      (tag ? ' <span class="s-tag">&middot; ' + tag + '</span>' : '') + '</td>' +
-    '<td class="s-where"><span class="s-long">' + (isHome ? 'Home' : 'Away') + '</span>' +
-      '<span class="s-short">' + (isHome ? 'H' : 'A') + '</span></td>' +
-    '<td class="s-res">' + result + '</td>' +
-    '</tr>';
-}
-
-// ── Roster helper ─────────────────────────────────────────────────────────────
-
-function csvRowToPlayer(r) {
-  var gp = parseInt(r.GP, 10) || 0;
-  var stats = null;
-  if (gp > 0) {
-    stats = {
-      gp:      gp,
-      sp:      parseInt(r.SP,       10) || 0,
-      kills:   parseInt(r.Kills,    10) || 0,
-      errors:  parseInt(r.Errors,   10) || 0,
-      attempts:parseInt(r.Attempts, 10) || 0,
-      aces:    parseInt(r.Aces,     10) || 0,
-      svcErr:  parseInt(r.SvcErr,   10) || 0,
-      svcAtt:  parseInt(r.SvcAtt,   10) || 0,
-      sRtg:    r.SrvRtg ? parseFloat(r.SrvRtg) : null,
-      srRtg:   r.SRRtg  ? parseFloat(r.SRRtg)  : null,
-      srAtt:   parseInt(r.SRAtt,    10) || 0,
-      assists: parseInt(r.Assists,  10) || 0,
-      setAtt:  parseInt(r.SetAtt,   10) || 0,
-      setPct:  r.SetPct ? parseFloat(r.SetPct) : null,
-      blocks:  parseInt(r.Blocks,   10) || 0,
-      digs:    parseInt(r.Digs,     10) || 0
-    };
-  }
-  return {
-    jersey: r.Jersey || '—',
-    name:   r.Name   || '',
-    role:   r.Role   || '',
-    height: r.Height || '',
-    year:   r.Year   || '',
-    stats:  stats
-  };
-}
-
-// ── News helpers ──────────────────────────────────────────────────────────────
-
-function _newsTag(type) {
-  var t = (type || 'info').toLowerCase();
-  var cls   = { win:'tag-win', loss:'tag-loss', info:'tag-info', new:'tag-new' };
-  var label = { win:'Match Result', loss:'Match Result', info:'Info', new:'New' };
-  return '<span class="tag ' + (cls[t] || 'tag-info') + '">' + (label[t] || 'Info') + '</span>';
-}
-
-function _newsStats(row) {
-  var fields = [
-    { val: row.Kills,   key: 'Kills'   },
-    { val: row.Assists, key: 'Assists' },
-    { val: row.Aces,    key: 'Aces'    },
-    { val: row.Blocks,  key: 'Blocks'  },
-    { val: row.Digs,    key: 'Digs'    }
-  ];
-  if (!fields.some(function(s) { return s.val && s.val !== ''; })) return '';
-  var html = '<div class="stat-strip">' +
-    fields.map(function(s) {
-      return '<div class="stat-item"><div class="stat-num">' + (s.val ? esc(s.val) : '&mdash;') +
-        '</div><div class="stat-label">' + s.key + '</div></div>';
-    }).join('') + '</div>';
-  if (row.HitEff) {
-    html += '<div class="hit-eff">Hit Eff. <strong>' + esc(row.HitEff) + '</strong></div>';
-  } else {
-    html += '<div class="stat-gap"></div>';
-  }
-  return html;
-}
-
-/** Render as expanded top post */
-function renderNewsExpanded(row) {
-  var type = (row.Type || 'info').toLowerCase();
-  var meta = [fmtDateLong(row.Date)];
-  if (row.Opponent) meta.push(esc(row.Opponent));
-  if (row.SetsDE && row.SetsOpp) meta.push((type === 'win' ? 'W ' : 'L ') + esc(row.SetsDE) + '&ndash;' + esc(row.SetsOpp));
-  var body = esc(row.Body || '').replace(/\n/g, '<br>');
-  return '<div class="post">' +
-    '<div class="post-top">' + _newsTag(type) + '<div class="post-title">' + esc(row.Title || '') + '</div></div>' +
-    '<div class="post-date">' + meta.join(' &middot; ') + '</div>' +
-    '<div class="post-body">' + _newsStats(row) + (body ? '<p>' + body + '</p>' : '') + '</div>' +
-    '</div>';
-}
-
-/** Render as collapsed accordion */
-function renderNewsAccordion(row) {
-  var type = (row.Type || 'info').toLowerCase();
-  var metaShort = esc(fmtDateShort(row.Date)) +
-    (row.SetsDE && row.SetsOpp ? ' &middot; ' + esc(row.SetsDE) + '&ndash;' + esc(row.SetsOpp) : '');
-  var body = esc(row.Body || '').replace(/\n/g, '<br>');
-  var chevron = '<svg class="acc-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>';
-  return '<div class="post-accordion">' +
-    '<button class="acc-trigger" aria-expanded="false">' +
-    '<div class="acc-tags">' + _newsTag(type) + '</div>' +
-    '<div class="acc-title">' + esc(row.Title || '') + '</div>' +
-    '<div class="acc-meta">' + metaShort + '</div>' +
-    chevron + '</button>' +
-    '<div class="acc-body">' +
-    '<div class="acc-recap-meta">' + fmtDateLong(row.Date) + (row.Opponent ? ' &middot; ' + esc(row.Opponent) : '') + '</div>' +
-    _newsStats(row) +
-    (body ? '<div class="acc-body-text"><p>' + body + '</p></div>' : '') +
-    '</div></div>';
-}
-
-// ── Events helpers (events.html + home page "What's coming up") ───────────────
-
-var _DOWS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-var _DOWL = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-var DE_GYM_ADDRESS = '50 Devon Dr, Exton, PA 19341';
-
-/** Category key → chip label and the #hash used in shareable links. */
-var EVENT_TYPES = [
-  { key: 'opengym',    label: 'Open Gym',       chip: 'Open Gyms',   hash: 'open-gym'    },
-  { key: 'tryouts',    label: 'Tryouts',        chip: 'Tryouts',     hash: 'tryouts'     },
-  { key: 'practice',   label: 'Practice',       chip: 'Practices',   hash: 'practice'    },
-  { key: 'match',      label: 'Match',          chip: 'Matches',     hash: 'matches'     },
-  { key: 'meeting',    label: 'Parent Meeting', chip: 'Meetings',    hash: 'meetings'    },
-  { key: 'clinic',     label: 'Clinic / Camp',  chip: 'Clinics',     hash: 'clinics'     },
-  { key: 'fundraiser', label: 'Fundraiser',     chip: 'Fundraisers', hash: 'fundraisers' }
-];
-
-/** Whatever was typed in the Type column → one of the keys above, or 'other'. */
-function eventTypeKey(type) {
-  var t = (type || '').toLowerCase();
-  if (t.indexOf('open') !== -1)                              return 'opengym';
-  if (t.indexOf('tryout') !== -1)                            return 'tryouts';
-  if (t.indexOf('practice') !== -1)                          return 'practice';
-  if (t.indexOf('meeting') !== -1)                           return 'meeting';
-  if (t.indexOf('clinic') !== -1 || t.indexOf('camp') !== -1) return 'clinic';
-  if (t.indexOf('fundrais') !== -1)                          return 'fundraiser';
-  return 'other';
-}
-
-function eventTypeLabel(key, typed) {
-  for (var i = 0; i < EVENT_TYPES.length; i++) {
-    if (EVENT_TYPES[i].key === key) return EVENT_TYPES[i].label;
-  }
-  return typed || 'Event';
-}
-
-/**
- * Google returns the FIRST tab when the requested tab doesn't exist, so a
- * missing Events tab would otherwise render the schedule as events.
- */
-function eventsTabValid(rows) {
-  return !rows.length || (('Title' in rows[0]) && !('Opponent' in rows[0]));
+/** A schedule row's date as a Date, or null. */
+function rowDate(r) {
+  var d = parseISODate(r.Date) || (r.Date ? _eventDate(r.Date) : null);
+  return d && !isNaN(d) ? d : null;
 }
 
 /**
@@ -490,12 +301,12 @@ function _eventDate(str) {
   if (!d || isNaN(d)) {
     m = /^(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{2}|\d{4}))?$/.exec(str);
     if (m) {
-      var today = new Date(); today.setHours(0, 0, 0, 0);
+      var today = today0();
       if (m[3]) {
         d = new Date(m[3].length === 2 ? 2000 + +m[3] : +m[3], +m[1] - 1, +m[2]);
       } else {
         d = new Date(today.getFullYear(), +m[1] - 1, +m[2]);
-        if (today - d > 60 * 86400000) d.setFullYear(d.getFullYear() + 1);
+        if (today - d > 60 * DAY_MS) d.setFullYear(d.getFullYear() + 1);
       }
     } else {
       d = str ? new Date(str) : null;
@@ -506,34 +317,19 @@ function _eventDate(str) {
   return d;
 }
 
-/** Events-tab row → normalised event (null when the row has no usable date). */
-function eventFromRow(r) {
-  var d = _eventDate(r.Date);
+/**
+ * A News row's date. "Mar 10" and "October 15" carry no year: an archived
+ * post gets its season's year, a current one its most recent occurrence.
+ */
+function newsDate(r, year) {
+  var s = (r.Date || '').trim(), d = _eventDate(s);
   if (!d) return null;
-  var key = eventTypeKey(r.Type);
-  return {
-    key: key, label: eventTypeLabel(key, r.Type), title: r.Title || r.Type || 'Event',
-    d: d, time: r.Time || '', endTime: r.EndTime || '',
-    place: r.Location || '', address: r.Address || '', notes: r.Notes || '', result: ''
-  };
-}
-
-/** Schedule-tab row → normalised event, so matches sit alongside everything else. */
-function eventFromMatch(r) {
-  var d = _eventDate(r.Date);
-  if (!d) return null;
-  var isHome = (r.Location || '').toLowerCase() === 'home';
-  var type   = (r.Type || '').toLowerCase();
-  var res    = (r.Result || '').toUpperCase();
-  return {
-    key: 'match',
-    label: type === 'scrim' ? 'Scrimmage' : type === 'playoff' ? 'Playoff' : 'Match',
-    title: (isHome ? 'vs. ' : '@ ') + (r.Opponent || 'TBD'),
-    d: d, time: r.Time || '', endTime: '',
-    place: isHome ? 'Home · DE gym' : 'Away',
-    address: r.Address || (isHome ? DE_GYM_ADDRESS : ''), notes: '',
-    result: (res === 'W' || res === 'L') ? res + (r.Score ? ' ' + r.Score.replace('-', '–') : '') : ''
-  };
+  if (!/\d{4}|\/\d{2}$/.test(s)) {
+    var y = +year || today0().getFullYear();
+    d = new Date(y, d.getMonth(), d.getDate());
+    if (!year && d - today0() > 7 * DAY_MS) d.setFullYear(y - 1);
+  }
+  return d;
 }
 
 /** "6:00 PM" / "6pm" / "18:30" → minutes after midnight, or null. */
@@ -549,6 +345,135 @@ function parseClock(str) {
   return h * 60 + min;
 }
 
+/** Minutes after midnight → "7:30 PM". */
+function fmtClock(mins) {
+  var h = Math.floor(mins / 60) % 24, m = mins % 60;
+  return ((h % 12) || 12) + ':' + _pad2(m) + ' ' + (h < 12 ? 'AM' : 'PM');
+}
+function _pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+/** "Tuesday, April 7" / "Tue, Apr 7" / "April 7" */
+function dayLong(d)  { return _DOWL[d.getDay()] + ', ' + _MONL[d.getMonth()] + ' ' + d.getDate(); }
+function dayShort(d) { return _DOWS[d.getDay()] + ', ' + _MONS[d.getMonth()] + ' ' + d.getDate(); }
+function monthDay(d) { return _MONL[d.getMonth()] + ' ' + d.getDate(); }
+
+// ── Matches (Schedule tab) ────────────────────────────────────────────────────
+
+var DE_GYM_ADDRESS = '50 Devon Dr, Exton, PA 19341';
+var DE_HUDL_URL = 'https://fan.hudl.com/usa/pa/exton/organization/13507/downingtown-east-high-school/team/730061/boys-varsity-volleyball';
+
+function isHomeRow(r)  { return (r.Location || '').toLowerCase() === 'home'; }
+function isScrim(r)    { return (r.Type || '').toLowerCase().indexOf('scrim') === 0; }
+function isPlayoff(r)  { return (r.Type || '').toLowerCase().indexOf('playoff') === 0; }
+/** 'W', 'L' or '' */
+function resultOf(r)   { var x = (r.Result || '').toUpperCase(); return x === 'W' || x === 'L' ? x : ''; }
+/** "vs Kennett" at home, "at Kennett" away. */
+function oppText(r)    { return (isHomeRow(r) ? 'vs ' : 'at ') + (r.Opponent || 'TBD'); }
+function scoreText(s)  { return String(s || '').replace(/\s*[-–]\s*/, '–'); }
+/** "Won 3–0", "Lost 1–3", or '' before the match. */
+function resultText(r) {
+  var x = resultOf(r);
+  return x ? (x === 'W' ? 'Won' : 'Lost') + (r.Score ? ' ' + scoreText(r.Score) : '') : '';
+}
+/** Start time in minutes. No match starts before 7 in the morning, so 5:00 AM means 5:00 PM. */
+function matchMins(r) {
+  var c = parseClock(r.Time);
+  return c != null && c < 420 ? c + 720 : c;
+}
+function matchTime(r) { var c = matchMins(r); return c == null ? (r.Time || '') : fmtClock(c); }
+function matchWhere(r) { return r.Address || (isHomeRow(r) ? DE_GYM_ADDRESS : ''); }
+
+/** Rows in date order, undated ones last. */
+function schedSorted(rows) {
+  return rows.map(function(r, i) { var d = rowDate(r); return { r: r, t: d ? d.getTime() : Infinity, i: i }; })
+    .sort(function(a, b) { return a.t === b.t ? a.i - b.i : a.t - b.t; })
+    .map(function(x) { return x.r; });
+}
+
+/** Regular season only, the way the Seasons tab counts it: no scrimmages, no playoffs. */
+function schedRecord(rows) {
+  var w = 0, l = 0;
+  rows.forEach(function(r) {
+    if (isScrim(r) || isPlayoff(r)) return;
+    if (resultOf(r) === 'W') w++;
+    else if (resultOf(r) === 'L') l++;
+  });
+  return { w: w, l: l };
+}
+
+/** Unplayed matches from today on, earliest first. */
+function schedUpcoming(rows) {
+  var today = today0();
+  return schedSorted(rows).filter(function(r) { var d = rowDate(r); return !r.Result && d && d >= today; });
+}
+
+/** Matches with a W or L, most recent first. */
+function schedPlayed(rows) {
+  return schedSorted(rows).filter(function(r) { return resultOf(r) && rowDate(r); }).reverse();
+}
+
+/** The year the matches fall in, from the first dated row. */
+function schedYear(rows) {
+  var d = rows.length ? rowDate(schedSorted(rows)[0]) : null;
+  return d ? d.getFullYear() : null;
+}
+
+// ── Events tab ────────────────────────────────────────────────────────────────
+
+/** Category key → filter label and the #hash used in shareable links. */
+var EVENT_TYPES = [
+  { key: 'opengym',    label: 'Open gym',       chip: 'Open gyms',   hash: 'open-gym'    },
+  { key: 'tryouts',    label: 'Tryouts',        chip: 'Tryouts',     hash: 'tryouts'     },
+  { key: 'practice',   label: 'Practice',       chip: 'Practices',   hash: 'practice'    },
+  { key: 'match',      label: 'Match',          chip: 'Matches',     hash: 'matches'     },
+  { key: 'meeting',    label: 'Meeting',        chip: 'Meetings',    hash: 'meetings'    },
+  { key: 'clinic',     label: 'Clinic',         chip: 'Clinics',     hash: 'clinics'     },
+  { key: 'fundraiser', label: 'Fundraiser',     chip: 'Fundraisers', hash: 'fundraisers' }
+];
+
+/** Whatever was typed in the Type column → one of the keys above, or 'other'. */
+function eventTypeKey(type) {
+  var t = (type || '').toLowerCase();
+  if (t.indexOf('open') !== -1)                              return 'opengym';
+  if (t.indexOf('tryout') !== -1)                            return 'tryouts';
+  if (t.indexOf('practice') !== -1)                          return 'practice';
+  if (t.indexOf('meeting') !== -1)                           return 'meeting';
+  if (t.indexOf('clinic') !== -1 || t.indexOf('camp') !== -1) return 'clinic';
+  if (t.indexOf('fundrais') !== -1)                          return 'fundraiser';
+  return 'other';
+}
+
+/** Events-tab row → normalised event (null when the row has no usable date). */
+function eventFromRow(r) {
+  var d = _eventDate(r.Date);
+  if (!d) return null;
+  var t = r.Title || r.Type || 'Event';
+  return {
+    key: eventTypeKey(r.Type), title: t, name: eventName(t),
+    d: d, time: r.Time || '', endTime: r.EndTime || '',
+    place: r.Location || '', address: r.Address || '', notes: r.Notes || '', result: ''
+  };
+}
+
+/** "Tryouts - Day 1" → "Tryouts, day 1"; "Open Gym" → "Open gym". Other titles stay as typed. */
+function eventName(t) {
+  return t.replace(/\s*[-–—]\s*day\s+(\d+)/i, ', day $1')
+    .replace(/^Open Gyms?$/i, 'Open gym').replace(/^Scoring Clinic$/i, 'Scoring clinic');
+}
+
+/** Schedule-tab row → normalised event, so matches sit alongside everything else. */
+function eventFromMatch(r) {
+  var d = rowDate(r);
+  if (!d) return null;
+  var c = matchMins(r);
+  return {
+    key: 'match', title: oppText(r), name: oppText(r), row: r,
+    d: d, time: c == null ? (r.Time || '') : fmtClock(c), endTime: '',
+    place: '', address: matchWhere(r), notes: isScrim(r) ? 'Scrimmage' : isPlayoff(r) ? 'Playoff match' : '',
+    result: resultText(r)
+  };
+}
+
 /**
  * An event's start/end as minutes after midnight ({start: null} = all-day).
  * An end time typed without AM/PM that lands before the start (7:30 → 9:30
@@ -562,17 +487,24 @@ function eventTimes(e) {
   return { start: s, end: en };
 }
 
-/** Minutes after midnight → "7:30 PM". */
-function fmtClock(mins) {
-  var h = Math.floor(mins / 60) % 24, m = mins % 60;
-  return ((h % 12) || 12) + ':' + (m < 10 ? '0' : '') + m + ' ' + (h < 12 ? 'AM' : 'PM');
-}
-
-/** "7:30 PM – 9:30 PM", "7:30 PM", or '' when no time was entered. Unreadable text is shown as typed. */
+/** "7:30 to 9:30 PM", "11:00 AM to 1:00 PM", "7:30 PM", or '' when no time was entered. */
 function eventTimeText(e) {
   var t = eventTimes(e);
   if (t.start == null) return e.time || '';
-  return fmtClock(t.start) + (t.end != null ? ' – ' + fmtClock(t.end) : '');
+  if (t.end == null) return fmtClock(t.start);
+  var a = fmtClock(t.start), b = fmtClock(t.end);
+  return (a.slice(-2) === b.slice(-2) ? a.slice(0, -3) : a) + ' to ' + b;
+}
+function eventStartText(e) { var t = eventTimes(e); return t.start == null ? (e.time || '') : fmtClock(t.start); }
+
+/** "Main gym" → "in the main gym"; "Exton Park" → "at Exton Park"; '' stays ''. */
+function placeText(p) {
+  p = (p || '').trim();
+  if (!p) return '';
+  if (/^(the )?((main|aux|auxiliary|small|upper|lower|front|back|side|student|school) )*(gym|gymnasium|library|cafeteria|auditorium|weight room|lobby|parking lot|stadium|turf|courtyard)$/i.test(p)) {
+    return 'in the ' + p.toLowerCase().replace(/^the /, '');
+  }
+  return 'at ' + p.replace(/^at /i, '');
 }
 
 /** Sort key: date, then start time (all-day first). */
@@ -580,50 +512,176 @@ function eventSortValue(e) {
   var c = parseClock(e.time);
   return e.d.getTime() + (c == null ? 0 : c * 60000);
 }
+function eventsSorted(list) {
+  return list.slice().sort(function(a, b) { return eventSortValue(a) - eventSortValue(b); });
+}
 
 /** Events from today on, earliest first. */
 function eventsUpcoming(events) {
-  var today = new Date(); today.setHours(0, 0, 0, 0);
-  return events.filter(function(e) { return e.d >= today; })
-    .sort(function(a, b) { return eventSortValue(a) - eventSortValue(b); });
+  var today = today0();
+  return eventsSorted(events.filter(function(e) { return e.d >= today; }));
 }
 
-// ── Add-to-calendar for matches (schedule.html + the home page hero) ─────────
-
-function _pad2(n) { return (n < 10 ? '0' : '') + n; }
-function _icsLocal(d) {
-  return d.getFullYear() + _pad2(d.getMonth() + 1) + _pad2(d.getDate()) + 'T' + _pad2(d.getHours()) + _pad2(d.getMinutes()) + '00';
+/** Rows that differ only by date belong to one entry. Tryout days always do. */
+function eventGroupKey(e) {
+  if (e.key === 'match') return 'match|' + e.title + '|' + e.d.getTime();
+  if (e.key === 'tryouts') return 'tryouts';
+  return [e.key, e.title, e.time, e.endTime, e.place, e.address, e.notes].join('|').toLowerCase();
 }
+
+/** Upcoming events as [[event, …same event on later dates], …], by first date. */
+function eventGroups(list) {
+  var out = [], at = {};
+  list.forEach(function(e) {
+    var k = eventGroupKey(e);
+    if (k in at) { out[at[k]].push(e); } else { at[k] = out.length; out.push([e]); }
+  });
+  return out;
+}
+
+// ── Roster ────────────────────────────────────────────────────────────────────
+
+var _ROLES = {
+  OH: 'Outside hitter', RS: 'Right side', OPP: 'Right side', MH: 'Middle blocker', MB: 'Middle blocker', M: 'Middle blocker',
+  S: 'Setter', L: 'Libero', DS: 'Defensive specialist'
+};
+var _ROLE_PARTS = {
+  OH: 'outside', RS: 'right side', OPP: 'right side', MH: 'middle', MB: 'middle', M: 'middle', S: 'setter', L: 'libero', DS: 'defensive specialist'
+};
+/** "OH" → "Outside hitter", "S/L" → "Setter and libero". Anything else stays as typed. */
+function roleName(role) {
+  var t = (role || '').trim(), parts = t.toUpperCase().split(/\s*\/\s*/);
+  if (parts.length === 1) return _ROLES[parts[0]] || t;
+  if (!parts.every(function(p) { return _ROLE_PARTS[p]; })) return t;
+  var s = parts.map(function(p) { return _ROLE_PARTS[p]; }).join(' and ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+var _YEARS = { fr: 'Freshman', so: 'Sophomore', jr: 'Junior', sr: 'Senior' };
+function yearName(y) { return _YEARS[(y || '').toLowerCase().replace('.', '')] || y || ''; }
+
+function csvRowToPlayer(r) {
+  var gp = parseInt(r.GP, 10) || 0;
+  function n(k) { return parseInt(r[k], 10) || 0; }
+  function f(k) { var x = parseFloat(r[k]); return isNaN(x) ? null : x; }
+  return {
+    team: /^j/i.test(r.Team || '') ? 'jv' : /^v/i.test(r.Team || '') ? 'varsity' : '',
+    jersey: r.Jersey || '', name: r.Name || '', role: roleName(r.Role), year: yearName(r.Year), height: r.Height || '',
+    stats: gp > 0 ? {
+      gp: gp, sp: n('SP'), kills: n('Kills'), errors: n('Errors'), attempts: n('Attempts'),
+      aces: n('Aces'), svcErr: n('SvcErr'), svcAtt: n('SvcAtt'), sRtg: f('SrvRtg'),
+      srRtg: f('SRRtg'), srAtt: n('SRAtt'), assists: n('Assists'), setAtt: n('SetAtt'), setPct: f('SetPct'),
+      blocks: n('Blocks'), digs: n('Digs')
+    } : null
+  };
+}
+
+// ── News ──────────────────────────────────────────────────────────────────────
+
+function newsType(r) { var t = (r.Type || '').toLowerCase(); return t === 'win' || t === 'loss' ? t : 'info'; }
+/** The title without a trailing "(W 3-0)": the score is always shown beside it. */
+function newsTitle(r) { return (r.Title || '').replace(/\s*\([WL]\s*\d+\s*[-–]\s*\d+\)\s*$/i, ''); }
+
+/** Posts newest first, exact repeats dropped. `year` is the season for archived posts. */
+function newsSorted(rows, year) {
+  var seen = {};
+  return rows.filter(function(r) {
+    var k = [r.Date, r.Title, r.Body].join('|');
+    if (seen[k] || !(r.Title || r.Body)) return false;
+    return (seen[k] = true);
+  }).map(function(r) { var d = newsDate(r, year); return { r: r, t: d ? d.getTime() : 0 }; })
+    .sort(function(a, b) { return b.t - a.t; }).map(function(x) { return x.r; });
+}
+
+/**
+ * Every set of a match as [[East, them], …], or null. They come from an
+ * optional SetScores column, else from the recap text ("25-18, 25-12, 25-16"),
+ * and are only used when they add up to the match score.
+ */
+function setScores(r) {
+  var de = parseInt(r.SetsDE, 10), op = parseInt(r.SetsOpp, 10);
+  if (isNaN(de) || isNaN(op) || de + op < 2 || de + op > 5) return null;
+  var re = /(\d{1,2})\s*[-–]\s*(\d{1,2})/g, text = r.SetScores || r.Body || '', out = [], m;
+  while ((m = re.exec(text))) {
+    var a = +m[1], b = +m[2], hi = Math.max(a, b), gap = Math.abs(a - b);
+    if (gap >= 2 && (hi >= 25 || hi === 15 || (hi > 15 && gap === 2))) out.push([a, b]);
+  }
+  if (out.length !== de + op) return null;
+  var won = out.filter(function(s) { return s[0] > s[1]; }).length;
+  if (won === de) return out;
+  return out.length - won === de ? out.map(function(s) { return [s[1], s[0]]; }) : null;
+}
+
+// ── Seasons tab ───────────────────────────────────────────────────────────────
+
+/** Archived seasons, newest first. */
+function seasonRows(rows) {
+  return (rows || []).filter(function(r) { return /^(19|20)\d{2}$/.test((r.Year || '').trim()); })
+    .sort(function(a, b) { return +b.Year - +a.Year; });
+}
+function parseRecord(s) {
+  var m = /^\s*(\d+)\s*[-–]\s*(\d+)\s*$/.exec(s || '');
+  return m ? { w: +m[1], l: +m[2] } : null;
+}
+/**
+ * The matches a season's record is made of: the regular season, unless the
+ * record in the Seasons tab only adds up with the playoffs counted in.
+ */
+function recordMatches(rows, record) {
+  var all = schedSorted(rows).filter(function(r) { return resultOf(r) && !isScrim(r) && rowDate(r); });
+  var regular = all.filter(function(r) { return !isPlayoff(r); });
+  function fits(list) {
+    return record && list.length === record.w + record.l && list.filter(function(r) { return resultOf(r) === 'W'; }).length === record.w;
+  }
+  return !fits(regular) && fits(all) ? all : regular;
+}
+
+// ── Calendar entries: one shape for matches and events ────────────────────────
+
+function _ymd(d) { return d.getFullYear() + _pad2(d.getMonth() + 1) + _pad2(d.getDate()); }
 function _icsEscape(s) { return String(s).replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\r?\n/g, '\\n'); }
 
-/** Schedule rows → the text of one .ics file (two hours per match, all-day when no time). */
-function schedICS(rows) {
-  var now = new Date();
-  var stamp = now.getUTCFullYear() + _pad2(now.getUTCMonth() + 1) + _pad2(now.getUTCDate()) + 'T' +
-              _pad2(now.getUTCHours()) + _pad2(now.getUTCMinutes()) + _pad2(now.getUTCSeconds()) + 'Z';
-  var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DEBVB//Schedule//EN', 'CALSCALE:GREGORIAN'];
-  rows.forEach(function(r) {
-    var d = parseISODate(r.Date);
-    if (!d || isNaN(d)) return;
-    var isHome = (r.Location || '').toLowerCase() === 'home';
-    var where  = r.Address || (isHome ? DE_GYM_ADDRESS : '');
-    var mins   = parseClock(r.Time);
-    var start, end;
-    if (mins == null) {
-      var nextDay = new Date(d); nextDay.setDate(nextDay.getDate() + 1);
-      start = 'DTSTART;VALUE=DATE:' + _icsLocal(d).slice(0, 8);
-      end   = 'DTEND;VALUE=DATE:'   + _icsLocal(nextDay).slice(0, 8);
-    } else {
-      var s = new Date(d); s.setMinutes(mins);
-      start = 'DTSTART:' + _icsLocal(s);
-      end   = 'DTEND:'   + _icsLocal(new Date(s.getTime() + 2 * 3600000));
-    }
-    lines.push('BEGIN:VEVENT',
-      'UID:' + r.Date + '-' + (r.Opponent || 'tbd').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '@debvb.github.io',
-      'DTSTAMP:' + stamp, start, end,
-      'SUMMARY:' + _icsEscape('DE Boys Volleyball ' + (isHome ? 'vs. ' : '@ ') + (r.Opponent || 'TBD')));
-    if (where) lines.push('LOCATION:' + _icsEscape(where));
-    lines.push('DESCRIPTION:' + _icsEscape('https://debvb.github.io/schedule.html'), 'END:VEVENT');
+/** Two hours when no end time is known, all day when no start is. Eastern wall-clock time. */
+function _calEntry(title, d, start, end, where, notes, page, uid) {
+  var a, b;
+  if (start == null) { a = _ymd(d); b = _ymd(addDays(d, 1)); }
+  else {
+    var at = function(mins) { var x = new Date(d); x.setMinutes(mins); return _ymd(x) + 'T' + _pad2(x.getHours()) + _pad2(x.getMinutes()) + '00'; };
+    a = at(start); b = at(end == null ? start + 120 : end);
+  }
+  return { title: title, d: d, allDay: start == null, start: a, end: b, where: where, notes: notes, url: 'https://debvb.github.io/' + page, uid: (uid || a) };
+}
+function calFromMatch(r) {
+  var d = rowDate(r);
+  return d ? _calEntry('DE Boys Volleyball ' + oppText(r), d, matchMins(r), null, matchWhere(r), '', 'schedule.html',
+    r.Date + '-' + (r.Opponent || 'tbd').toLowerCase().replace(/[^a-z0-9]+/g, '-')) : null;
+}
+function calFromEvent(e) {
+  if (e.row) return calFromMatch(e.row);
+  var t = eventTimes(e);
+  var c = _calEntry(e.name + ', DE Boys Volleyball', e.d, t.start, t.end, e.address || (e.place ? e.place + ', Downingtown East High School' : ''), e.notes, 'events.html');
+  c.uid = c.start + '-' + e.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  return c;
+}
+
+function googleCalURL(c) {
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE' +
+    '&text=' + encodeURIComponent(c.title) + '&dates=' + c.start + '/' + c.end + (c.allDay ? '' : '&ctz=America/New_York') +
+    '&details=' + encodeURIComponent((c.notes ? c.notes + '\n\n' : '') + c.url) + '&location=' + encodeURIComponent(c.where || '');
+}
+
+/** Calendar entries → the text of one .ics file. */
+function icsText(list) {
+  var n = new Date();
+  var stamp = n.getUTCFullYear() + _pad2(n.getUTCMonth() + 1) + _pad2(n.getUTCDate()) + 'T' +
+              _pad2(n.getUTCHours()) + _pad2(n.getUTCMinutes()) + _pad2(n.getUTCSeconds()) + 'Z';
+  var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DEBVB//Calendar//EN', 'CALSCALE:GREGORIAN'];
+  list.forEach(function(c) {
+    lines.push('BEGIN:VEVENT', 'UID:' + c.uid + '@debvb.github.io', 'DTSTAMP:' + stamp,
+      (c.allDay ? 'DTSTART;VALUE=DATE:' : 'DTSTART:') + c.start,
+      (c.allDay ? 'DTEND;VALUE=DATE:'   : 'DTEND:')   + c.end,
+      'SUMMARY:' + _icsEscape(c.title));
+    if (c.where) lines.push('LOCATION:' + _icsEscape(c.where));
+    lines.push('DESCRIPTION:' + _icsEscape((c.notes ? c.notes + '\n\n' : '') + c.url), 'END:VEVENT');
   });
   lines.push('END:VCALENDAR');
   return lines.join('\r\n') + '\r\n';

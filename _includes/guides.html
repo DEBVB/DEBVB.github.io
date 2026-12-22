@@ -1,0 +1,10 @@
+{% comment %} The other guides, at the foot of each one: {% include guides.html skip="libero" %} {% endcomment %}
+<section class="wrap gd-more no-print">
+  <h2 class="h2">More guides</h2>
+  <ul>
+    {% unless include.skip == 'scoring' %}<li><a href="/volleyball-scoring-guide.html"><strong>Score sheet guide</strong><span>Every symbol, step by step, with a worked example.</span></a></li>{% endunless %}
+    {% unless include.skip == 'rotations' %}<li><a href="/volleyball-rotations-explained.html"><strong>Rotations explained</strong><span>Serving order, positions 1–6, overlap rules, and the 5-1 and 6-2 systems.</span></a></li>{% endunless %}
+    {% unless include.skip == 'libero' %}<li><a href="/libero-rules-volleyball.html"><strong>Libero rules</strong><span>What the libero can and cannot do, how replacements work, and how NFHS differs from NCAA.</span></a></li>{% endunless %}
+    {% unless include.skip == 'piaa' %}<li><a href="/piaa-volleyball-rules.html"><strong>PIAA rules and scoring</strong><span>How the high school game is played and scored in Pennsylvania.</span></a></li>{% endunless %}
+  </ul>
+</section>
