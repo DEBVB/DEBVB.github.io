@@ -126,25 +126,27 @@ fetchSheet('Seasons', function(err, rows) { YEAR.seasons = err ? [] : rows; _set
     if (y.inSeason) {
       cells = schedSorted(y.rows).filter(dated).map(function(r) { return matchCell(r, '/schedule.html'); });
     } else {
-      // Between seasons: how the last one ended, then what is coming
-      cells = (y.last ? y.last.matches.slice(-11) : []).map(function(r) {
-        return matchCell(r, y.last.live ? '/schedule.html' : '/history.html?season=' + y.last.year);
-      });
+      // Between seasons: only what is coming. Results stay up for the first
+      // month after the last match, then live on History.
+      var ms = y.last && y.last.live ? y.last.matches : [];
+      cells = ms.length && daysBetween(rowDate(ms[ms.length - 1]), today0()) <= 31 ? ms.map(function(r) { return matchCell(r, '/schedule.html'); }) : [];
       var ahead = y.events.map(function(e) {
         return { d: e.d, t: eventSortValue(e), name: e.name, line: eventStartText(e), href: '/events.html', up: true };
       }).concat(y.upcoming.map(function(r) { return matchCell(r, '/schedule.html'); }));
       ahead.sort(function(a, b) { return a.t - b.t; });
       cells = cells.concat(ahead);
     }
+    // With little on the calendar, links to the main pages fill the bar
+    var links = [['/schedule.html', 'Matches', 'Schedule and scores', 'Home and away'], ['/events.html', 'Coming up', 'Open gyms and tryouts', 'All events'],
+      ['/history.html', 'Every season', 'Records and results', 'Program history']].slice(0, cells.length ? Math.max(0, 5 - cells.length) : 3).map(function(l) {
+        return '<a class="bar-c" href="' + l[0] + '"><span class="bar-d">' + l[1] + '</span><span class="bar-o">' + l[2] + '</span><span class="bar-r">' + l[3] + '</span></a>';
+      }).join('');
     if (!cells.length) {
-      cells = null;
-      track.innerHTML = '<a class="bar-c" href="/schedule.html"><span class="bar-d">Matches</span><span class="bar-o">Schedule and scores</span><span class="bar-r">Home and away</span></a>' +
-        '<a class="bar-c" href="/events.html"><span class="bar-d">Coming up</span><span class="bar-o">Open gyms and tryouts</span><span class="bar-r">All events</span></a>' +
-        '<a class="bar-c" href="/history.html"><span class="bar-d">Every season</span><span class="bar-o">Records and results</span><span class="bar-r">Program history</span></a>';
+      track.innerHTML = links;
     } else {
       var n = -1;
       cells.forEach(function(c, i) { if (n < 0 && c.up) { n = i; c.next = true; } });
-      track.innerHTML = cells.map(cell).join('');
+      track.innerHTML = cells.map(cell).join('') + links;
       // Start with the next date in view and what came just before it
       var at = n < 0 ? cells.length - 1 : Math.max(0, n - (track.clientWidth > 700 ? 2 : 1));
       var el = track.children[at];

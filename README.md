@@ -8,7 +8,8 @@ The official website of the **Downingtown East Cougars Boys Volleyball** program
 
 - **Home**: changes with the calendar. In season it leads with the next match or
   last night's result, the record and team leaders. Between seasons it leads with
-  tryouts, open gyms, a look back at last season and the seniors
+  the next open gym, then tryouts from a week before they start (or once the
+  open gyms are done), with a look back at last season and the seniors
 - **Schedule**: every match on one calendar, with results, directions and an
   "Add to calendar" button. Prints on one page
 - **Events**: open gyms, tryouts, practices, meetings and matches. Past ones drop
@@ -20,7 +21,9 @@ The official website of the **Downingtown East Cougars Boys Volleyball** program
 - **Guides**: [score sheet](https://debvb.github.io/volleyball-scoring-guide.html)
   (with an 11-step trainer), rotations, libero rules, and PIAA rules
 
-The bar across the top of every page runs through recent results and what's next.
+The bar across the top of every page runs through the season's matches. Between
+seasons it shows only what's coming up; results stay for a month after the last
+match, then live on History.
 
 ## How it works
 
