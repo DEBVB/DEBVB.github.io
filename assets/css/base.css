@@ -318,15 +318,19 @@ details[open] > summary .plus .v { display: none; }
   .print-url { margin-left: auto; font: 400 11pt/1 var(--text); }
   .wrap { max-width: none; padding-left: 0; padding-right: 0; }
   .page-top { padding-top: 0; margin-bottom: 10pt; }
-  .h1, .big { font-size: 38pt; }
+  .h1, .big { font-size: 30pt; }
   .h2, .h3 { font-size: 22pt; }
   h1, h2, h3 { break-after: avoid; }
   tr, li, details { break-inside: avoid; }
   a { text-decoration: none !important; }
   .cal-box { display: block !important; overflow: visible; }
   .agenda { display: none !important; }
-  .cal td { height: 44pt; padding: 3pt 5pt; font-size: 8pt; line-height: 1.2; border: .75pt solid #888 !important; }
-  .cal-in { min-height: 36pt; }
+  .cal td { height: 38pt; padding: 2pt 4pt; font-size: 8pt; line-height: 1.15; border: .75pt solid #888 !important; }
+  .cal-in { min-height: 33pt; gap: 1pt; }
+  .keys { margin-bottom: 6pt; }
+  .keys i { border: .75pt solid #888 !important; }
+  .keys .k-royal { border: 2pt solid #000 !important; }
+  #key-next { display: none; }
   .cal-t { font-size: 10.5pt; line-height: 1.05; margin-bottom: 1pt; }
   .cal-r { font-size: 10.5pt; line-height: 1.05; }
   .cal-s { font-size: 8pt; }

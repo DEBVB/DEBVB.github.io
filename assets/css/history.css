@@ -24,7 +24,7 @@
 .ban.is-top .ban-i { background: var(--gold); color: var(--navy); }
 .ban.is-next .ban-o { background: #8A95BC; color: var(--navy); }
 .ban.is-next .ban-i { background: #F8F9FC; }
-.hi-say { align-self: center; text-align: center; }
+.hi-say { align-self: center; max-width: 620px; padding: 36px 40px 40px; background: var(--navy); text-align: center; }
 .hi-say .acts { justify-content: center; margin-top: 26px; }
 
 .hi-book { padding-top: 72px; padding-bottom: clamp(88px, 10vw, 128px); display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 56px 80px; align-items: center; }
@@ -77,6 +77,7 @@
 @media (max-width: 720px) {
   .hi-all b { font-size: 72px; }
   .hi-wall-in { padding-top: 24px; padding-bottom: 88px; }
+  .hi-say { padding: 26px 22px 30px; }
   .ban { flex-basis: 330px; }
   .ban-i { height: 500px; padding: 42px 12px 0; }
   .ban-n.is-long { font-size: min(108px, 28vw); }
