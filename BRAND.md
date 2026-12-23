@@ -54,7 +54,7 @@ variables (`var(--gold)`), not raw colors.
 | `.cal`, `.agenda`, `.tiles` | Calendar, and its phone versions |
 | `.sets` | Set-by-set score table |
 | `.jersey` | A sleeveless jersey with a number |
-| `.bleachers` | EAST across the bleachers, with the team in front |
+| `.bleachers` | EAST across the bleachers, with the team in front. Short enough that the headline under it is on the first screen |
 | `.about` | The closed panel of page text at the foot of a page |
 
 ## Results and events
@@ -68,7 +68,8 @@ variables (`var(--gold)`), not raw colors.
 
 - Pictures the design depends on are in `assets/img/`. The Home gallery reads
   `photos/`.
-- Headshots go in `assets/headshots/`; see the note in that folder.
+- Headshots go in `assets/headshots/`; see the note in that folder. A team with
+  none is a plain numbered list, not a page of blank figures.
 - Every photo needs a short description of what is in it (`alt`).
 
 ## Logos

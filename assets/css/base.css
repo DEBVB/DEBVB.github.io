@@ -123,11 +123,10 @@ button.link { padding: 0; border: 0; background: none; }
 .brand:hover { text-decoration: none; }
 .brand img { width: 62px; height: 68px; }
 .brand-t { font: 800 29px/1.12 var(--disp); letter-spacing: .005em; }
-.menu ul { display: flex; gap: 0 30px; }
+.menu ul { display: flex; gap: 0 clamp(18px, 3.2vw - 16px, 30px); }
 .menu a { display: flex; align-items: center; min-height: 44px; border-top: 4px solid transparent; border-bottom: 4px solid transparent; font-size: 16px; font-weight: 600; }
 .menu a:hover { text-decoration: none; border-bottom-color: var(--rule-hi); }
 .menu a[aria-current] { border-bottom-color: var(--gold); }
-.menu-only { display: none; }
 .menu-btn { display: none; min-width: 88px; min-height: 46px; padding: 0 16px; border: 2px solid #fff; background: transparent; font-weight: 700; font-size: 16px; }
 @media (max-width: 1060px) {
   .menu-btn { display: block; }
@@ -137,7 +136,6 @@ button.link { padding: 0; border: 0; background: none; }
   .menu li { border-bottom: 1px solid var(--rule); }
   .menu a { min-height: 58px; border: 0; font: 800 32px/1 var(--disp); }
   .menu a[aria-current] { color: var(--gold); }
-  .menu-only { display: block; }
 }
 @media (max-width: 720px) {
   .head-in { padding-top: 16px; padding-bottom: 16px; }
@@ -265,22 +263,24 @@ details[open] > summary .plus .v { display: none; }
 .addcal li > *:hover { background: var(--tint); text-decoration: none; }
 .addcal li > *:focus-visible { outline-color: var(--royal); outline-offset: -3px; }
 
-/* ── EAST bleachers: the home hero ───────────────────────────────────────── */
-.bleachers { position: relative; overflow: hidden; height: 620px; background: linear-gradient(var(--royal) calc(100% - 6px), var(--navy) 0); }
-.bl-word { position: absolute; left: 0; right: 0; top: 48px; text-align: center; font: 900 clamp(360px, 52vw, 749px)/.8 var(--disp); letter-spacing: .012em; color: var(--gold); white-space: nowrap; }
+/* ── EAST bleachers: the home hero ─────────────────────────────────────────
+   Sized by the height of the window, so the headline under it is on the first
+   screen of a laptop too. The word and the people scale with it. */
+.bleachers { --h: clamp(280px, 39vh, 480px); position: relative; overflow: hidden; height: var(--h); background: linear-gradient(var(--royal) calc(100% - 6px), var(--navy) 0); }
+.bl-word { position: absolute; left: 0; right: 0; top: calc(var(--h) * .08); text-align: center; font: 900 min(52vw, calc(var(--h) * 1.36))/.8 var(--disp); letter-spacing: .012em; color: var(--gold); white-space: nowrap; }
 .bl-slats, .bl-dim { position: absolute; inset: 0 0 6px; }
 .bl-slats { background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, .07) 0, rgba(255, 255, 255, 0) 12px, rgba(9, 18, 52, .1) 36px, rgba(9, 18, 52, .55) 36px, rgba(9, 18, 52, .55) 40px); }
 .bl-dim { background: radial-gradient(ellipse 62% 95% at 50% 45%, rgba(9, 18, 52, 0) 45%, rgba(9, 18, 52, .5) 100%); }
-.bl-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 270px; background: linear-gradient(to top, var(--navy) 0, var(--navy) 22%, rgba(14, 27, 69, .84) 38%, rgba(14, 27, 69, .5) 60%, rgba(14, 27, 69, .17) 82%, rgba(14, 27, 69, 0) 100%); }
+.bl-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 40%; background: linear-gradient(to top, var(--navy) 0, var(--navy) 12%, rgba(14, 27, 69, .84) 32%, rgba(14, 27, 69, .5) 60%, rgba(14, 27, 69, .17) 82%, rgba(14, 27, 69, 0) 100%); }
 .bl-people { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); filter: drop-shadow(0 6px 22px rgba(9, 18, 52, .5)); }
-.bl-people img { max-width: none; width: auto; height: 540px; -webkit-mask-image: linear-gradient(to top, transparent 1%, #000 15%); mask-image: linear-gradient(to top, transparent 1%, #000 15%); }
+.bl-people img { max-width: none; width: auto; height: calc(var(--h) * .9); -webkit-mask-image: linear-gradient(to top, transparent 1%, #000 15%); mask-image: linear-gradient(to top, transparent 1%, #000 15%); }
 @media (max-width: 720px) {
-  .bleachers { height: clamp(300px, 89vw, 500px); }
-  .bl-word { top: 7vw; font-size: 50.2vw; }
+  .bleachers { height: clamp(200px, 62vw, 400px); }
+  .bl-word { top: 4vw; font-size: 50.2vw; }
   .bl-slats { background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, .07) 0, rgba(255, 255, 255, 0) 7px, rgba(9, 18, 52, .1) 18px, rgba(9, 18, 52, .55) 18px, rgba(9, 18, 52, .55) 22px); }
   .bl-fade { height: 36%; }
-  .bl-people img { height: auto; width: 97vw; }
-  .bl-people.is-lineup img { width: 80vw; }
+  .bl-people img { height: auto; width: 78vw; }
+  .bl-people.is-lineup img { width: 60vw; }
 }
 
 /* ── A sleeveless jersey with a number on it ─────────────────────────────── */

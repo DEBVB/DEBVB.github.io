@@ -234,7 +234,8 @@ function eventLook(e) {
 function matchItems(rows, next, archived) {
   return schedSorted(rows).filter(function(r) { return rowDate(r); }).map(function(r) {
     var res = resultText(r), isNext = r === next, sub;
-    if (res) sub = '<span class="cal-r' + (resultOf(r) === 'W' ? ' won' : '') + '">' + esc(res) + '</span>';
+    // Matches outside the regular-season record say so, or the results don't add up to it
+    if (res) sub = '<span class="cal-r' + (resultOf(r) === 'W' ? ' won' : '') + '">' + esc(res) + '</span>' + (isPlayoff(r) ? '<span>Playoffs</span>' : isScrim(r) ? '<span>Scrimmage</span>' : '');
     else {
       sub = '<span>' + esc([isScrim(r) ? 'Scrimmage' : isPlayoff(r) ? 'Playoffs' : '', matchTime(r)].filter(Boolean).join(', ') || 'Time not set') + '</span>';
       if (isNext) sub += '<a' + ext(DE_HUDL_URL) + '>Watch on Hudl</a>';
