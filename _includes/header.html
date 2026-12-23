@@ -5,7 +5,7 @@
     <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
     <nav class="menu" id="menu" aria-label="Main">
       <ul>
-        {% for m in menu %}{% assign i = m | split: "," %}<li{% if i[2] == "donate" %} class="menu-only"{% endif %}><a href="{{ i[1] }}"{% if page.nav_active == i[2] %} aria-current="page"{% endif %}>{{ i[0] }}</a></li>
+        {% for m in menu %}{% assign i = m | split: "," %}<li><a href="{{ i[1] }}"{% if page.nav_active == i[2] %} aria-current="page"{% endif %}>{{ i[0] }}</a></li>
         {% endfor %}
       </ul>
     </nav>

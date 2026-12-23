@@ -1,5 +1,6 @@
 ---
 layout: default
+nav_active: donate
 title: "Support the Program — Downingtown East Boys Volleyball"
 description: "Support Downingtown East Boys Volleyball. Your donation funds equipment, uniforms, and tournament travel for the Cougars."
 og_title: "Support the Program | Downingtown East Boys Volleyball"
@@ -16,17 +17,17 @@ css: donate
     <h1 class="big">Support Cougar volleyball</h1>
     <div class="dn-in">
       <div class="dn-give">
-        <p class="lead">Every dollar goes to the team: equipment, uniforms, tournaments and travel. Every contribution helps our athletes succeed.</p>
+        <p class="lead">Every dollar goes to the team and helps our athletes succeed. Any amount helps.</p>
         <div class="dn-amts" id="dn-amts" role="group" aria-label="Choose an amount" hidden>
           <button type="button" aria-pressed="false">$25</button>
           <button type="button" aria-pressed="true">$50</button>
           <button type="button" aria-pressed="false">$100</button>
         </div>
         <div class="acts">
-          <a class="btn" id="dn-go" href="https://venmo.com/u/DECougarsVB" target="_blank" rel="noopener noreferrer">Donate on Venmo</a>
+          <a class="btn" href="https://venmo.com/u/DECougarsVB" target="_blank" rel="noopener noreferrer">Donate on Venmo</a>
           <strong>@DECougarsVB</strong>
         </div>
-        <p class="dn-how">Venmo opens on the team's page, and you enter the amount there. Any amount helps.</p>
+        <p class="dn-how">Venmo opens on the team's page. <span id="dn-enter">Enter the amount you'd like to give</span> there.</p>
       </div>
       <picture class="dn-five">
         <source media="(max-width: 720px)" srcset="/assets/img/cut-five-low.webp">
@@ -37,7 +38,7 @@ css: donate
 </section>
 
 <section class="wrap dn-uses">
-  <h2 class="h2">All of it goes to four things</h2>
+  <h2 class="h2">What your donation pays for</h2>
   <ul>
     <li>Team equipment</li>
     <li>Uniforms</li>
@@ -62,10 +63,11 @@ css: donate
 
 <script>
 (function() {
-  var box = document.getElementById('dn-amts'), go = document.getElementById('dn-go');
+  var box = document.getElementById('dn-amts');
   function pick(b) {
     box.querySelectorAll('button').forEach(function(x) { x.setAttribute('aria-pressed', x === b); });
-    go.textContent = 'Give ' + b.textContent + ' on Venmo';
+    // Venmo's page doesn't take the amount from us, so say to enter it there
+    document.getElementById('dn-enter').textContent = 'Enter ' + b.textContent;
   }
   box.hidden = false;
   pick(box.children[1]);

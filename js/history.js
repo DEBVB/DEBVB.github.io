@@ -1,13 +1,28 @@
 /* History: every season as a banner, and /history.html?season=2026 for one of them. */
 (function() {
   var m = /^(19|20)\d{2}$/.exec(new URLSearchParams(location.search).get('season') || '');
+  var empty = {};   // years with nothing but a record, once checked
   if (m) one(m[0]); else list();
 
   // ── Every season ────────────────────────────────────────────────────────────
   function banner(o) {
-    return '<div class="ban' + (o.cls ? ' ' + o.cls : '') + '"><a class="ban-o" href="' + o.href + '"><span class="ban-i"><b>' + esc(o.year) + '</b>' +
+    return '<div class="ban' + (o.cls ? ' ' + o.cls : '') + '"' + (o.ask ? ' data-y="' + o.year + '"' : '') + '><a class="ban-o" href="' + o.href + '"><span class="ban-i"><b>' + esc(o.year) + '</b>' +
       '<span class="ban-n' + (o.word ? ' is-word' : o.big.length > 5 ? ' is-long' : '') + '">' + esc(o.big) + '</span>' +
       (o.l1 ? '<strong>' + esc(o.l1) + '</strong>' : '') + (o.l2 ? '<small>' + esc(o.l2) + '</small>' : '') + '<em>' + o.link + '</em></span></a></div>';
+  }
+  /** A season with only a record in the sheet has no page worth opening: send its banner to MaxPreps. */
+  function checkArchive(ban) {
+    var yr = ban.getAttribute('data-y'), tabs = ['Schedule', 'Roster', 'News'];
+    function point() {
+      var a = ban.querySelector('a');
+      a.href = MAXPREPS_URL; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.querySelector('em').textContent = 'Look it up on MaxPreps';
+    }
+    if (empty[yr]) { point(); return; }
+    (function look(i) {
+      if (i === tabs.length) { empty[yr] = true; point(); return; }
+      fetchSeasonTab(tabs[i], yr, function(err) { if (err && err.message !== 'Network error') look(i + 1); });
+    }(0));
   }
   function list() {
     onYear(function(y) {
@@ -23,17 +38,19 @@
         var r = schedRecord(y.rows);
         html += banner({ cls: 'is-next', year: y.year, big: r.w + '–' + r.l, l1: y.next ? 'Under way now' : 'Just finished', link: 'See the schedule', href: '/schedule.html' });
       }
-      html += seasons.map(function(s, i) {
-        var rec = parseRecord(s.Record);
-        return banner({ cls: i ? '' : 'is-top', year: s.Year.trim(), big: rec ? rec.w + '–' + rec.l : 'Season', word: !rec, l1: s.Finish || s.Notes, l2: s.Finish ? s.Notes : '', link: 'Open the ' + s.Year.trim() + ' season', href: '/history.html?season=' + s.Year.trim() });
-      }).join('');
+      // What comes next hangs first, so the years run newest to oldest
       if (!y.played.length && top) {
         var t = y.events.filter(function(e) { return e.key === 'tryouts'; })[0], yr = y.year && y.year > +top.Year ? y.year : +top.Year + 1;
         html += y.next ? banner({ cls: 'is-next', year: yr, big: 'Up next', word: true, l1: 'Opens ' + monthDay(rowDate(y.next)), l2: capital(oppText(y.next)), link: 'See the schedule', href: '/schedule.html' })
           : t ? banner({ cls: 'is-next', year: yr, big: 'Up next', word: true, l1: 'Tryouts start ' + monthDay(t.d), l2: [t.place, eventStartText(t)].filter(Boolean).join(', '), link: 'See tryout dates', href: '/events.html#tryouts' })
           : banner({ cls: 'is-next', year: yr, big: 'Up next', word: true, l1: 'Tryouts open in early March', link: 'See all events', href: '/events.html' });
       }
+      html += seasons.map(function(s, i) {
+        var rec = parseRecord(s.Record), here = y.last && !y.last.live && y.last.year === +s.Year && y.last.rows.length;
+        return banner({ cls: i ? '' : 'is-top', ask: !here, year: s.Year.trim(), big: rec ? rec.w + '–' + rec.l : 'Season', word: !rec, l1: s.Finish || s.Notes, l2: s.Finish ? s.Notes : '', link: 'Open the ' + s.Year.trim() + ' season', href: '/history.html?season=' + s.Year.trim() });
+      }).join('');
       $('seasons').innerHTML = html;
+      Array.prototype.forEach.call($('seasons').querySelectorAll('[data-y]'), checkArchive);
 
       // Only claim a combined record when every archived season has one
       var recs = seasons.map(function(s) { return parseRecord(s.Record); });
@@ -56,10 +73,13 @@
     function done(found) {
       if (found) any = true;
       if (--left) return;
-      if (!any) $('det-none').hidden = false;
+      if (!any) { $('det-none').hidden = false; sayNone(); }
       // Everything above it is on the page now, so the address can land
       if (location.hash === '#roster' && !$('roster').hidden) $('roster').scrollIntoView();
       else openPost();
+    }
+    function sayNone() {
+      if (official) $('det-none-t').textContent = 'Only the record is here for ' + yr + '. The match results, roster and recaps haven\'t been added.';
     }
     function record(r) { $('det-record').textContent = r.w + '–' + r.l; }
 
@@ -67,7 +87,7 @@
       var s = !err && seasonRows(rows).filter(function(r) { return r.Year.trim() === yr; })[0];
       if (!s) return;
       var rec = parseRecord(s.Record);
-      if (rec) { official = true; record(rec); }
+      if (rec) { official = true; record(rec); sayNone(); }
       var head = s.Finish || s.Notes, text = [SEASON_TEXT[yr] || '', s.Finish && s.Notes ? s.Notes + '.' : ''].filter(Boolean).join(' ');
       if (!head) return;
       $('det-finish').innerHTML = '<div class="wrap hi-fin"><h2>' + esc(head) + '</h2>' + (text ? '<p>' + esc(text) + '</p>' : '') + '</div>';

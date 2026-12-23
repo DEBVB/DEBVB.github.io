@@ -1,19 +1,21 @@
 /* Home. Shared pieces (bleachers, calendar, set scores, jersey, court) are in base.css. */
 
 /* ── Right now ───────────────────────────────────────────────────────────── */
-.now { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 36px 72px; padding-top: 44px; padding-bottom: clamp(88px, 9.6vw, 132px); }
+.now { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 36px 72px; padding-top: 12px; padding-bottom: clamp(88px, 9.6vw, 132px); }
 .now-t { flex: 1 1 600px; font: 900 clamp(80px, 10.6vw, 136px)/.98 var(--disp); text-wrap: balance; }
 .now-b { flex: 0 1 400px; }
 .now-1 { font-size: 24px; line-height: 1.4; font-weight: 600; text-wrap: balance; }
 .now-2 { margin-top: 8px; font-size: 18px; color: var(--soft); }
 .now .acts { margin-top: 30px; }
+.now-3 { margin-top: 16px; font-size: 16px; color: var(--soft); }
 
 /* ── Recap card over the photo ───────────────────────────────────────────── */
 .recap { max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); padding-bottom: 144px; }
 .recap > img { grid-area: 1 / 5 / 2 / 13; width: 100%; height: 640px; object-fit: cover; object-position: 100% 50%; }
 .recap-card { grid-area: 1 / 1 / 2 / 8; align-self: end; position: relative; margin: 0 0 -72px max(var(--pad), calc(50vw - 600px)); padding: 56px min(52px, 3.6vw) 52px; }
 @media (min-width: 1440px) { .recap-card { margin-left: 120px; } }
-.recap-card .h3 { margin-bottom: 40px; }
+.recap-card .h3 { margin-bottom: 8px; }
+.recap-d { margin-bottom: 32px; color: var(--ink2); }
 .recap-card .link { display: inline-block; margin-top: 32px; color: var(--royal); }
 
 .heads { padding-top: 32px; padding-bottom: 104px; }
@@ -153,7 +155,8 @@
   .chart-mv:disabled { opacity: .3; }
 }
 @media (max-width: 720px) {
-  .now { padding-top: 26px; gap: 26px; }
+  .now { padding-top: 8px; gap: 18px; }
+  .now .acts { margin-top: 22px; }
   .now-t { flex-basis: 100%; font-size: clamp(76px, 23.6vw, 128px); }
   .now-t.is-long { font-size: clamp(62px, 19vw, 112px); }
   .now-t.is-dated { font-size: clamp(50px, 17vw, 112px); }
@@ -165,7 +168,8 @@
   .recap { display: block; padding-bottom: 0; }
   .recap > img { height: clamp(260px, 84vw, 460px); object-position: 72% 100%; }
   .recap-card { margin: -40px 16px 0; padding: 34px 22px 32px; container-type: inline-size; }
-  .recap-card .h3 { margin-bottom: 30px; font-size: 36px; line-height: 1.08; }
+  .recap-d { margin-bottom: 24px; }
+  .recap-card .h3 { font-size: 36px; line-height: 1.08; }
   .recap-card .sets th[scope=row] { padding: 14px 6px 14px 0; font-size: min(18px, 5.6cqw); }
   .recap-card .sets td { padding: 14px 0; font-size: min(33px, 10.4cqw); }
   .recap-card .sets.is-final td { font-size: 54px; }
@@ -188,11 +192,11 @@
   .gym-t h2 { margin: 32px 0 12px; }
 
   .leaders ul { display: grid; gap: 28px; }
-  .leaders li { gap: 20px; }
-  .leaders .jersey { flex: 0 0 108px; font-size: 58px; }
-  .leaders li > div:last-child { display: flex; align-items: center; gap: 20px; }
-  .leaders b { flex: 0 0 104px; font-size: 118px; }
-  .leaders-w { margin-top: 0; font-size: 18px; }
+  .leaders li { gap: 16px; }
+  .leaders .jersey { flex: 0 0 min(108px, 23vw); font-size: min(58px, 13vw); }
+  .leaders li > div:last-child { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 16px; }
+  .leaders b { flex: 0 0 auto; min-width: 1.36em; font-size: min(118px, 23vw); }
+  .leaders-w { min-width: 0; margin-top: 0; font-size: 18px; overflow-wrap: anywhere; }
   .leaders-n { margin-top: 32px; font-size: 16px; }
 
   .season-top > img { position: static; width: 100%; height: clamp(260px, 84vw, 460px); object-position: 72% 100%; }
@@ -234,5 +238,5 @@
 @media (max-width: 370px) {
   .tiles .tile { padding-left: 7px; padding-right: 4px; } .tiles .tile span { font-size: 13.5px; }
   .seniors ul { gap: 26px 10px; } .seniors strong { font-size: 14px; }
-  .leaders li, .leaders li > div:last-child { gap: 14px; } .leaders .jersey { flex-basis: 84px; font-size: 46px; } .leaders b { flex-basis: 78px; font-size: 90px; } .leaders-w { font-size: 16px; min-width: 0; }
+  .leaders li, .leaders li > div:last-child { gap: 14px; } .leaders-w { font-size: 16px; }
 }

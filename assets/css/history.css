@@ -71,6 +71,7 @@
 .hi-recaps .rc-b { margin-left: min(168px, 14vw); }
 .hi-recaps > p { margin-top: 32px; }
 .hi-none { padding-bottom: clamp(80px, 9vw, 120px); }
+#det-finish:not([hidden]) ~ .hi-none { padding-top: clamp(56px, 6vw, 80px); }
 .hi-none .acts { margin-top: 26px; }
 
 @media (max-width: 960px) { .hi-book { grid-template-columns: minmax(0, 1fr); gap: 36px; } .hi-book > img { height: clamp(260px, 58vw, 460px); } }

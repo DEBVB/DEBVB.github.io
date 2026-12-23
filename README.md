@@ -9,14 +9,17 @@ The official website of the **Downingtown East Cougars Boys Volleyball** program
 - **Home**: changes with the calendar. In season it leads with the next match or
   last night's result, the record and team leaders. Between seasons it leads with
   the next open gym, then tryouts from a week before they start (or once the
-  open gyms are done), with a look back at last season and the seniors
+  open gyms are done), with a look back at last season and the seniors. The gold
+  panel asks for players until tryouts are over, then points to the clinics
 - **Schedule**: every match on one calendar, with results, directions and an
   "Add to calendar" button. Prints on one page
 - **Events**: open gyms, tryouts, practices, meetings and matches. Past ones drop
   off by themselves
-- **Roster**: both teams with headshots; pick a varsity player for season stats
+- **Roster**: both teams, with headshots once a team has one; pick a varsity
+  player for season stats
 - **News**: match recaps with set scores and team stats
-- **History**: a banner for every season, each with its schedule, rosters and recaps
+- **History**: a banner for every season, each with its schedule, rosters and
+  recaps. A season with only a record links to MaxPreps instead
 - **Coaches, Contact, Donate**
 - **Guides**: [score sheet](https://debvb.github.io/volleyball-scoring-guide.html)
   (with an 11-step trainer), rotations, libero rules, and PIAA rules
@@ -60,7 +63,8 @@ are listed at the top of [`js/sheets.js`](js/sheets.js).
 | Archive a season | Duplicate the live tabs as `Schedule YYYY`, `Roster YYYY` and `News YYYY`, add a row to the `Seasons` tab, then clear the rows in the live tabs. Until the new season is entered, Schedule, Roster and Home show the archived one, labeled as last season (details in `js/sheets.js`) |
 
 The record on the site covers the regular season: scrimmages and playoff matches
-are left out, the same way the `Seasons` tab counts it.
+are left out, the same way the `Seasons` tab counts it. Both are labeled on the
+schedule, so the results and the record add up.
 
 ## Contact
 

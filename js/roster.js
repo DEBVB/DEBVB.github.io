@@ -1,7 +1,8 @@
 /* Roster: both teams from the Roster tab. Headshots come from assets/headshots
-   by player name; a figure in the right number stands in until there is one. */
+   by player name. A team with none yet is a plain list; once one player has a
+   photo, a figure in the right number stands in for the others. */
 (function() {
-  var players = [], picked = 0;
+  var players = [], picked = 0, faces = {};   // faces: which teams have a photo
   var wide = matchMedia('(min-width: 900px)');
 
   // Headshots named "4-laveyra" count too
@@ -13,17 +14,19 @@
   function dec(n, d) { return n == null || !isFinite(n) ? '–' : (n < 0 ? '–' : '') + Math.abs(n).toFixed(d).replace(/^0(?=\.)/, d > 2 ? '' : '0'); }
   function hit(s) { return s.attempts ? (s.kills - s.errors) / s.attempts : null; }
 
+  function hasPhoto(p) { return !!(window.HEADSHOTS || {})[playerSlug(p.name)]; }
   function label(p) {
+    if (!faces[p.team]) return '<span class="ro-label"><b>' + esc(p.jersey) + '</b><span><strong>' + esc(p.name) + '</strong><small>' + esc([p.role, p.role ? p.year.toLowerCase() : p.year, p.height].filter(Boolean).join(', ')) + '</small></span></span>';
     return '<span class="ro-label">' + (p.jersey ? '<b>' + esc(p.jersey) + '</b>' : '') + '<span><strong>' + twoLines(p.name) + '</strong><small>' +
       [p.role, [p.year, p.height].filter(Boolean).join(', ')].filter(Boolean).map(esc).join('<br>') + '</small></span></span>';
   }
   function card(p, i, tone, pick) {
-    var face = '<span class="ro-frame">' + shotHTML(p, tone) + '</span>' + label(p);
+    var face = (faces[p.team] ? '<span class="ro-frame">' + shotHTML(p, tone) + '</span>' : '') + label(p);
     return '<li>' + (pick ? '<button type="button" class="ro-card" data-p="' + i + '" aria-pressed="false">' + face + '</button>' : '<div class="ro-card">' + face + '</div>') + '</li>';
   }
 
   function detail(p) {
-    var s = p.stats, h = '<div class="ro-frame">' + shotHTML(p, 'royal') + '</div><div class="pl-t">' + (p.jersey ? '<b>' + esc(p.jersey) + '</b>' : '') + '<div><h3>' + esc(p.name) + '</h3><p>' +
+    var s = p.stats, h = (faces[p.team] ? '<div class="ro-frame">' + shotHTML(p, 'royal') + '</div>' : '') + '<div class="pl-t">' + (p.jersey ? '<b>' + esc(p.jersey) + '</b>' : '') + '<div><h3>' + esc(p.name) + '</h3><p>' +
       esc([p.role, p.year && p.role ? p.year.toLowerCase() : p.year, p.height].filter(Boolean).join(', ')) + '</p></div></div>';
     if (!s) return h + '<p class="pl-none">No stats recorded yet this season.</p>';
     function cells(list) { return list.map(function(x) { return '<div><dt>' + x[0] + '</dt><dd' + (x[2] ? ' class="gold"' : '') + '>' + x[1] + '</dd></div>'; }).join(''); }
@@ -55,11 +58,13 @@
     players = rows.map(csvRowToPlayer).filter(function(p) { return p.name; }).map(withPhoto)
       .sort(function(a, b) { return (+a.jersey || 999) - (+b.jersey || 999); });
     var V = [], J = [];
-    players.forEach(function(p, i) { (p.team === 'jv' ? J : V).push(i); });
+    faces = {};
+    players.forEach(function(p, i) { if (!p.team) p.team = 'varsity'; (p.team === 'jv' ? J : V).push(i); if (hasPhoto(p)) faces[p.team] = true; });
     var stats = V.some(function(i) { return players[i].stats; });
     $('ro-panel').hidden = $('ro-pick').hidden = !stats;
     $('ro-in').classList.toggle('has-panel', stats);
     function list(id, at, tone, any) {
+      $(id).classList.toggle('is-plain', at.length > 0 && !faces[players[at[0]].team]);
       $(id).innerHTML = at.length ? at.map(function(i) { return card(players[i], i, tone, any || players[i].stats); }).join('') : '<li class="ro-say">This roster will be posted after tryouts.</li>';
     }
     list('varsity-grid', V, 'royal', stats);

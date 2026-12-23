@@ -13,7 +13,9 @@
     $('sched-keys').hidden = false;
     $('key-next').hidden = !next;
     var rec = archived && archived.record || schedRecord(rows);
-    $('sched-rec').textContent = rec.w + rec.l ? 'Record ' + rec.w + '–' + rec.l : '';
+    // Say what the record leaves out once a playoff match is on the calendar
+    var out = rows.some(function(r) { return isPlayoff(r) && resultOf(r); }) && !recordMatches(rows, rec).some(isPlayoff);
+    $('sched-rec').textContent = rec.w + rec.l ? (out ? 'Regular season ' : 'Record ') + rec.w + '–' + rec.l : '';
     $('sched-cal').innerHTML = archived ? '' : addCalHTML('Add to calendar', schedUpcoming(rows).map(calFromMatch));
   }
   function say(html) {

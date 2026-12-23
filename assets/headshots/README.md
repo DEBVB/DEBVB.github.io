@@ -12,5 +12,7 @@ Add a photo here and it shows up on the roster by itself.
 4. On GitHub: open this folder, **Add file**, **Upload files**, drop them in, **Commit changes**.
    The site updates in a minute or two.
 
-Until a player has a photo, the roster shows a plain figure wearing that player's number.
+Until a team has its first photo, the roster lists that team by number and name. After
+that, anyone still without a photo shows as a plain figure wearing their number, so it
+looks best to add a whole team at once.
 To take a photo down, delete the file here.
