@@ -69,8 +69,8 @@
     var lead = e.key === 'match' ? capital(when) : g.length > 1 ? 'Next one is ' + when : capital(when);
     return '<section class="wrap ev-next"><div class="ev-next-in"><div class="ev-next-t"><h2 class="big">' + esc(e.name) + '</h2>' +
       '<p class="ev-when">' + lead + (timePlace(e) ? '<br>' + esc(timePlace(e)) : '') + '</p>' +
-      ([e.key === 'match' ? e.address : '', e.notes, alsoOn(g)].filter(Boolean).length
-        ? '<p class="ev-also">' + [e.key === 'match' ? stop(e.address) : '', stop(e.notes), alsoOn(g)].filter(Boolean).map(esc).join(' ') + '</p>' : '') +
+      ([e.key === 'match' ? e.address : '', eventWho(e), e.notes, alsoOn(g)].filter(Boolean).length
+        ? '<p class="ev-also">' + [e.key === 'match' ? stop(e.address) : '', eventWho(e), stop(e.notes), alsoOn(g)].filter(Boolean).map(esc).join(' ') + '</p>' : '') +
       '<div class="acts">' + addCalHTML('Add to calendar', g.map(calFromEvent)) + directions(e) +
       (e.key === 'match' ? '<a class="link"' + ext(DE_HUDL_URL) + '>Watch on Hudl</a>' : '') + '</div></div>' +
       '<img src="/assets/img/five.webp" alt="Five Cougars pose arm in arm in the gym" width="1300" height="867" decoding="async"></div></section>';
@@ -89,10 +89,11 @@
       }).join('') + '</ul></div></section>';
   }
 
-  function rowHTML(g) {
-    var e = g[0];
+  /** told: the page already says who open gym is for, above this row. */
+  function rowHTML(g, told) {
+    var e = g[0], who = told ? '' : eventWho(e);
     return '<article class="ev-row"><div><b>' + monthDay(e.d) + '</b>' + _DOWL[e.d.getDay()] + '</div><div><h3>' + esc(e.name) + '</h3><p>' +
-      [stop(timePlace(e)), stop(e.notes), alsoOn(g)].filter(Boolean).map(esc).join(' ').replace(/\.$/, g.length > 1 || e.notes ? '.' : '') + '</p></div>' +
+      [stop(timePlace(e)), who, stop(e.notes), alsoOn(g)].filter(Boolean).map(esc).join(' ').replace(/\.$/, g.length > 1 || who || e.notes ? '.' : '') + '</p></div>' +
       '<div class="acts">' + (e.key === 'match' && e.row && !isHomeRow(e.row) && e.address ? '<a class="link"' + ext(mapsURL(e.address)) + '>Directions</a>' : '') + addCalHTML('Add to calendar', g.map(calFromEvent), 'link') + '</div></article>';
   }
 
@@ -108,7 +109,7 @@
       var first = up[0] === trial ? null : up[0];
       html = (first ? nextHTML(first) : '') + (trial ? tryoutsHTML(trial) : '');
       var rest = up.filter(function(g) { return g !== first && g !== trial; });
-      if (rest.length) html += '<section class="wrap ev-rest"><h2 class="h2">After that</h2>' + rest.map(rowHTML).join('') + '</section>';
+      if (rest.length) html += '<section class="wrap ev-rest"><h2 class="h2">After that</h2>' + rest.map(function(g) { return rowHTML(g, !!first && !!eventWho(first[0])); }).join('') + '</section>';
     }
     $('ev-list').innerHTML = html;
     var b = $('ev-all');

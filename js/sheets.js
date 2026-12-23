@@ -75,6 +75,9 @@
      Address   – optional Google Maps destination → adds a Directions button
      Notes     – optional one-liner, e.g. Bring a water bottle and court shoes
 
+   Open gyms say "Open to every Downingtown East student" by themselves. For a
+   night that isn't, start its note with who it is open to: Open to ...
+
    One row per date — a weekly open gym is one row per week. Rows that are
    identical apart from the date (same Title, Type, Time, EndTime, Location,
    Address and Notes) show on the site as ONE entry, e.g. "Open
@@ -494,6 +497,11 @@ function eventTimeText(e) {
   if (t.end == null) return fmtClock(t.start);
   var a = fmtClock(t.start), b = fmtClock(t.end);
   return (a.slice(-2) === b.slice(-2) ? a.slice(0, -3) : a) + ' to ' + b;
+}
+
+/** Who an event is for, when that's the same every time. A note that says "Open to ..." wins. */
+function eventWho(e) {
+  return e.key === 'opengym' && !/\bopen to\b/i.test(e.notes || '') ? 'Open to every Downingtown East student.' : '';
 }
 function eventStartText(e) { var t = eventTimes(e); return t.start == null ? (e.time || '') : fmtClock(t.start); }
 

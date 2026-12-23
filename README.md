@@ -53,7 +53,7 @@ are listed at the top of [`js/sheets.js`](js/sheets.js).
 | Task | How |
 |---|---|
 | Add a match or result | Edit the `Schedule` tab in the Google Sheet |
-| Add an open gym, tryout, practice, meeting, clinic or fundraiser | Add a row to the `Events` tab. It shows on Events, Home and the running bar |
+| Add an open gym, tryout, practice, meeting, clinic or fundraiser | Add a row to the `Events` tab. It shows on Events, Home and the running bar. Open gyms say "Open to every Downingtown East student" by themselves; for a night that's different, start its note with "Open to ..." |
 | Post news or a recap | Add a row to the `News` tab (`ShowOnHome: yes` puts it on Home) |
 | Show set scores with a recap | Put them in the recap ("25-18, 25-12, 25-16") or in a `SetScores` column |
 | Update player stats | Edit the `Roster` tab |

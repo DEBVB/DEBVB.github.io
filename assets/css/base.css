@@ -266,7 +266,7 @@ details[open] > summary .plus .v { display: none; }
 /* ── EAST bleachers: the home hero ─────────────────────────────────────────
    Sized by the height of the window, so the headline under it is on the first
    screen of a laptop too. The word and the people scale with it. */
-.bleachers { --h: clamp(290px, 44vh, 480px); position: relative; overflow: hidden; height: var(--h); background: linear-gradient(var(--royal) calc(100% - 6px), var(--navy) 0); }
+.bleachers { --h: clamp(280px, 39vh, 480px); position: relative; overflow: hidden; height: var(--h); background: linear-gradient(var(--royal) calc(100% - 6px), var(--navy) 0); }
 .bl-word { position: absolute; left: 0; right: 0; top: calc(var(--h) * .08); text-align: center; font: 900 min(52vw, calc(var(--h) * 1.36))/.8 var(--disp); letter-spacing: .012em; color: var(--gold); white-space: nowrap; }
 .bl-slats, .bl-dim { position: absolute; inset: 0 0 6px; }
 .bl-slats { background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, .07) 0, rgba(255, 255, 255, 0) 12px, rgba(9, 18, 52, .1) 36px, rgba(9, 18, 52, .55) 36px, rgba(9, 18, 52, .55) 40px); }
@@ -275,12 +275,12 @@ details[open] > summary .plus .v { display: none; }
 .bl-people { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); filter: drop-shadow(0 6px 22px rgba(9, 18, 52, .5)); }
 .bl-people img { max-width: none; width: auto; height: calc(var(--h) * .9); -webkit-mask-image: linear-gradient(to top, transparent 1%, #000 15%); mask-image: linear-gradient(to top, transparent 1%, #000 15%); }
 @media (max-width: 720px) {
-  .bleachers { height: clamp(230px, 70vw, 420px); }
-  .bl-word { top: 5vw; font-size: 50.2vw; }
+  .bleachers { height: clamp(200px, 62vw, 400px); }
+  .bl-word { top: 4vw; font-size: 50.2vw; }
   .bl-slats { background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, .07) 0, rgba(255, 255, 255, 0) 7px, rgba(9, 18, 52, .1) 18px, rgba(9, 18, 52, .55) 18px, rgba(9, 18, 52, .55) 22px); }
   .bl-fade { height: 36%; }
-  .bl-people img { height: auto; width: 84vw; }
-  .bl-people.is-lineup img { width: 66vw; }
+  .bl-people img { height: auto; width: 78vw; }
+  .bl-people.is-lineup img { width: 60vw; }
 }
 
 /* ── A sleeveless jersey with a number on it ─────────────────────────────── */

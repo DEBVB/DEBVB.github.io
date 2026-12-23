@@ -81,7 +81,7 @@
       t: (e.key === 'opengym' ? e.name.replace(/ /g, '\u00a0') : e.name) + ' ' + (wait === 0 ? (start >= 1020 ? 'tonight' : 'today') : wait === 1 ? 'tomorrow' : monthDay(e.d).replace(' ', '\u00a0')),
       dated: true,
       a: when + (e.place ? ' ' + esc(placeText(e.place)) : ''),
-      b: e.notes ? e.notes.replace(/\s*[.!]*\s*$/, '') + '.' : '',
+      b: [eventWho(e), e.notes ? e.notes.replace(/\s*[.!]*\s*$/, '') + '.' : ''].filter(Boolean).join(' '),
       c: REMIND_SAY,
       acts: btn(REMIND_URL, 'Join the Remind list') + (e.key === 'opengym' ? btn('/events.html#open-gym', more ? 'See every open gym' : 'See open gym details', 'link') : btn('/events.html', 'See all events', 'link'))
     };
