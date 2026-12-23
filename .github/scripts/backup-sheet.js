@@ -20,7 +20,7 @@ async function read(tab) {
       if (!/text\/csv/.test(res.headers.get('content-type') || '')) throw new Error('not a CSV; is the sheet still shared with "Anyone with the link"?');
       const rows = site._csvToObjects(site._parseCSV(await res.text()));
       const right = site._isRightTab(tab, rows);
-      console.log(tab + ': ' + (right ? rows.length + ' rows' : 'no such tab') + ' [' + res.headers.get('cache-control') + ']');
+      console.log(tab + ': ' + (right ? rows.length + ' rows' : 'no such tab'));
       return right ? rows : null;
     } catch (e) {
       if (i === 3) throw new Error('Could not read the "' + tab + '" tab: ' + e.message);
