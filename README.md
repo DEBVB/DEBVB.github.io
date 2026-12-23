@@ -11,8 +11,8 @@ The official website of the **Downingtown East Cougars Boys Volleyball** program
   the next open gym, then tryouts from a week before they start (or once the
   open gyms are done), with a look back at last season and the seniors. The gold
   panel asks for players until tryouts are over, then points to the clinics
-- **Schedule**: every match on one calendar, with results, directions and an
-  "Add to calendar" button. Prints on one page
+- **Schedule**: the next match, then every match on one calendar, with results,
+  directions and an "Add to calendar" button. Prints on one page
 - **Events**: open gyms, tryouts, practices, meetings and matches. Past ones drop
   off by themselves
 - **Roster**: both teams, with headshots once a team has one; pick a varsity

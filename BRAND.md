@@ -40,8 +40,10 @@ variables (`var(--gold)`), not raw colors.
 - Photos fade into the navy page or meet it at a clean edge. White cards may
   overlap a photo; text never sits straight on a busy one.
 - The running bar stays at the top of every page.
-- Phones: everything stacks in one column at 720px. The menu becomes a button
-  below 1060px.
+- Phones: everything stacks in one column at 720px. Calendars turn into lists at
+  960px, where their boxes get too narrow for team names. The menu becomes a
+  button at 1060px, and from there down the header stays on screen: anything else
+  that sticks starts at `var(--stick)`.
 
 ## Pieces to reuse
 
@@ -49,12 +51,12 @@ variables (`var(--gold)`), not raw colors.
 |---|---|
 | `.h1` `.h2` `.h3` `.big` | Headline sizes |
 | `.btn`, `.btn-line`, `.btn-navy`, `.btn-royal` | Buttons. `.btn` is gold: one per group |
-| `.link` | Underlined text link |
+| `.link` | Underlined text link. One that stands alone gets extra room for a thumb on touch screens |
 | `.on-royal` `.on-gold` `.on-deep` `.on-white` | Section backgrounds, with text to match |
-| `.cal`, `.agenda`, `.tiles` | Calendar, and its phone versions |
+| `.cal`, `.agenda`, `.tiles` | Calendar, and its phone and tablet versions |
 | `.sets` | Set-by-set score table |
 | `.jersey` | A sleeveless jersey with a number |
-| `.bleachers` | EAST across the bleachers, with the team in front. Short enough that the headline under it is on the first screen |
+| `.bleachers` | EAST across the bleachers, with the team in front. Short enough that the headline under it is on the first screen. Keep the whole E in view, foot included, or it says FAST |
 | `.about` | The closed panel of page text at the foot of a page |
 
 ## Results and events

@@ -4,7 +4,6 @@
   function show(id, html) { var el = $(id); if (html != null) el.innerHTML = html; el.hidden = false; }
   function hide(id) { $(id).hidden = true; }
   function btn(href, text, cls) { return '<a class="' + (cls || 'btn') + '"' + (/^http/.test(href) ? ext(href) : ' href="' + href + '"') + '>' + text + '</a>'; }
-  function noZip(a) { return String(a || '').replace(/,?\s*\d{5}(-\d{4})?\s*$/, ''); }
   function at(r) { var t = matchTime(r); return dayLong(rowDate(r)) + (t ? ' at ' + t : ''); }
 
   var REMIND_SAY = 'Remind is where we send schedule updates and announcements.';
@@ -210,7 +209,7 @@
     });
     flush();
     $('ahead-in').innerHTML = html + '<div class="agenda">' + phone + '</div>';
-    $('ahead-cal').innerHTML = addCalHTML('Add to calendar', list.map(calFromEvent));
+    $('ahead-cal').innerHTML = addCalHTML('Add to calendar', list.map(calFromEvent), 'btn btn-line');
     show('ahead');
   }
 

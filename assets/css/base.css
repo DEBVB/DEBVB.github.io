@@ -29,6 +29,7 @@
   --text: 'Instrument Sans', Arial, sans-serif;
   --pad: 40px;
   --gap: clamp(72px, 9.6vw, 128px);   /* space between sections */
+  --stick: 0px;          /* height of the header while it stays on screen */
 }
 @media (max-width: 720px) { :root { --pad: 20px; } }
 
@@ -84,6 +85,11 @@ button.link { padding: 0; border: 0; background: none; }
 .btn-royal:hover { background: var(--navy); border-color: var(--navy); }
 .btn:disabled { opacity: .35; cursor: default; background: transparent; color: inherit; border-color: currentColor; }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
+/* Room for a thumb around a link that stands alone. Links inside a sentence stay as they are. */
+@media (pointer: coarse) {
+  .acts { row-gap: 20px; }
+  .acts > .link, .sec-head > .link, .season-t > .link, p:not(.note, .lead) > .link:only-child { display: inline-block; padding: 10px 0; margin: -10px 0; }
+}
 
 .sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 40px; margin-bottom: clamp(26px, 3.4vw, 42px); }
 .note { font-size: 19px; line-height: 1.55; max-width: 38em; }
@@ -138,12 +144,23 @@ button.link { padding: 0; border: 0; background: none; }
   .menu a[aria-current] { color: var(--gold); }
 }
 @media (max-width: 720px) {
-  .head-in { padding-top: 16px; padding-bottom: 16px; }
   .brand { gap: 14px; }
   .brand img { width: 47px; height: 52px; }
   .brand-t { font-size: 22px; line-height: 1.15; }
 }
 @media (max-width: 350px) { .brand { gap: 10px; } .brand-t { font-size: 18px; } .brand img { width: 38px; height: 42px; } .menu-btn { min-width: 0; padding: 0 12px; } }
+
+/* On phones and tablets the header is slim and stays on screen, so the menu is
+   always in reach. Anything else that sticks, or is scrolled to, clears it by
+   --stick. A phone held sideways is too short to give up the room. */
+@media screen and (max-width: 1060px) { .head-in { padding-top: 10px; padding-bottom: 10px; } }
+@media screen and (max-width: 1060px) and (min-height: 480px) {
+  :root { --stick: 88px; }
+  html { scroll-padding-top: var(--stick); }
+  .head { position: sticky; top: 0; }
+  .menu { max-height: calc(100vh - var(--stick)); max-height: calc(100dvh - var(--stick)); overflow-y: auto; }
+}
+@media screen and (max-width: 720px) and (min-height: 480px) { :root { --stick: 72px; } }
 
 /* ── Page title ──────────────────────────────────────────────────────────── */
 .page-top { padding-top: 36px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 22px 48px; margin-bottom: clamp(26px, 3.4vw, 44px); }
@@ -216,7 +233,7 @@ details[open] > summary .plus .v { display: none; }
 .keys .k-line { border: 2px solid var(--rule-hi); }
 .keys .k-gold { background: var(--gold); }
 
-/* The same dates on a phone: day tiles, a month at a time */
+/* The same dates on a phone or tablet: day tiles, a month at a time */
 .agenda { display: none; }
 .ag-m { margin: 44px 0 14px; font: 800 34px/1.1 var(--disp); }
 .ag-m:first-child { margin-top: 0; }
@@ -232,6 +249,7 @@ details[open] > summary .plus .v { display: none; }
 .ag-s .cal-r { color: var(--soft); font-size: 24px; }
 .ag-s .won { color: var(--gold); }
 .ag-s a { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; padding: 4px 0; margin: -4px 0; }
+@media (pointer: coarse) { .ag-s a { padding: 10px 0; margin: -10px 0; } }
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
 .tiles .tile { height: 116px; }
 .tiles .tile b { font-size: 72px; }
@@ -239,9 +257,18 @@ details[open] > summary .plus .v { display: none; }
 .tiles ~ p strong { display: block; font: 800 27px/1.15 var(--disp); color: #fff; }
 .tiles-g + .tiles-g { margin-top: 26px; }
 .ag-gap { margin: 30px 0 0; padding: 18px 16px; background: var(--deep); border: 1px solid var(--rule); font-size: 16px; color: var(--soft); }
-@media (max-width: 720px) {
+/* Matches already played, folded up under the ones to come */
+.ag-past { margin-top: 44px; border-top: 1px solid var(--rule); }
+.ag-past > summary { display: flex; align-items: center; justify-content: space-between; min-height: 72px; font: 800 28px/1.1 var(--disp); }
+.ag-past > summary + .ag-m { margin-top: 14px; }
+/* Under 960px the calendar's boxes are too narrow for team names, so the list takes over */
+@media screen and (max-width: 960px) {
   .cal-box { display: none; }
   .agenda { display: block; }
+}
+@media screen and (min-width: 721px) and (max-width: 960px) {
+  .agenda ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
+  .tiles { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
 }
 
 /* ── Set scores ──────────────────────────────────────────────────────────── */
@@ -265,22 +292,25 @@ details[open] > summary .plus .v { display: none; }
 
 /* ── EAST bleachers: the home hero ─────────────────────────────────────────
    Sized by the height of the window, so the headline under it is on the first
-   screen of a laptop too. The word and the people scale with it. */
-.bleachers { --h: clamp(280px, 39vh, 480px); position: relative; overflow: hidden; height: var(--h); background: linear-gradient(var(--royal) calc(100% - 6px), var(--navy) 0); }
-.bl-word { position: absolute; left: 0; right: 0; top: calc(var(--h) * .08); text-align: center; font: 900 min(52vw, calc(var(--h) * 1.36))/.8 var(--disp); letter-spacing: .012em; color: var(--gold); white-space: nowrap; }
+   screen of a laptop too. The word and the people scale with it. The letters are
+   spread so the team stands in front of A and S only: with its foot hidden, the
+   E reads as an F. */
+.bleachers { --h: clamp(280px, min(39vh, 34vw), 480px); position: relative; overflow: hidden; height: var(--h); background: linear-gradient(var(--royal) calc(100% - 6px), var(--navy) 0); }
+.bl-word { position: absolute; left: 0; right: 0; top: calc(var(--h) * .07); text-align: center; font: 900 min(31vw, calc(var(--h) * .98))/.8 var(--disp); letter-spacing: .3em; text-indent: .3em; color: var(--gold); white-space: nowrap; }
 .bl-slats, .bl-dim { position: absolute; inset: 0 0 6px; }
 .bl-slats { background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, .07) 0, rgba(255, 255, 255, 0) 12px, rgba(9, 18, 52, .1) 36px, rgba(9, 18, 52, .55) 36px, rgba(9, 18, 52, .55) 40px); }
 .bl-dim { background: radial-gradient(ellipse 62% 95% at 50% 45%, rgba(9, 18, 52, 0) 45%, rgba(9, 18, 52, .5) 100%); }
-.bl-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 40%; background: linear-gradient(to top, var(--navy) 0, var(--navy) 12%, rgba(14, 27, 69, .84) 32%, rgba(14, 27, 69, .5) 60%, rgba(14, 27, 69, .17) 82%, rgba(14, 27, 69, 0) 100%); }
+.bl-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 17%; background: linear-gradient(to top, var(--navy) 0, var(--navy) 10%, rgba(14, 27, 69, .6) 45%, rgba(14, 27, 69, 0) 100%); }
 .bl-people { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); filter: drop-shadow(0 6px 22px rgba(9, 18, 52, .5)); }
-.bl-people img { max-width: none; width: auto; height: calc(var(--h) * .9); -webkit-mask-image: linear-gradient(to top, transparent 1%, #000 15%); mask-image: linear-gradient(to top, transparent 1%, #000 15%); }
+.bl-people img { max-width: none; width: auto; height: calc(var(--h) * .74); -webkit-mask-image: linear-gradient(to top, transparent 1%, #000 15%); mask-image: linear-gradient(to top, transparent 1%, #000 15%); }
 @media (max-width: 720px) {
   .bleachers { height: clamp(200px, 62vw, 400px); }
-  .bl-word { top: 4vw; font-size: 50.2vw; }
+  .bl-word { top: 4vw; font-size: 45vw; letter-spacing: .06em; text-indent: .06em; }
   .bl-slats { background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, .07) 0, rgba(255, 255, 255, 0) 7px, rgba(9, 18, 52, .1) 18px, rgba(9, 18, 52, .55) 18px, rgba(9, 18, 52, .55) 22px); }
-  .bl-fade { height: 36%; }
-  .bl-people img { height: auto; width: 78vw; }
-  .bl-people.is-lineup img { width: 60vw; }
+  .bl-fade { height: 24%; }
+  .bl-people { left: 53%; }
+  .bl-people img { height: auto; width: 60vw; }
+  .bl-people.is-lineup img { width: 48vw; }
 }
 
 /* ── A sleeveless jersey with a number on it ─────────────────────────────── */

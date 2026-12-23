@@ -1,6 +1,6 @@
 /* The 11-step score sheet trainer */
 .tr > .wrap { padding-top: clamp(48px, 5.6vw, 72px); padding-bottom: clamp(56px, 6.9vw, 88px); display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 36px 56px; align-items: start; }
-.tr-rail { position: sticky; top: 24px; }
+.tr-rail { position: sticky; top: calc(var(--stick) + 24px); }
 .tr-rail button { display: flex; align-items: center; width: 100%; min-height: 46px; padding: 6px 16px; border: 0; background: none; font-weight: 600; text-align: left; }
 .tr-rail button:hover { background: var(--navy); }
 .tr-rail [aria-current] { background: var(--gold) !important; color: var(--navy); }
@@ -10,7 +10,7 @@
 #tr-body:focus { outline: 0; }
 .tr-page h2 { font: 900 clamp(40px, 4.4vw, 56px)/1 var(--disp); text-wrap: balance; }
 .tr-page h3 { margin: 44px 0 14px; font: 800 30px/1.1 var(--disp); }
-.tr-page h4 { margin: 0 0 4px; font-size: 18px; line-height: 1.35; }
+.tr-page h4, .tr-page .tr-h { margin: 0 0 4px; font: 700 18px/1.35 var(--text); }
 .tr-page p, .tr-page li { max-width: 42em; }
 .tr-page p + p { margin-top: 12px; }
 .tr-lead { margin: 16px 0 30px; font-size: 19px; line-height: 1.55; }
@@ -32,7 +32,7 @@
 .tr-warn { background: none; border: 3px solid var(--red); }
 .tr-warn ul { margin-top: 10px; padding-left: 22px; list-style: disc; } .tr-warn li { margin-bottom: 6px; }
 .tr-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: 28px 44px; }
-.tr-two > div > h4 { padding-top: 16px; border-top: 3px solid var(--royal); }
+.tr-two > div > :first-child { padding-top: 16px; border-top: 3px solid var(--royal); }
 .tr-page table { width: 100%; }
 .tr-page th, .tr-page td { padding: 10px 14px 10px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule-lt); line-height: 1.4; }
 .tr-page thead th { border-bottom: 2px solid var(--navy); font-size: 16px; color: var(--ink2); font-weight: 600; }
