@@ -93,6 +93,11 @@ button.link { padding: 0; border: 0; background: none; }
 
 .sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 40px; margin-bottom: clamp(26px, 3.4vw, 42px); }
 .note { font-size: 19px; line-height: 1.55; max-width: 38em; }
+/* Something is off: said in full, above what comes next */
+.off-say { padding: 14px 20px; border: 2px solid var(--rule-hi); font-size: 19px; line-height: 1.45; font-weight: 600; }
+/* The sheet can't be reached and the page is a saved copy */
+.saved-note { padding: 12px 0; background: var(--deep); font-size: 16px; line-height: 1.5; color: var(--soft); }
+.saved-note .wrap { display: block; }
 .wait::after { content: '\2026'; }
 
 .skip-link { position: absolute; left: 12px; top: -80px; z-index: 50; padding: 12px 20px; background: #fff; color: var(--navy); font-weight: 700; }
@@ -114,6 +119,7 @@ button.link { padding: 0; border: 0; background: none; }
 .bar-o { font: 800 20px/1.25 var(--disp); letter-spacing: .005em; }
 .bar-r { font-size: 14px; line-height: 1.5; font-weight: 600; color: var(--pale); }
 .bar-r.won { color: var(--gold); }
+.bar-c.is-off .bar-o { color: var(--pale); text-decoration: line-through; text-decoration-thickness: 2px; }
 .bar-c.is-next { background: var(--gold); border-right-color: var(--gold); color: var(--navy); }
 .bar-c.is-next span { color: var(--navy); }
 .bar-c.is-next:focus-visible { outline-color: var(--navy); }
@@ -225,6 +231,8 @@ details[open] > summary .plus .v { display: none; }
 .cal td.is-gold.is-today .cal-n { color: var(--navy); }
 .cal .cal-gap { height: auto; padding: 22px 12px; background: var(--deep); font-size: 17px; color: var(--soft); }
 .cal .won { color: var(--gold); }
+.cal .is-off, .cal .is-off .cal-t, .cal td.is-off .cal-n { color: var(--soft); }
+.cal .is-off .cal-t, .ag.is-off .ag-t { text-decoration: line-through; text-decoration-thickness: 2px; }
 
 .keys { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; margin-bottom: 24px; font-size: 16px; font-weight: 600; }
 .keys span { display: inline-flex; align-items: center; gap: 10px; }
@@ -242,6 +250,8 @@ details[open] > summary .plus .v { display: none; }
 .tile b { display: block; margin-top: 5px; font: 900 56px/.86 var(--disp); }
 .tile.is-home, .tile.is-open { background: var(--royal); }
 .tile.is-gold { background: var(--gold); color: var(--navy); }
+.tile.is-off { box-shadow: inset 0 0 0 1px var(--rule); color: var(--soft); }
+.ag.is-off .ag-t { color: var(--soft); }
 .tile.is-line { box-shadow: inset 0 0 0 2px var(--rule-hi); }
 .ag { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 16px; align-items: center; padding: 8px 0; }
 .ag-t { display: block; font: 800 27px/1.05 var(--disp); }

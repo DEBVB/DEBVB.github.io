@@ -103,7 +103,7 @@
         if (!d) return;
         if (!k || k.m !== d.getMonth()) months.push(k = { m: d.getMonth(), rows: [] });
         k.rows.push('<li><span>' + d.getDate() + '</span><span><strong>' + esc(oppText(r)) + '</strong>' + (isPlayoff(r) ? '<br><small>Playoffs</small>' : isScrim(r) && resultOf(r) ? '<br><small>Scrimmage</small>' : '') + '</span>' +
-          (resultOf(r) ? '<b' + (resultOf(r) === 'W' ? ' class="won"' : '') + '>' + esc(resultText(r)) + '</b>' : '<small>' + (isScrim(r) ? 'Scrimmage' : 'No result') + '</small>') + '</li>');
+          (resultOf(r) ? '<b' + (resultOf(r) === 'W' ? ' class="won"' : '') + '>' + esc(resultText(r)) + '</b>' : '<small>' + (matchOff(r) || (isScrim(r) ? 'Scrimmage' : 'No result')) + '</small>') + '</li>');
       });
       $('det-results').innerHTML = '<h2 class="h2">Every result</h2><div class="hi-months">' + months.map(function(k, i) {
         return '<div><h3>' + _MONL[k.m] + '</h3><ul>' + k.rows.join('') + '</ul>' + (i === months.length - 1 && k.rows.length < 7 ? '<img src="/assets/img/block.webp" alt="Cougars go up for a block at the net" width="900" height="1350" loading="lazy" decoding="async">' : '') + '</div>';

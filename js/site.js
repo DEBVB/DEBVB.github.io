@@ -49,29 +49,35 @@ var PLUS = '<svg class="plus" viewBox="0 0 22 22" aria-hidden="true"><path d="M2
 /*
    YEAR is what the bar and the home page are drawn from:
      rows      the live Schedule tab ([] between seasons)
-     events    upcoming rows of the Events tab
+     events    rows of the Events tab that haven't finished
+     off       events and matches ahead that were cancelled or postponed
      inSeason  true from a week before the first match to a week after the last
-     next      the next unplayed match, or null
+     next      the next unplayed match, or the one being played now, or null
+     due       the last match, when it's over and its result isn't in yet, or null
      last      { year, rows, record, finish, notes }: this season once it has
                results, else the newest archived one; null when there is none
      ready     false until everything needed for the current state has arrived
-   onYear(fn) runs fn now if it can, and again whenever fresher data lands.
+   onYear(fn) runs fn now if it can, and again whenever fresher data lands or
+   the clock moves something along: an open gym starts, a match ends, a new day.
 */
-var YEAR = { rows: null, events: null, seasons: null, archive: null, ready: false };
+var YEAR = { rows: null, allEvents: null, seasons: null, archive: null, ready: false };
 var _yearFns = [];
 function onYear(fn) { _yearFns.push(fn); if (YEAR.ready) fn(YEAR); }
 
 function _setYear() {
   var y = YEAR;
-  if (y.rows === null || y.events === null) return;
+  if (y.rows === null || y.allEvents === null) return;
   var up = schedUpcoming(y.rows), played = schedPlayed(y.rows), today = today0();
   var begun = y.rows.some(function(r) { var d = rowDate(r); return d && d <= today; });
+  y.events = eventsUpcoming(y.allEvents);
+  y.off = eventsSorted(eventsUpcoming(y.allEvents, true).concat(schedUpcoming(y.rows, true).map(eventFromMatch)).filter(function(e) { return e.off; }));
+  y.due = schedSorted(y.rows).filter(scoreDue).pop() || null;
   y.upcoming = up;
   y.next = up[0] || null;
   y.played = played.filter(function(r) { return !isScrim(r); });
   y.year = schedYear(y.rows);
   y.inSeason = y.next ? begun || daysBetween(today, rowDate(y.next)) <= 7
-                      : played.length > 0 && daysBetween(rowDate(played[0]), today) <= 7;
+                      : !!y.due || played.length > 0 && daysBetween(rowDate(played[0]), today) <= 7;
 
   function seasonRow(yr) { return seasonRows(y.seasons).filter(function(s) { return +s.Year === +yr; })[0] || {}; }
   y.last = null;
@@ -100,27 +106,32 @@ function _loadArchive(yr) {
   fetchSeasonTab('Schedule', yr, function(err, rows) { YEAR.archive = err ? [] : rows; _setYear(); });
 }
 
-fetchSheet('Schedule', function(err, rows) { YEAR.rows = err ? [] : rows; YEAR.failed = !!err; _setYear(); });
-fetchSheet('Events', function(err, rows) {
-  YEAR.allEvents = err ? [] : rows.map(eventFromRow).filter(Boolean);
-  YEAR.events = eventsUpcoming(YEAR.allEvents);
-  _setYear();
-});
-fetchSheet('Seasons', function(err, rows) { YEAR.seasons = err ? [] : rows; _setYear(); });
+watchSheet('Schedule', function(err, rows) { YEAR.rows = err ? [] : rows; _setYear(); });
+watchSheet('Events', function(err, rows) { YEAR.allEvents = err ? [] : rows.map(eventFromRow).filter(Boolean); _setYear(); });
+watchSheet('Seasons', function(err, rows) { YEAR.seasons = err ? [] : rows; _setYear(); });
+
+/** "Open gym tomorrow is cancelled." for each event or match in the list. */
+function offSay(list) {
+  return list.map(function(e) {
+    var n = daysBetween(today0(), e.d);
+    return (e.row ? 'The match ' : '') + e.name + (n === 0 ? ' today' : n === 1 ? ' tomorrow' : ' on ' + dayLong(e.d)) + ' is ' + e.off.toLowerCase() + '.';
+  }).join(' ');
+}
 
 // ── Running bar ───────────────────────────────────────────────────────────────
 (function() {
-  var track = $('bar-track'), prev = $('bar-prev'), next = $('bar-next'), bar = $('bar');
+  var track = $('bar-track'), prev = $('bar-prev'), next = $('bar-next'), bar = $('bar'), shown = null;
 
   function cell(o) {
-    return '<a class="bar-c' + (o.next ? ' is-next' : '') + '" href="' + o.href + '">' +
-      '<span class="bar-d">' + (o.next ? (o.d - today0() === 0 ? 'Today, ' + _MONS[o.d.getMonth()] + ' ' + o.d.getDate() : dayShort(o.d) + ', next') : dayShort(o.d)) + '</span>' +
+    return '<a class="bar-c' + (o.next ? ' is-next' : o.off ? ' is-off' : '') + '" href="' + o.href + '">' +
+      '<span class="bar-d">' + (o.on ? 'On now' : o.next ? (o.d - today0() === 0 ? 'Today, ' + _MONS[o.d.getMonth()] + ' ' + o.d.getDate() : dayShort(o.d) + ', next') : dayShort(o.d)) + '</span>' +
       '<span class="bar-o">' + esc(o.name) + '</span>' +
       '<span class="bar-r' + (o.won ? ' won' : '') + '">' + (o.line ? esc(o.line) : '&nbsp;') + '</span></a>';
   }
   function matchCell(r, href) {
-    return { d: rowDate(r), t: rowDate(r).getTime() + (matchMins(r) || 0) * 60000, name: oppText(r), won: resultOf(r) === 'W', href: href, up: !r.Result && rowDate(r) >= today0(),
-      line: resultText(r) || (isScrim(r) ? 'Scrimmage' : [isPlayoff(r) ? 'Playoffs' : '', matchTime(r)].filter(Boolean).join(', ')) };
+    var p = matchPhase(r);
+    return { d: rowDate(r), t: rowDate(r).getTime() + (matchMins(r) || 0) * 60000, name: oppText(r), won: resultOf(r) === 'W', href: href, on: p === 'on', up: p === 'on' || p === 'ahead', off: matchOff(r),
+      line: resultText(r) || matchOff(r) || (scoreDue(r) ? 'Final score coming' : isScrim(r) ? 'Scrimmage' : [isPlayoff(r) ? 'Playoffs' : '', matchTime(r)].filter(Boolean).join(', ')) };
   }
 
   onYear(function(y) {
@@ -132,9 +143,9 @@ fetchSheet('Seasons', function(err, rows) { YEAR.seasons = err ? [] : rows; _set
       // month after the last match, then live on History.
       var ms = y.last && y.last.live ? y.last.matches : [];
       cells = ms.length && daysBetween(rowDate(ms[ms.length - 1]), today0()) <= 31 ? ms.map(function(r) { return matchCell(r, '/schedule.html'); }) : [];
-      var ahead = y.events.map(function(e) {
-        return { d: e.d, t: eventSortValue(e), name: e.name, line: eventStartText(e), href: '/events.html', up: true };
-      }).concat(y.upcoming.map(function(r) { return matchCell(r, '/schedule.html'); }));
+      var ahead = eventsUpcoming(y.allEvents, true).map(function(e) {
+        return { d: e.d, t: eventSortValue(e), name: e.name, line: e.off || eventStartText(e), href: '/events.html', on: !e.off && eventPhase(e) === 'on', up: !e.off, off: e.off };
+      }).concat(schedUpcoming(y.rows, true).map(function(r) { return matchCell(r, '/schedule.html'); }));
       ahead.sort(function(a, b) { return a.t - b.t; });
       cells = cells.concat(ahead);
     }
@@ -148,12 +159,15 @@ fetchSheet('Seasons', function(err, rows) { YEAR.seasons = err ? [] : rows; _set
     } else {
       var n = -1;
       cells.forEach(function(c, i) { if (n < 0 && c.up) { n = i; c.next = true; } });
+      // Someone who has scrolled the bar keeps their place when only the details changed
+      var key = n < 0 ? 'none' : cells[n].name + cells[n].t, keep = key === shown ? track.scrollLeft : null;
+      shown = key;
       track.innerHTML = cells.map(cell).join('') + links;
       // Start with the next date in view and what came just before it
       var at = n < 0 ? cells.length - 1 : Math.max(0, n - (track.clientWidth > 700 ? 2 : 1));
       var el = track.children[at];
       track.style.scrollBehavior = 'auto';
-      track.scrollLeft = el.offsetLeft;
+      track.scrollLeft = keep == null ? el.offsetLeft : keep;
       track.style.scrollBehavior = '';
     }
     bar.removeAttribute('aria-busy');
@@ -178,7 +192,7 @@ fetchSheet('Seasons', function(err, rows) { YEAR.seasons = err ? [] : rows; _set
 /*
    calendarHTML(items, opts) draws one row a week, Monday to Saturday (Sunday
    joins when something is on it). items: { d, name, look, sub }, where look is
-   'home' | 'open' | 'gold' | 'line' and sub is ready-made HTML.
+   'home' | 'open' | 'gold' | 'line' | 'off' and sub is ready-made HTML.
    opts.onlyBusy leaves out empty weeks; opts.maxWeeks stops early.
 */
 function _dayKey(d) { return d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate(); }
@@ -214,9 +228,9 @@ function calendarHTML(items, opts) {
       if (named !== d.getMonth()) { num = _MONL[d.getMonth()] + ' ' + num; named = d.getMonth(); }
       var cls = (_dayKey(d) === _dayKey(today) ? ' is-today' : '');
       if (!list) { html += '<td' + (cls ? ' class="' + cls.trim() + '"' : '') + '><span class="cal-n">' + num + '</span></td>'; continue; }
-      cls = 'is-on is-' + list[0].look + cls + (list.length > 1 ? ' cal-many' : '');
+      cls = 'is-on is-' + (list.filter(function(x) { return x.look !== 'off'; })[0] || list[0]).look + cls + (list.length > 1 ? ' cal-many' : '');
       html += '<td class="' + cls + '"><div class="cal-in"><span class="cal-n">' + num + '</span><span>' + list.map(function(x) {
-        return '<span class="cal-e"><span class="cal-t">' + esc(x.name) + '</span><span class="cal-s">' + x.sub + '</span></span>';
+        return '<span class="cal-e' + (x.look === 'off' ? ' is-off' : '') + '"><span class="cal-t">' + esc(x.name) + '</span><span class="cal-s">' + x.sub + '</span></span>';
       }).join('') + '</span></div></td>';
     }
     html += '</tr>';
@@ -227,23 +241,24 @@ function calendarHTML(items, opts) {
     '</tr></thead><tbody>' + html + '</tbody></table></div>';
 }
 
-/** How an event is colored: gold tryouts, royal home matches and gyms, outlined for the rest. */
+/** How an event is colored: gold tryouts, royal home matches and gyms, outlined for the rest, crossed out when it's off. */
 function eventLook(e) {
-  return e.key === 'tryouts' ? 'gold' : e.key === 'opengym' || e.key === 'clinic' ? 'open' : e.key === 'match' && isHomeRow(e.row) ? 'home' : 'line';
+  return e.off ? 'off' : e.key === 'tryouts' ? 'gold' : e.key === 'opengym' || e.key === 'clinic' ? 'open' : e.key === 'match' && isHomeRow(e.row) ? 'home' : 'line';
 }
 
 /** The matches of a season as calendar items. `next` is highlighted. */
 function matchItems(rows, next, archived) {
   return schedSorted(rows).filter(function(r) { return rowDate(r); }).map(function(r) {
-    var res = resultText(r), isNext = r === next, sub;
+    var res = resultText(r), off = matchOff(r), p = matchPhase(r), isNext = r === next, sub;
     // Matches outside the regular-season record say so, or the results don't add up to it
-    if (res) sub = '<span class="cal-r' + (resultOf(r) === 'W' ? ' won' : '') + '">' + esc(res) + '</span>' + (isPlayoff(r) ? '<span>Playoffs</span>' : isScrim(r) ? '<span>Scrimmage</span>' : '');
+    if (res || off) sub = '<span class="cal-r' + (resultOf(r) === 'W' ? ' won' : '') + '">' + esc(res || off) + '</span>' + (isPlayoff(r) ? '<span>Playoffs</span>' : isScrim(r) ? '<span>Scrimmage</span>' : '');
     else {
-      sub = '<span>' + esc([isScrim(r) ? 'Scrimmage' : isPlayoff(r) ? 'Playoffs' : '', matchTime(r)].filter(Boolean).join(', ') || 'Time not set') + '</span>';
-      if (isNext) sub += '<a' + ext(DE_HUDL_URL) + '>Watch on Hudl</a>';
-      if (!archived && !isHomeRow(r) && r.Address && rowDate(r) >= today0()) sub += '<a' + ext(mapsURL(r.Address)) + '>Directions</a>';
+      sub = '<span>' + esc([isScrim(r) ? 'Scrimmage' : isPlayoff(r) ? 'Playoffs' : '', p === 'on' ? 'On now' : scoreDue(r) ? 'Final score coming' : matchTime(r)].filter(Boolean).join(', ') || 'Time not set') + '</span>';
+      if (isNext) sub += '<a' + ext(DE_HUDL_URL) + '>Watch ' + (p === 'on' ? 'live ' : '') + 'on Hudl</a>';
+      if (!archived && !isHomeRow(r) && r.Address && p !== 'over' && p !== 'done') sub += '<a' + ext(mapsURL(r.Address)) + '>Directions</a>';
     }
-    return { d: rowDate(r), name: oppText(r), sub: sub, look: isNext ? 'gold' : isHomeRow(r) ? 'home' : 'line' };
+    return { d: rowDate(r), name: oppText(r), sub: sub, look: off ? 'off' : isNext ? 'gold' : isHomeRow(r) ? 'home' : 'line',
+      past: p === 'done' || matchClock(r) === 'over' };
   });
 }
 
@@ -257,7 +272,7 @@ function agendaHTML(items, past) {
         m = x.d.getMonth();
         html += (html ? '</ul>' : '') + '<h3 class="ag-m">' + _MONL[m] + '</h3><ul>';
       }
-      html += '<li class="ag">' + tileHTML(x.d, x.look, true) + '<span><span class="ag-t">' + esc(x.name) + '</span><span class="ag-s">' + x.sub + '</span></span></li>';
+      html += '<li class="ag' + (x.look === 'off' ? ' is-off' : '') + '">' + tileHTML(x.d, x.look, true) + '<span><span class="ag-t">' + esc(x.name) + '</span><span class="ag-s">' + x.sub + '</span></span></li>';
     });
     return html && html + '</ul>';
   }
@@ -346,3 +361,43 @@ function twoLines(name) {
   var p = String(name || '').trim().split(/\s+/), a = p.shift() || '';
   return esc(a) + (p.length ? '<br>' + esc(p.join(' ')) : '');
 }
+
+// ── Keeping an open page up to date ───────────────────────────────────────────
+/*
+   Every minute the page checks the clock, so an open gym that has ended or a new
+   day changes what it shows. It asks the sheet again when someone comes back to
+   the tab, every quarter hour, and every minute from the start of a match until
+   its result is in, or while Google can't be reached. Nothing happens while the tab is in the background.
+*/
+(function() {
+  var note = $('saved-note'), asked = Date.now(), state = null;
+
+  onSheetsDown = function(down) { note.hidden = !down; };
+  // An open calendar list or player card would close under someone's hand
+  sheetsBusy = function() { return !!document.querySelector('.addcal[open], dialog[open]'); };
+
+  /** Today's date and where each of today's events and matches stands. */
+  function moment() {
+    var today = today0();
+    return [today.getTime()].concat((YEAR.rows || []).filter(function(r) { var d = rowDate(r); return d && d - today === 0; }).map(matchPhase),
+      (YEAR.allEvents || []).filter(function(e) { return e.d - today === 0; }).map(eventPhase)).join();
+  }
+  function scoreWanted() {
+    var today = today0();
+    return (YEAR.rows || []).some(function(r) { var p = matchPhase(r), d = rowDate(r); return !isScrim(r) && d && d - today === 0 && (p === 'on' || p === 'over'); });
+  }
+  onYear(function() { state = moment(); });
+
+  function look(back) {
+    if (document.hidden) return;
+    // Redraw what an earlier check held back, or everything when the clock has moved on
+    tellSheets(state !== null && moment() !== state);
+    var age = Date.now() - asked;
+    if (age >= 15 * 60000 || back === true && age > 30000 || _failing) { asked = Date.now(); refreshSheets(); }
+    else if (scoreWanted()) refreshSheets(['Schedule']);
+  }
+  setInterval(look, 60000);
+  document.addEventListener('visibilitychange', function() { look(true); });
+  window.addEventListener('pageshow', function(e) { if (e.persisted) look(true); });
+  window.addEventListener('online', function() { asked = 0; look(true); });
+}());

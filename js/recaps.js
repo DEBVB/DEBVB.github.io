@@ -28,11 +28,12 @@ function recapHTML(r, year) {
   return '<details class="rc" id="' + postId(r) + '"><summary class="rc-h">' + head + '<span class="rc-a"><span class="pl">Read ' + what + '</span><span class="mi">Close</span></span></summary><div class="rc-b">' + more + '</div></details>';
 }
 
-/** Open the post named in the address, if this page has it. */
+/** Open the post named in the address. True if this page has it. */
 function openPost() {
   var el = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-  if (!el || !el.classList.contains('rc') && !el.classList.contains('nw-lead')) return;
+  if (!el || !el.classList.contains('rc') && !el.classList.contains('nw-lead')) return false;
   el.open = true;
   el.scrollIntoView();
+  return true;
 }
 window.addEventListener('hashchange', openPost);

@@ -2,7 +2,7 @@
    by player name. A team with none yet is a plain list; once one player has a
    photo, a figure in the right number stands in for the others. */
 (function() {
-  var players = [], picked = 0, faces = {};   // faces: which teams have a photo
+  var players = [], picked = 0, chosen = '', faces = {};   // faces: which teams have a photo
   var wide = matchMedia('(min-width: 900px)');
 
   // Headshots named "4-laveyra" count too
@@ -48,7 +48,7 @@
   }
   document.addEventListener('click', function(e) {
     var b = e.target.closest('[data-p]');
-    if (b) pick(+b.getAttribute('data-p'), true);
+    if (b) { pick(+b.getAttribute('data-p'), true); chosen = players[picked].name; }
     else if (e.target === $('ro-dialog')) $('ro-dialog').close();
   });
   $('ro-close').addEventListener('click', function() { $('ro-dialog').close(); });
@@ -72,11 +72,13 @@
     if (!stats) return;
     var best = V[0];
     V.forEach(function(i) { var s = players[i].stats, b = players[best].stats; if (s && (!b || s.kills > b.kills)) best = i; });
+    // Fresher stats keep the player someone picked
+    players.forEach(function(p, i) { if (p.name === chosen && p.team !== 'jv') best = i; });
     pick(best);
   }
   function say(t) { ['varsity-grid', 'jv-grid'].forEach(function(id) { $(id).innerHTML = '<li class="ro-say" role="status">' + t + '</li>'; }); }
 
-  fetchSheet('Roster', function(err, rows) {
+  watchSheet('Roster', function(err, rows) {
     if (err) { say('Could not load the roster. Check your connection and try again.'); return; }
     if (rows.length) { $('ro-note').hidden = true; draw(rows); jump(); return; }
     // Between seasons: the last team, labelled as such

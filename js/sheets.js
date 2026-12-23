@@ -22,7 +22,9 @@
      Address   – Google Maps destination, e.g. 10 Waltman Way, West Grove, PA
      Time      – e.g. 5:00 PM  (a match typed as 5:00 AM is read as 5:00 PM)
      Type      – Scrim  |  Regular  |  Playoff  (blank = Regular)
-     Result    – W  |  L  (leave blank for upcoming games)
+     Result    – W  |  L  (leave blank for upcoming games). Type Postponed (or
+                 PPD) or Cancelled here when a match is off: it stays on the
+                 schedule, labeled, and the site moves on to the next match
      Score     – DE sets–Opp sets, e.g. 3-0  or  3-1  (blank until played)
 
    ── Roster tab ──────────────────────────────────────────────────────────────
@@ -86,7 +88,9 @@
    entered here: events.html pulls them from the Schedule tab automatically.
    The gold Tryouts band shows while a Type = Tryouts date is still ahead.
    Past rows drop into the "Past events" list on their own; delete them
-   whenever you like. To cancel, delete the row or put CANCELLED in the Title.
+   whenever you like. To cancel, put CANCELLED in the Title (POSTPONED works
+   too). The date stays up, crossed out and labeled, Home says it's off, and the
+   next real event leads. Deleting the row takes it down without telling anyone.
 
    Links for Instagram posts (each opens the page pre-filtered):
      /events.html#open-gym   /events.html#tryouts    /events.html#practice
@@ -195,14 +199,22 @@ function _isRightTab(tab, rows) {
   return true;
 }
 
-// ── localStorage cache (serve last good copy instantly, refresh in background) ─
-
+// ── Saved copies ─────────────────────────────────────────────────────────────
+/*
+   The sheet itself always wins. A copy from the last day shows while it loads.
+   When Google is slow or down, the page shows the newer of two older copies: the
+   one this browser kept from its last visit, and /data/sheet.json, which a
+   GitHub Action brings up to date every hour (.github/workflows/backup-sheet.yml).
+*/
 var _CACHE_MAX_AGE = 24 * 60 * 60 * 1000; // 24h
+var _SLOW = 3000;       // wait this long for Google before showing a saved copy
+var _GIVE_UP = 15000;   // and this long before calling it down
 
+/** This browser's copy of a tab, however old: { t: when, d: rows }, or null. */
 function _cacheGet(tab) {
   try {
     var obj = JSON.parse(localStorage.getItem('debvb:sheet:' + tab));
-    if (obj && obj.d && (Date.now() - obj.t) < _CACHE_MAX_AGE) return obj.d;
+    if (obj && obj.d && _isRightTab(tab, obj.d)) return obj;
   } catch (e) {}
   return null;
 }
@@ -212,48 +224,143 @@ function _cacheSet(tab, rows) {
   catch (e) {}
 }
 
+var _backup = null, _backupFor = null;   // the site's copy, and who is waiting for it
+function _getBackup(cb) {
+  if (_backup) { cb(_backup); return; }
+  if (_backupFor) { _backupFor.push(cb); return; }
+  _backupFor = [cb];
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', '/data/sheet.json', true);
+  xhr.timeout = 10000;
+  xhr.onloadend = function() {
+    var list = _backupFor;
+    _backupFor = null;
+    try { var b = xhr.status === 200 && JSON.parse(xhr.responseText); if (b && b.tabs) _backup = b; } catch (e) {}
+    list.forEach(function(fn) { fn(_backup); });
+  };
+  xhr.send();
+}
+
+/** The newest saved copy of a tab: cb(err, rows). */
+function _saved(tab, cb) {
+  _getBackup(function(b) {
+    var mine = _cacheGet(tab), site = b && b.tabs[tab];
+    if (mine && (!site || mine.t >= Date.parse(b.saved))) cb(null, mine.d);
+    else if (site) cb(null, site);
+    else cb(new Error(b ? 'No tab named "' + tab + '"' : 'Network error'), null);
+  });
+}
+
 // ── Public fetch API ──────────────────────────────────────────────────────────
 
-var _live = {};      // tab → rows already loaded on this page
-var _waiting = {};   // tab → [{ callback, cached }] sharing one request
+var _live = {};      // tab → rows from Google, loaded on this page
+var _held = {};      // tab → rows from a saved copy, used until Google answers
+var _waiting = {};   // tab → [{ callback, shown }] sharing one request
+var _watch = {};     // tab → callbacks to run again when its rows change
+var _asking = {}, _due = {}, _late = false;
+
+/** Google can't be reached and the page is showing a saved copy. onSheetsDown runs when that changes. */
+var sheetsDown = false, onSheetsDown = null, _failing = false;
+function _reached(ok) {
+  _failing = !ok;
+  if (ok) _late = false;
+  var down = _failing && Object.keys(_held).length > 0;
+  if (down !== sheetsDown) { sheetsDown = down; if (onSheetsDown) onSheetsDown(down); }
+}
+
+function _ask(tab, done) {
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', _sheetsURL(tab), true);
+  xhr.timeout = _GIVE_UP;
+  xhr.onload = function() {
+    if (xhr.status !== 200) { done(new Error('Network error'), null); return; }
+    var rows;
+    try { rows = _csvToObjects(_parseCSV(xhr.responseText)); } catch (e) { done(e, null); return; }
+    if (!_isRightTab(tab, rows)) { done(new Error('No tab named "' + tab + '"'), null); return; }
+    done(null, rows);
+  };
+  xhr.onerror = xhr.ontimeout = function() { done(new Error('Network error'), null); };
+  xhr.send();
+}
 
 /**
  * Fetch a named tab from the Google Sheet and return parsed row objects.
  * callback(err, rows[])  —  rows is an array of {ColumnHeader: value} objects.
- * A cached copy (if any) is delivered immediately; the callback runs a second
- * time only when the live data differs. Errors are suppressed when cached
- * data was already shown. Several parts of a page can ask for the same tab:
+ * A saved copy (if any) may be delivered first; the callback runs a second
+ * time only when the live data differs. Errors are suppressed when a saved copy
+ * was already shown. Several parts of a page can ask for the same tab:
  * they share one request and one rows array, so never sort or edit it in place.
  */
 function fetchSheet(tab, callback) {
-  if (_live[tab]) { callback(null, _live[tab]); return; }
-  var cached = _cacheGet(tab);
-  if (cached && !_isRightTab(tab, cached)) cached = null;
-  if (cached) { callback(null, cached); }
-  if (_waiting[tab]) { _waiting[tab].push({ callback: callback, cached: cached }); return; }
-  _waiting[tab] = [{ callback: callback, cached: cached }];
+  var have = _live[tab] || (_waiting[tab] ? null : _held[tab]);
+  if (have) { callback(null, have); return; }
+  var copy = _cacheGet(tab), me = { callback: callback, shown: _held[tab] || (copy && Date.now() - copy.t < _CACHE_MAX_AGE ? copy.d : null) };
+  if (me.shown) callback(null, me.shown);
+  if (_waiting[tab]) { _waiting[tab].push(me); return; }
+  _waiting[tab] = [me];
 
-  function finish(err, rows) {
-    var list = _waiting[tab];
-    delete _waiting[tab];
-    if (!err) { _live[tab] = rows; _cacheSet(tab, rows); }
-    list.forEach(function(w) {
-      if (err) { if (!w.cached) w.callback(err, null); }
-      else if (!w.cached || JSON.stringify(rows) !== JSON.stringify(w.cached)) { w.callback(null, rows); }
+  function each(fn) { var list = _waiting[tab] || []; delete _waiting[tab]; list.forEach(fn); }
+  // Google is taking a while: show the saved copy and keep waiting
+  var slow = setTimeout(function() {
+    _late = true;
+    _saved(tab, function(err, rows) {
+      if (err || !_waiting[tab]) return;
+      _held[tab] = rows;
+      _waiting[tab].forEach(function(w) { if (!w.shown) { w.shown = rows; w.callback(null, rows); } });
     });
-  }
+  }, _late ? 0 : _SLOW);
 
-  var xhr = new XMLHttpRequest();
-  xhr.open('GET', _sheetsURL(tab), true);
-  xhr.onload = function() {
-    if (xhr.status !== 200) { finish(new Error('HTTP ' + xhr.status + ' fetching tab "' + tab + '"')); return; }
-    var rows;
-    try { rows = _csvToObjects(_parseCSV(xhr.responseText)); } catch (e) { finish(e); return; }
-    if (!_isRightTab(tab, rows)) { finish(new Error('No tab named "' + tab + '"')); return; }
-    finish(null, rows);
-  };
-  xhr.onerror = function() { finish(new Error('Network error')); };
-  xhr.send();
+  _ask(tab, function(err, rows) {
+    clearTimeout(slow);
+    if (!err) {
+      _live[tab] = rows; delete _held[tab]; _cacheSet(tab, rows);
+      _reached(true);
+      each(function(w) { if (!w.shown || JSON.stringify(rows) !== JSON.stringify(w.shown)) w.callback(null, rows); });
+    } else if (err.message !== 'Network error') {
+      _reached(true);
+      each(function(w) { if (!w.shown) w.callback(err, null); });
+    } else {
+      _saved(tab, function(none, old) {
+        if (old) _held[tab] = old;
+        _reached(false);
+        each(function(w) { if (!w.shown || old && JSON.stringify(old) !== JSON.stringify(w.shown)) w.callback(old ? null : none, old); });
+      });
+    }
+  });
+}
+
+/** Run callback(null, rows) whenever this tab's rows change while the page is open. */
+function onSheet(tab, callback) { (_watch[tab] = _watch[tab] || []).push(callback); }
+/** fetchSheet, and again on every change. The callback has to be safe to repeat. */
+function watchSheet(tab, callback) { onSheet(tab, callback); fetchSheet(tab, callback); }
+
+/** Ask Google again for the tabs this page watches (or just `only`), and redraw what changed. */
+function refreshSheets(only) {
+  (only || Object.keys(_watch)).forEach(function(tab) {
+    if (!_watch[tab] || _waiting[tab] || _asking[tab]) return;
+    _asking[tab] = true;
+    _ask(tab, function(err, rows) {
+      _asking[tab] = false;
+      if (err) { if (err.message === 'Network error') _reached(false); return; }
+      var had = _live[tab] || _held[tab];
+      _live[tab] = rows; delete _held[tab]; _cacheSet(tab, rows);
+      _reached(true);
+      if (!had || JSON.stringify(rows) !== JSON.stringify(had)) { _due[tab] = true; tellSheets(); }
+    });
+  });
+}
+
+/** site.js says when a redraw would get in someone's way; it then waits for the next try. */
+var sheetsBusy = function() { return false; };
+/** Redraw from the tabs that changed, or from all of them when only the clock has moved on. */
+function tellSheets(all) {
+  if (all) Object.keys(_watch).forEach(function(tab) { if (_live[tab] || _held[tab]) _due[tab] = true; });
+  if (sheetsBusy()) return false;
+  Object.keys(_due).forEach(function(tab) {
+    delete _due[tab];
+    _watch[tab].forEach(function(fn) { fn(null, _live[tab] || _held[tab]); });
+  });
+  return true;
 }
 
 /** One archived tab, e.g. ('Schedule', '2026'), trying each spelling of its name. */
@@ -277,7 +384,18 @@ var _DOWS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 var _DOWL = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 var DAY_MS = 86400000;
 
-function today0() { var t = new Date(); t.setHours(0, 0, 0, 0); return t; }
+/** The time in Exton, wherever the visitor is, so "today" and "on now" are right for everyone. */
+var _EASTERN = null;
+try {
+  _EASTERN = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' });
+} catch (e) {}
+function nowET() {
+  var d = new Date(), p = {};
+  if (!_EASTERN || !_EASTERN.formatToParts) return d;
+  _EASTERN.formatToParts(d).forEach(function(x) { p[x.type] = +x.value; });
+  return new Date(p.year, p.month - 1, p.day, p.hour % 24, p.minute);
+}
+function today0() { var t = nowET(); t.setHours(0, 0, 0, 0); return t; }
 /** Whole days from a to b, unaffected by the clocks changing. */
 function daysBetween(a, b) { return Math.round((b - a) / DAY_MS); }
 function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
@@ -360,6 +478,32 @@ function dayLong(d)  { return _DOWL[d.getDay()] + ', ' + _MONL[d.getMonth()] + '
 function dayShort(d) { return _DOWS[d.getDay()] + ', ' + _MONS[d.getMonth()] + ' ' + d.getDate(); }
 function monthDay(d) { return _MONL[d.getMonth()] + ' ' + d.getDate(); }
 
+/**
+ * Where a date stands by the clock: 'ahead', 'on' or 'over'. Times are minutes
+ * after midnight. With no end time it runs for `length`; with no start time it
+ * stays ahead all day.
+ */
+function clockPhase(d, start, end, length) {
+  var today = today0(), n = nowET();
+  if (d - today !== 0) return d < today ? 'over' : 'ahead';
+  if (start == null) return 'ahead';
+  n = n.getHours() * 60 + n.getMinutes();
+  return n < start ? 'ahead' : n < (end == null ? start + length : end) ? 'on' : 'over';
+}
+
+// ── Called off ────────────────────────────────────────────────────────────────
+
+var _OFF = "\\b(?:cancel(?:l?ed)?|canc|cxl'?d?|postponed|ppd)\\b";
+/** 'Cancelled', 'Postponed' or '', from however it was typed: CANCELLED, canceled, PPD ... */
+function offWord(s) {
+  var m = new RegExp(_OFF, 'i').exec(s || '');
+  return !m ? '' : /^p/i.test(m[0]) ? 'Postponed' : 'Cancelled';
+}
+/** The same text without that word: "CANCELLED - Open Gym" → "Open Gym". */
+function withoutOff(s) {
+  return !offWord(s) ? s || '' : s.replace(new RegExp("[\\s\\-–—:,.!*(\\[]*" + _OFF + "[\\s\\-–—:,.!*)\\]]*", 'ig'), ' ').trim();
+}
+
 // ── Matches (Schedule tab) ────────────────────────────────────────────────────
 
 var DE_GYM_ADDRESS = '50 Devon Dr, Exton, PA 19341';
@@ -371,7 +515,7 @@ function isPlayoff(r)  { return (r.Type || '').toLowerCase().indexOf('playoff') 
 /** 'W', 'L' or '' */
 function resultOf(r)   { var x = (r.Result || '').toUpperCase(); return x === 'W' || x === 'L' ? x : ''; }
 /** "vs Kennett" at home, "at Kennett" away. */
-function oppText(r)    { return (isHomeRow(r) ? 'vs ' : 'at ') + (r.Opponent || 'TBD'); }
+function oppText(r)    { return (isHomeRow(r) ? 'vs ' : 'at ') + (withoutOff(r.Opponent) || 'TBD'); }
 function scoreText(s)  { return String(s || '').replace(/\s*[-–]\s*/, '–'); }
 /** "Won 3–0", "Lost 1–3", or '' before the match. */
 function resultText(r) {
@@ -385,6 +529,15 @@ function matchMins(r) {
 }
 function matchTime(r) { var c = matchMins(r); return c == null ? (r.Time || '') : fmtClock(c); }
 function matchWhere(r) { return r.Address || (isHomeRow(r) ? DE_GYM_ADDRESS : ''); }
+
+/** 'Cancelled' or 'Postponed' when a match is off. Result is the place for it; the other columns work too. */
+function matchOff(r) { return resultOf(r) ? '' : offWord([r.Result, r.Score, r.Time, r.Type, r.Opponent].join(' ')); }
+var MATCH_MINS = 180;   // a match counts as "on now" for three hours, unless its result is in first
+function matchClock(r) { var d = rowDate(r); return d ? clockPhase(d, matchMins(r), null, MATCH_MINS) : 'ahead'; }
+/** 'ahead', 'on', 'over' (no result yet), 'done' or 'off' */
+function matchPhase(r) { return matchOff(r) ? 'off' : r.Result ? 'done' : matchClock(r); }
+/** Played in the last three days and still without a result. Scrimmages don't get one. */
+function scoreDue(r) { return !isScrim(r) && matchPhase(r) === 'over' && daysBetween(rowDate(r), today0()) <= 3; }
 
 /** Rows in date order, undated ones last. */
 function schedSorted(rows) {
@@ -404,10 +557,12 @@ function schedRecord(rows) {
   return { w: w, l: l };
 }
 
-/** Unplayed matches from today on, earliest first. */
-function schedUpcoming(rows) {
-  var today = today0();
-  return schedSorted(rows).filter(function(r) { var d = rowDate(r); return !r.Result && d && d >= today; });
+/** Matches still to be played or being played now, earliest first. withOff adds the ones called off. */
+function schedUpcoming(rows, withOff) {
+  return schedSorted(rows).filter(function(r) {
+    var p = matchPhase(r);
+    return rowDate(r) && (p === 'ahead' || p === 'on' || withOff && p === 'off' && matchClock(r) !== 'over');
+  });
 }
 
 /** Matches with a W or L, most recent first. */
@@ -450,9 +605,10 @@ function eventTypeKey(type) {
 function eventFromRow(r) {
   var d = _eventDate(r.Date);
   if (!d) return null;
-  var t = r.Title || r.Type || 'Event';
+  var off = offWord(r.Title) || (/^\W*(cancel|canc\b|cxl|postponed|ppd)/i.test(r.Notes || '') ? offWord(r.Notes) : '');
+  var t = withoutOff(r.Title) || r.Type || 'Event';
   return {
-    key: eventTypeKey(r.Type), title: t, name: eventName(t),
+    key: eventTypeKey(r.Type), title: t, name: eventName(t), off: off,
     d: d, time: r.Time || '', endTime: r.EndTime || '',
     place: r.Location || '', address: r.Address || '', notes: r.Notes || '', result: ''
   };
@@ -470,10 +626,10 @@ function eventFromMatch(r) {
   if (!d) return null;
   var c = matchMins(r);
   return {
-    key: 'match', title: oppText(r), name: oppText(r), row: r,
+    key: 'match', title: oppText(r), name: oppText(r), row: r, off: matchOff(r),
     d: d, time: c == null ? (r.Time || '') : fmtClock(c), endTime: '',
     place: '', address: matchWhere(r), notes: isScrim(r) ? 'Scrimmage' : isPlayoff(r) ? 'Playoff match' : '',
-    result: resultText(r)
+    result: resultText(r) || (scoreDue(r) ? 'Final score coming' : '')
   };
 }
 
@@ -524,17 +680,23 @@ function eventsSorted(list) {
   return list.slice().sort(function(a, b) { return eventSortValue(a) - eventSortValue(b); });
 }
 
-/** Events from today on, earliest first. */
-function eventsUpcoming(events) {
-  var today = today0();
-  return eventsSorted(events.filter(function(e) { return e.d >= today; }));
+/** 'ahead', 'on' or 'over'. Two hours when no end time was entered; a match is over once its result is in. */
+function eventPhase(e) {
+  if (e.row && e.row.Result && !e.off) return 'over';
+  var t = eventTimes(e);
+  return clockPhase(e.d, t.start, t.end, e.row ? MATCH_MINS : 120);
+}
+
+/** Events that haven't finished, earliest first. withOff adds the ones called off. */
+function eventsUpcoming(events, withOff) {
+  return eventsSorted(events.filter(function(e) { return (withOff || !e.off) && eventPhase(e) !== 'over'; }));
 }
 
 /** Rows that differ only by date belong to one entry. Tryout days always do. */
 function eventGroupKey(e) {
   if (e.key === 'match') return 'match|' + e.title + '|' + e.d.getTime();
-  if (e.key === 'tryouts') return 'tryouts';
-  return [e.key, e.title, e.time, e.endTime, e.place, e.address, e.notes].join('|').toLowerCase();
+  if (e.key === 'tryouts') return 'tryouts' + e.off;
+  return [e.off, e.key, e.title, e.time, e.endTime, e.place, e.address, e.notes].join('|').toLowerCase();
 }
 
 /** Upcoming events as [[event, …same event on later dates], …], by first date. */

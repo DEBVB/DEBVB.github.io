@@ -62,6 +62,8 @@ variables (`var(--gold)`), not raw colors.
 ## Results and events
 
 - Home match: royal. Away: outlined. Next up: gold.
+- Cancelled or postponed: the name is crossed out in the quiet blue, with the word
+  under it. The date itself is never crossed out.
 - A win is gold and says "Won 3–1". A loss says "Lost 1–3".
 - Season chart: up and gold is a win, down and slate is a loss, white is the one
   picked.
