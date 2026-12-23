@@ -3,12 +3,26 @@
 (function() {
   $('sched-print').addEventListener('click', function() { window.print(); });
 
+  /** The next match, on gold: who, when and where. */
+  function nextHTML(r) {
+    var days = daysBetween(today0(), rowDate(r)), time = matchTime(r), where = matchWhere(r);
+    var when = (days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : dayLong(rowDate(r))) + (time ? ' at ' + time : '') + (isScrim(r) ? ', scrimmage' : isPlayoff(r) ? ', playoffs' : '');
+    return '<div><h2><span class="sr">Next match: </span>' + esc(oppText(r)) + '</h2>' +
+      '<p>' + [when, isHomeRow(r) ? 'In our gym' : noZip(where)].filter(Boolean).map(esc).join('<br>') + '</p></div>' +
+      '<div class="acts"><a class="btn btn-navy"' + ext(DE_HUDL_URL) + '>Watch on Hudl</a>' + (where ? '<a class="link"' + ext(mapsURL(where)) + '>Get directions</a>' : '') + '</div>';
+  }
+
   function draw(rows, archived) {
     $('sched-print').hidden = false;
     var next = archived ? null : schedUpcoming(rows)[0] || null, items = matchItems(rows, next, archived), year = schedYear(rows);
     var open = rows.filter(function(r) { return !rowDate(r) && r.Opponent; });
     if (year) $('sched-year').textContent = year;
-    $('sched').innerHTML = calendarHTML(items) + agendaHTML(items) +
+    $('sched-next').hidden = !next;
+    $('sched-next').innerHTML = next ? nextHTML(next) : '';
+    // On phones, matches before the next one fold up under the rest
+    var past = 0;
+    if (next) while (items[past].look !== 'gold') past++;
+    $('sched').innerHTML = '<h2 class="sr">Every match</h2>' + calendarHTML(items) + agendaHTML(items.slice(past), items.slice(0, past)) +
       (open.length ? '<h2 class="h3 sched-open">Dates still to be set</h2><ul class="sched-tba">' + open.map(function(r) { return '<li>' + esc(oppText(r)) + '</li>'; }).join('') + '</ul>' : '');
     $('sched-keys').hidden = false;
     $('key-next').hidden = !next;

@@ -49,7 +49,7 @@
 
 /* ── Reading ─────────────────────────────────────────────────────────────── */
 .gd .wrap { padding-top: clamp(56px, 7.5vw, 96px); padding-bottom: clamp(72px, 8.8vw, 112px); display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 48px 88px; align-items: start; }
-.gd-toc { position: sticky; top: 28px; max-height: calc(100vh - 40px); overflow-y: auto; }
+.gd-toc { position: sticky; top: calc(var(--stick) + 28px); max-height: calc(100vh - var(--stick) - 40px); overflow-y: auto; }
 .gd-toc p { margin-bottom: 8px; font-size: 17px; font-weight: 700; }
 .gd-toc a { display: flex; align-items: center; min-height: 44px; padding: 7px 0; font-size: 16px; font-weight: 600; line-height: 1.3; color: var(--royal); }
 .article { min-width: 0; font-size: 18px; line-height: 1.65; }

@@ -95,6 +95,9 @@
   .ev-row > div:first-child b { font-size: 32px; }
   .ev-row .acts { grid-column: 1; margin-top: 8px; }
   .ev-past li { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+/* Too narrow for names in the boxes: color the days, and list them underneath */
+@media screen and (max-width: 960px) {
   .mon th { padding: 0 0 8px; text-align: center; font-size: 14px; }
   .mon th span { display: none; }
   .mon td { height: 50px; padding: 0; text-align: center; vertical-align: middle; font-size: 16px; }

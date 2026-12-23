@@ -40,7 +40,7 @@ button.ro-card:hover .ro-frame::after { border-color: rgba(255, 255, 255, .5); }
   .ro-in.has-panel { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 48px 64px; align-items: start; }
   .ro-in.has-panel .ro-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
   .ro-in.has-panel .ro-grid.is-plain { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 24px; }
-  .ro-in.has-panel .ro-panel { display: block; position: sticky; top: 24px; }
+  .ro-in.has-panel .ro-panel { display: block; position: sticky; top: calc(var(--stick) + 24px); }
 }
 .pl-t { display: flex; align-items: center; gap: 20px; margin-top: 24px; }
 .pl-t b { font: 900 112px/.8 var(--disp); color: var(--gold); }

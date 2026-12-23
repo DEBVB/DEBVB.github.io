@@ -15,6 +15,8 @@ var SEASON_TEXT = {
 
 function $(id) { return document.getElementById(id); }
 function mapsURL(addr) { return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(addr); }
+/** An address without its ZIP code, for reading rather than driving. */
+function noZip(a) { return String(a || '').replace(/,?\s*\d{5}(-\d{4})?\s*$/, ''); }
 function ext(href) { return ' href="' + esc(href) + '" target="_blank" rel="noopener noreferrer"'; }
 /** ['a','b','c'] → "a, b and c" */
 function andList(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
@@ -245,17 +247,22 @@ function matchItems(rows, next, archived) {
   });
 }
 
-/** The same items as a phone list: a day tile and a line each, month by month. */
-function agendaHTML(items) {
-  var html = '', m = null;
-  items.forEach(function(x) {
-    if (x.d.getMonth() !== m) {
-      m = x.d.getMonth();
-      html += (html ? '</ul>' : '') + '<h3 class="ag-m">' + _MONL[m] + '</h3><ul>';
-    }
-    html += '<li class="ag">' + tileHTML(x.d, x.look, true) + '<span><span class="ag-t">' + esc(x.name) + '</span><span class="ag-s">' + x.sub + '</span></span></li>';
-  });
-  return '<div class="agenda">' + html + '</ul></div>';
+/** The same items as a list for phones and tablets: a day tile and a line each, month by month.
+    `past` holds matches already played, which fold up under the rest. */
+function agendaHTML(items, past) {
+  function months(list) {
+    var html = '', m = null;
+    list.forEach(function(x) {
+      if (x.d.getMonth() !== m) {
+        m = x.d.getMonth();
+        html += (html ? '</ul>' : '') + '<h3 class="ag-m">' + _MONL[m] + '</h3><ul>';
+      }
+      html += '<li class="ag">' + tileHTML(x.d, x.look, true) + '<span><span class="ag-t">' + esc(x.name) + '</span><span class="ag-s">' + x.sub + '</span></span></li>';
+    });
+    return html && html + '</ul>';
+  }
+  return '<div class="agenda">' + months(items) +
+    (past && past.length ? '<details class="ag-past"><summary>Results so far' + PLUS + '</summary>' + months(past) + '</details>' : '') + '</div>';
 }
 function tileHTML(d, look, short) {
   return '<span class="tile is-' + look + '"><span>' + (short ? _DOWS : _DOWL)[d.getDay()] + '</span><b>' + d.getDate() + '</b></span>';

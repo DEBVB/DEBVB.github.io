@@ -5,6 +5,8 @@
   function each(list, fn) { return list.map(fn).join(''); }
   function mark(t) { return '<span class="mark">' + t + '</span>'; }
   function lead(t) { return '<p class="tr-lead">' + t + '</p>'; }
+  /** A small heading right under a step's title. Under an <h3>, use <h4>: it looks the same. */
+  function sub(t) { return '<h3 class="tr-h">' + t + '</h3>'; }
   function tip(t) { return '<div class="tr-tip"><p>' + t + '</p></div>'; }
   function steps(list) { return '<ol class="tr-steps">' + each(list, function(s) { return '<li><div>' + s + '</div></li>'; }) + '</ol>'; }
   var PDF = 'https://dvboc.net/wp-content/uploads/2016/06/NFHS-Score-Sheets.pdf', GMS = 'https://www.goldmedalsquared.com/post/volleyball-scoresheet';
@@ -18,7 +20,7 @@
         ['Your goal', 'Accurately fill in Set 1 of the championship match from start to finish.'],
         ['JV players', 'Focus on steps 1–6. Master points, substitutions, and time-outs first.'],
         ['Varsity players', 'Complete all steps including libero tracking and the full live checklist.']
-      ], function(c) { return '<div><h4>' + c[0] + '</h4><p>' + c[1] + '</p></div>'; }) + '</div>' +
+      ], function(c) { return '<div>' + sub(c[0]) + '<p>' + c[1] + '</p></div>'; }) + '</div>' +
       '<h3>Download and print before you watch</h3><div class="tr-acts"><a class="btn btn-royal" href="' + PDF + '" target="_blank" rel="noopener">NFHS score sheet (PDF)</a>' +
       '<a class="btn btn-royal" href="' + GMS + '" target="_blank" rel="noopener">Score sheet and libero tracker</a></div>' +
       '<p class="tr-small">The second one is a free download from Gold Medal Squared. Print one score sheet per set (3 for JV, 5 for varsity). Print at least one libero tracker per match.</p>' +
@@ -54,7 +56,7 @@
       ['Write in the header', 'Date, Home team, Visitor, Site, and Start Time.', 'Date: 5/12/25  Home: UCLA  Visitor: LBSU\nSite: Covelli Center, Columbus, OH  Start: 7:00 PM ET', 'Fill this in on multiple score sheets before the match. It saves time later!'],
       ['Write team names on correct sides', 'The team on the LEFT side of the court goes on the LEFT side of the sheet. Teams SWITCH sides between sets, so update accordingly!', 'Left side: LONG BEACH STATE  |  Right side: UCLA', 'If you mix up the sides, you\'ll award points to the wrong team. Double-check!'],
       ['Mark first serve with \'X\'', 'After the coin toss, write an \'X\' in the First Serve box for the team serving first.', 'LONG BEACH STATE [X] First Serve  |  UCLA [ ] First Serve', 'Ask the R2 (floor referee) after warmups who won the toss.']
-    ].map(function(s) { return '<h4>' + s[0] + '</h4><p>' + s[1] + '</p>' + mark(s[2]) + tip('<strong>Tip:</strong> ' + s[3]); }));
+    ].map(function(s) { return sub(s[0]) + '<p>' + s[1] + '</p>' + mark(s[2]) + tip('<strong>Tip:</strong> ' + s[3]); }));
   }
 
   function lineups() {
@@ -64,7 +66,7 @@
         ['LBSU', '#11 Kellen Larson', [['I', 1, 'Nikolov, Moni'], ['II', 12, 'Kandev, Alex'], ['III', 18, 'Dickinson, Nato'], ['IV', 5, 'Preuitt, Isaiah'], ['V', 4, 'Varga, Skyler'], ['VI', 19, 'McRaven, DiAeris']], '#10 Bloom, Connor; #20 Binev, Georgi; #25 Peluso, Ryan; #28 Connelly, Chris'],
         ['UCLA', '#14 Aziz, Matthew', [['I', 7, 'Rowan, Andrew'], ['II', 11, 'Robinson, Cooper'], ['III', 21, 'Rama, Zach'], ['IV', 1, 'Thorne, Cameron'], ['V', 10, 'McQuiggan, Sean'], ['VI', 16, 'David, Ido']], '#3 Curci, Luca; #12 Kelly, Sean; #24 Clini, Kahale']
       ], function(t) {
-        return '<div><h4>' + t[0] + ' starters</h4><table><thead><tr><th scope="col">Pos*</th><th scope="col">#</th><th scope="col">Name</th></tr></thead><tbody>' +
+        return '<div>' + sub(t[0] + ' starters') + '<table><thead><tr><th scope="col">Pos*</th><th scope="col">#</th><th scope="col">Name</th></tr></thead><tbody>' +
           each(t[2], function(p) { return '<tr><td class="n">' + p[0] + '</td><td class="n">' + p[1] + '</td><td>' + p[2] + '</td></tr>'; }) + '</tbody></table>' +
           '<p class="tr-small"><strong>Libero:</strong> ' + t[1] + '</p><p class="tr-small"><strong>Substitutes used:</strong> ' + t[3] + '</p></div>';
       }) + '</div><p class="tr-small">*Serve order shown is placeholder only. Get the actual rotation from the R2 lineup card before the set begins.</p>' +
@@ -73,7 +75,7 @@
 
   function points() {
     return '<h2>Recording a win (rally point)</h2>' + lead('When the <strong>serving team wins</strong> a rally, do these 2 things:') +
-      steps(['<h4>Write the point number in the current server\'s Individual Scoring row</h4>' + mark('Row I (Nikolov): | 1 |'), '<h4>Slash ( / ) the same number in your Running Score column</h4>' + mark('Running Score: /1  /2  /3 ...')]) +
+      steps([sub('Write the point number in the current server\'s Individual Scoring row') + mark('Row I (Nikolov): | 1 |'), sub('Slash ( / ) the same number in your Running Score column') + mark('Running Score: /1  /2  /3 ...')]) +
       '<h3>Set 1, opening sequence (LBSU serves first)</h3><ul class="tr-rows">' + each([
         ['Rally 1: Nikolov (#1) serves. SERVICE ACE! Score: LBSU 1 – UCLA 0', 'In Nikolov\'s row, write \'1\'. In the Running Score column, slash \'1\'.', 'Row I: | 1 |\nRunning Score: /1'],
         ['Rally 2: Nikolov serves again. UCLA wins the rally! Score: LBSU 1 – UCLA 1 (side-out)', 'Draw dash-bar (-|) in Nikolov\'s row. Box \'1\' in UCLA\'s Running Score. In UCLA\'s Row I (first server), write boxed \'1\'.', 'Row I (LBSU/Nikolov): | 1  -| |\nUCLA Running Score: [1]\nUCLA Row I: | [1] |'],
@@ -86,9 +88,9 @@
   function lossRally() {
     function sheet(team, who, row, run) { return '<div><h4>' + team + '</h4><table><thead><tr><th scope="col">Serve ord.</th><th scope="col">Ind. scoring</th><th scope="col">Run. score</th></tr></thead><tbody><tr><td>' + who + '</td><td class="n">' + row + '</td><td class="n">' + run + '</td></tr></tbody></table></div>'; }
     return '<h2>Loss of rally: side out!</h2>' + lead('When the <strong>serving team loses</strong> a rally, do these 3 things:') + steps([
-      '<h4>Draw a dash-bar ( -| ) in the current server\'s row</h4>' + mark('Row I (Nikolov): | 1  2  3  -| |'),
-      '<h4>Box the next point in the RECEIVING team\'s Running Score column</h4>' + mark('UCLA Running Score: [1]'),
-      '<h4>Write that boxed point number in the NEXT server\'s Individual Scoring row</h4>' + mark('Row I (UCLA: David #2c): | [1] |')
+      sub('Draw a dash-bar ( -| ) in the current server\'s row') + mark('Row I (Nikolov): | 1  2  3  -| |'),
+      sub('Box the next point in the RECEIVING team\'s Running Score column') + mark('UCLA Running Score: [1]'),
+      sub('Write that boxed point number in the NEXT server\'s Individual Scoring row') + mark('Row I (UCLA: David #2c): | [1] |')
     ]) + '<h3>On the sheet, Set 1: Nikolov ace (1-0), then LBSU loses rally 2, tied 1-1</h3><div class="tr-two">' +
       sheet('LBSU (visitor)', 'I (Nikolov)', '1 &nbsp;<span class="red">-|</span>', '/1') + sheet('UCLA (home)', 'I (David)', '<span class="bx">1</span>', '<span class="bx">1</span>') + '</div>' +
       '<p style="margin-top:22px">Nikolov\'s ace scores point 1 for LBSU (/1 in Running Score). On the very next rally LBSU loses serve, and the dash-bar ends Nikolov\'s term. UCLA earns serve; their Row I shows a boxed 1 (score now tied 1-1). The game would also tie at 2-2 before LBSU pulled ahead for good.</p>';
@@ -100,7 +102,7 @@
       ['Individual Scoring row', 'Current server\'s row. Write it right after the last point/event.', 'Write S if the serving team is subbing, or Sx if the receiving team is subbing. Then write: entering player # / leaving player #', 'S 20/19  means LBSU (serving) subs Binev #20 IN for McRaven #19'],
       ['Player Numbers column', 'Find the leaving player\'s number in the column.', 'Draw a line through the leaving player\'s number, then write the entering player\'s number immediately beside it', '<s>19</s>  20  (slash 19, write 20 next to it)'],
       ['Substitution Count', 'Bottom of your team\'s side of the sheet.', 'Slash the next available number in the Sub Count row. Each slash = 1 sub used. Max 18 per team per set!', 'Subs: ✗ ✗ 3 4 5 ... (two subs used so far)']
-    ].map(function(s) { return '<h4>' + s[0] + '</h4><p><strong>Where:</strong> ' + s[1] + '</p><p>' + s[2] + '</p>' + mark(s[3]); })) +
+    ].map(function(s) { return sub(s[0]) + '<p><strong>Where:</strong> ' + s[1] + '</p><p>' + s[2] + '</p>' + mark(s[3]); })) +
       '<h3>Real subs from the 2025 championship: watch for these!</h3><p>These players appeared in the match per the official box score. The exact timing and scores of each sub must be filled in from the broadcast. Record them below as you watch.</p>' +
       used('LBSU', [['#10 Bloom, Connor'], ['#20 Binev, Georgi'], ['#25 Peluso, Ryan'], ['#28 Connelly, Chris']]) + used('UCLA', [['#3 Curci, Luca'], ['#12 Kelly, Sean', '3 kills, 1 ace, 2 assists'], ['#24 Clini, Kahale']]) +
       tip('<strong>Your job while watching:</strong> The moment you see a sub signal (referee raises a board or players switch), write it in the current server\'s row immediately, before the next rally starts! Note the score at the time on your score sheet so you can verify later.') +
@@ -112,8 +114,8 @@
 
   function timeouts() {
     return '<h2>Recording time-outs</h2>' + lead('Each team gets <strong>2 time-outs per set</strong> (max 60 seconds each). Record them in 2 places.') + steps([
-      '<h4>Individual Scoring row</h4><p>Write \'T\' if the serving team called the TO. Write \'Tx\' if the receiving team called it.</p>',
-      '<h4>Time-Out box</h4><p>In the requesting team\'s Time-Out box, write the score with their points FIRST. Example: \'7–15\' means the team that called the TO has 7 points.</p>'
+      sub('Individual Scoring row') + '<p>Write \'T\' if the serving team called the TO. Write \'Tx\' if the receiving team called it.</p>',
+      sub('Time-Out box') + '<p>In the requesting team\'s Time-Out box, write the score with their points FIRST. Example: \'7–15\' means the team that called the TO has 7 points.</p>'
     ]) + '<h3>From the match</h3><ul class="tr-rows">' + each([
       ['UCLA calls a time-out in Set 2 after LBSU\'s Nikolov serves an ace (score: LBSU 19–UCLA 19, Nikolov at the line)', 'In Nikolov\'s Individual Scoring row, write \'Tx\' (receiving team called it; UCLA was not serving). In UCLA\'s Time-Out box, write \'19-19\'.', 'The requesting team\'s score is listed FIRST in the time-out box.'],
       ['LBSU calls a time-out in Set 2 when trailing 13–18 UCLA', 'Write \'T\' in UCLA\'s current server row (LBSU is receiving and calling the TO, so it\'s actually Tx for UCLA\'s scorer; on LBSU\'s sheet, write \'T\'). In LBSU\'s Time-Out box, write \'13-18\'.', 'Each team gets 2 time-outs per set. LBSU burned both TOs in Set 2 during the comeback!']
@@ -143,7 +145,7 @@
       ['Wait for R2 to initial the sheet', 'The floor referee checks your sheet and initials it. Sign your own name if there\'s a scorer signature field.'],
       ['Championship set results (Set 1)', 'Winning Team: Long Beach State, 25 pts. Losing Team: UCLA, 17 pts.'],
       ['Switch team sides for Set 2!', 'Teams switch sides between sets. Move team names to the OPPOSITE side on your Set 2 score sheet.']
-    ].map(function(s) { return '<h4>' + s[0] + '</h4><p>' + s[1] + '</p>'; })) +
+    ].map(function(s) { return sub(s[0]) + '<p>' + s[1] + '</p>'; })) +
       '<div class="tr-match"><h3>Full match results to record</h3><div class="tr-res">' + each([['Set 1', 25, 17], ['Set 2', 25, 23], ['Set 3', 25, 21]], function(s) { return '<div>' + s[0] + '<b class="gold">LBSU ' + s[1] + '</b><b>UCLA ' + s[2] + '</b></div>'; }) + '</div></div>';
   }
 
@@ -179,8 +181,8 @@
     $('tr-prev').disabled = i === 0;
     $('tr-next').disabled = i === STEPS.length - 1;
     if (!moved) return;
-    // Start the new step at its top, only if that has scrolled out of view
-    if ($('tr-page').getBoundingClientRect().top < 0) $('tr-page').scrollIntoView();
+    // Start the new step at its top, only if that has scrolled out of view or under the header
+    if ($('tr-page').getBoundingClientRect().top < (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0)) $('tr-page').scrollIntoView();
     $('tr-body').focus({ preventScroll: true });
   }
   nav.addEventListener('click', function(e) { var b = e.target.closest('button'); if (b) go(+b.getAttribute('data-s'), true); });

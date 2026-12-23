@@ -4,4 +4,14 @@
 .sched-rec { margin-left: auto; font: 800 27px/1 var(--disp); }
 .sched-open { margin: 56px 0 16px; }
 .sched-tba li { padding: 12px 0; border-bottom: 1px solid var(--rule); font: 800 25px/1.1 var(--disp); }
-@media (max-width: 720px) { .sched-rec { width: 100%; margin: 6px 0 0; } }
+#sched-cal:empty { display: none; }   /* or its gap pushes Print out of line */
+
+/* The next match, first thing on the page */
+.sched-next { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 40px; margin-bottom: 36px; padding: 30px 36px; }
+.sched-next h2 { font: 900 clamp(44px, 5.4vw, 72px)/.95 var(--disp); text-wrap: balance; }
+.sched-next .acts { column-gap: 24px; }
+.sched-next p { margin-top: 10px; font-size: 19px; line-height: 1.4; font-weight: 600; }
+@media (max-width: 720px) {
+  .sched-rec { width: 100%; margin: 6px 0 0; }
+  .sched-next { margin-bottom: 28px; padding: 22px 20px 24px; }
+}
