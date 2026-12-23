@@ -128,9 +128,11 @@ var SHEET_ID = '1pgwjllLVC1JOYkgskhWiZ-Kwgw_klYM2UvbKBf27UO4';
 
 // ── Internal CSV helpers ──────────────────────────────────────────────────────
 
+// headers=1: row 1 is the header. Left to guess, Google folds every row of an
+// all-text tab (a roster without stats) into the header and sends no rows.
 function _sheetsURL(tab) {
   return 'https://docs.google.com/spreadsheets/d/' + SHEET_ID +
-    '/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent(tab);
+    '/gviz/tq?tqx=out:csv&headers=1&sheet=' + encodeURIComponent(tab);
 }
 
 function _parseCSV(text) {

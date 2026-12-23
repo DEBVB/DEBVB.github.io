@@ -19,7 +19,9 @@ async function read(tab) {
       // A sheet that is no longer shared answers with a sign-in page
       if (!/text\/csv/.test(res.headers.get('content-type') || '')) throw new Error('not a CSV; is the sheet still shared with "Anyone with the link"?');
       const rows = site._csvToObjects(site._parseCSV(await res.text()));
-      return site._isRightTab(tab, rows) ? rows : null;
+      const right = site._isRightTab(tab, rows);
+      console.log(tab + ': ' + (right ? rows.length + ' rows' : 'no such tab') + ' [' + res.headers.get('cache-control') + ']');
+      return right ? rows : null;
     } catch (e) {
       if (i === 3) throw new Error('Could not read the "' + tab + '" tab: ' + e.message);
       await wait(i * 5000);
@@ -31,7 +33,7 @@ async function read(tab) {
   const tabs = {};
   for (const tab of LIVE) {
     const rows = await read(tab);
-    if (rows) tabs[tab] = rows; else console.log('No "' + tab + '" tab');
+    if (rows) tabs[tab] = rows;
   }
   for (const s of site.seasonRows(tabs.Seasons)) {
     const yr = s.Year.trim();
