@@ -6,10 +6,10 @@
   /** The next match, on gold: who, when and where. */
   function nextHTML(r) {
     var days = daysBetween(today0(), rowDate(r)), time = matchTime(r), where = matchWhere(r);
-    var when = (days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : dayLong(rowDate(r))) + (time ? ' at ' + time : '') + (isScrim(r) ? ', scrimmage' : isPlayoff(r) ? ', playoffs' : '');
-    return '<div><h2><span class="sr">Next match: </span>' + esc(oppText(r)) + '</h2>' +
+    var on = matchPhase(r) === 'on', when = on ? 'On now' + (time ? ', started at ' + time : '') + (isScrim(r) ? ', scrimmage' : isPlayoff(r) ? ', playoffs' : '') : (days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : dayLong(rowDate(r))) + (time ? ' at ' + time : '') + (isScrim(r) ? ', scrimmage' : isPlayoff(r) ? ', playoffs' : '');
+    return '<div><h2><span class="sr">' + (on ? 'Being played now' : 'Next match') + ': </span>' + esc(oppText(r)) + '</h2>' +
       '<p>' + [when, isHomeRow(r) ? 'In our gym' : noZip(where)].filter(Boolean).map(esc).join('<br>') + '</p></div>' +
-      '<div class="acts"><a class="btn btn-navy"' + ext(DE_HUDL_URL) + '>Watch on Hudl</a>' + (where ? '<a class="link"' + ext(mapsURL(where)) + '>Get directions</a>' : '') + '</div>';
+      '<div class="acts"><a class="btn btn-navy"' + ext(DE_HUDL_URL) + '>Watch ' + (on ? 'live ' : '') + 'on Hudl</a>' + (where ? '<a class="link"' + ext(mapsURL(where)) + '>Get directions</a>' : '') + '</div>';
   }
 
   function draw(rows, archived) {
@@ -19,9 +19,9 @@
     if (year) $('sched-year').textContent = year;
     $('sched-next').hidden = !next;
     $('sched-next').innerHTML = next ? nextHTML(next) : '';
-    // On phones, matches before the next one fold up under the rest
+    // On phones, matches already played fold up under the rest
     var past = 0;
-    if (next) while (items[past].look !== 'gold') past++;
+    if (next) while (items[past].past) past++;
     $('sched').innerHTML = '<h2 class="sr">Every match</h2>' + calendarHTML(items) + agendaHTML(items.slice(past), items.slice(0, past)) +
       (open.length ? '<h2 class="h3 sched-open">Dates still to be set</h2><ul class="sched-tba">' + open.map(function(r) { return '<li>' + esc(oppText(r)) + '</li>'; }).join('') + '</ul>' : '');
     $('sched-keys').hidden = false;
@@ -36,7 +36,8 @@
     $('sched-print').hidden = true;
     $('sched').innerHTML = '<p class="note" role="status">' + html + '</p>'; $('sched-keys').hidden = true; }
 
-  fetchSheet('Schedule', function(err, rows) {
+  var asked = false;
+  watchSheet('Schedule', function(err, rows) {
     if (err) { say('Could not load the schedule. Check your connection and try again.'); return; }
     if (rows.length) {
       $('sched-note').hidden = true;
@@ -44,6 +45,8 @@
       injectEventSchema(rows);
       return;
     }
+    if (asked) return;
+    asked = true;
     onYear(function(y) {
       if (y.rows.length) return;
       if (!y.last || !y.last.rows.length) { say('The schedule will be posted soon.'); return; }
@@ -90,7 +93,7 @@
           : "Downingtown East at " + r.Opponent + " — Boys Volleyball",
         "sport": "Volleyball",
         "startDate": r.Date + (time ? 'T' + time : ''),
-        "eventStatus": "https://schema.org/EventScheduled",
+        "eventStatus": "https://schema.org/Event" + (matchOff(r) || 'Scheduled'),
         "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
         "url": "https://debvb.github.io/schedule.html",
         "organizer": DE_TEAM,

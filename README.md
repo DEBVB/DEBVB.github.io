@@ -7,7 +7,8 @@ The official website of the **Downingtown East Cougars Boys Volleyball** program
 ## What's on the site
 
 - **Home**: changes with the calendar. In season it leads with the next match or
-  last night's result, the record and team leaders. Between seasons it leads with
+  last night's result, the record and team leaders. It knows when a match or an
+  open gym is on now, and when it's over. Between seasons it leads with
   the next open gym, then tryouts from a week before they start (or once the
   open gyms are done), with a look back at last season and the seniors. The gold
   panel asks for players until tryouts are over, then points to the clinics
@@ -45,8 +46,16 @@ The look is called **Navy Out**. Colors, type and rules for new pages are in
 
 **Live data comes from a Google Sheet**, so routine updates need no code changes.
 The `Schedule`, `Roster`, `News` and `Events` tabs are read each time a page opens,
-with a saved copy as a backup if Google can't be reached. The columns for each tab
-are listed at the top of [`js/sheets.js`](js/sheets.js).
+and checked again while it stays open: when someone comes back to the tab, every 15
+minutes, and every minute from the start of a match until its result is in. The columns
+for each tab are listed at the top of [`js/sheets.js`](js/sheets.js).
+
+**If Google is slow or down**, pages show a saved copy and say so. A GitHub Action
+([`backup-sheet.yml`](.github/workflows/backup-sheet.yml)) checks the sheet every hour
+and saves it to `data/sheet.json` when something has changed. Don't edit that file by
+hand. If the Action starts failing, check that the sheet is still shared with "Anyone
+with the link". Every version of the file stays in this repository's history, so keep
+anything private out of the sheet.
 
 ## Updating content
 
@@ -54,6 +63,8 @@ are listed at the top of [`js/sheets.js`](js/sheets.js).
 |---|---|
 | Add a match or result | Edit the `Schedule` tab in the Google Sheet |
 | Add an open gym, tryout, practice, meeting, clinic or fundraiser | Add a row to the `Events` tab. It shows on Events, Home and the running bar. Open gyms say "Open to every Downingtown East student" by themselves; for a night that's different, start its note with "Open to ..." |
+| Call off an event | Put `CANCELLED` or `POSTPONED` in its Title on the `Events` tab. It stays up, crossed out, Home says it's off, and the next event leads. Deleting the row takes it down without telling anyone |
+| Call off a match | Type `Cancelled` or `Postponed` (or `PPD`) in its Result on the `Schedule` tab. Add a new row once there's a new date |
 | Post news or a recap | Add a row to the `News` tab (`ShowOnHome: yes` puts it on Home) |
 | Show set scores with a recap | Put them in the recap ("25-18, 25-12, 25-16") or in a `SetScores` column |
 | Update player stats | Edit the `Roster` tab |

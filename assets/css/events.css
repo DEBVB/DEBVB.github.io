@@ -40,6 +40,9 @@
 .ev-row b { color: #fff; }
 .ev-row h3 { font-size: 22px; line-height: 1.3; }
 .ev-row p { color: var(--soft); }
+.ev-row.is-off b, .ev-row.is-off h3 { color: var(--soft); }
+.ev-row.is-off h3 { text-decoration: line-through; text-decoration-thickness: 2px; }
+.ev-off { padding-bottom: 32px; }
 .ev-say { padding-bottom: clamp(56px, 6vw, 80px); }
 .ev-say .acts { margin-top: 26px; }
 .ev-after { padding-top: 64px; padding-bottom: clamp(80px, 8vw, 104px); }
@@ -66,6 +69,8 @@
 .mon-e.is-home, .mon-e.is-open { background: var(--royal); }
 .mon-e.is-gold { background: var(--gold); color: var(--navy); }
 .mon-e.is-line { box-shadow: inset 0 0 0 2px var(--rule-hi); }
+.mon-e.is-off { box-shadow: inset 0 0 0 1px var(--rule); color: var(--soft); }
+.mon-e.is-off b { text-decoration: line-through; text-decoration-thickness: 2px; }
 .ev-month .agenda { margin-top: 28px; }
 .ev-none { margin-top: 24px; color: var(--soft); }
 
@@ -105,6 +110,7 @@
   .mon-e { display: none; }
   .mon td.has-home, .mon td.has-open { background: var(--royal); }
   .mon td.has-gold { background: var(--gold); color: var(--navy); }
+  .mon td.has-off { box-shadow: inset 0 0 0 1px var(--rule-hi); }
   .mon td.has-line { box-shadow: inset 0 0 0 2px var(--rule-hi); }
   .ev-month .ag-m { display: none; }
 }

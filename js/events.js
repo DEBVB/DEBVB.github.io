@@ -2,7 +2,7 @@
    from today's date, so finished events drop out and the next one moves up. */
 (function() {
   var matches = null, extras = null;   // null = that tab hasn't reported yet
-  var failed = 0, all = [], filter = 'all', view = 'list', month = null;
+  var failed = {}, all = [], filter = 'all', view = 'list', month = null;
 
   // ── Filters. Links like /events.html#open-gym open one kind ─────────────────
   function hashToKey(hash) {
@@ -65,14 +65,14 @@
   }
 
   function nextHTML(g) {
-    var e = g[0], days = daysBetween(today0(), e.d), when = days === 0 ? 'today' : days === 1 ? 'tomorrow' : dayLong(e.d);
-    var lead = e.key === 'match' ? capital(when) : g.length > 1 ? 'Next one is ' + when : capital(when);
+    var e = g[0], on = eventPhase(e) === 'on', days = daysBetween(today0(), e.d), when = days === 0 ? 'today' : days === 1 ? 'tomorrow' : dayLong(e.d);
+    var lead = on ? 'On now' : e.key === 'match' ? capital(when) : g.length > 1 ? 'Next one is ' + when : capital(when);
     return '<section class="wrap ev-next"><div class="ev-next-in"><div class="ev-next-t"><h2 class="big">' + esc(e.name) + '</h2>' +
-      '<p class="ev-when">' + lead + (timePlace(e) ? '<br>' + esc(timePlace(e)) : '') + '</p>' +
+      '<p class="ev-when">' + lead + (timePlace(e) ? '<br>' + (on && e.key === 'match' ? 'Started at ' : '') + esc(timePlace(e)) : '') + '</p>' +
       ([e.key === 'match' ? e.address : '', eventWho(e), e.notes, alsoOn(g)].filter(Boolean).length
         ? '<p class="ev-also">' + [e.key === 'match' ? stop(e.address) : '', eventWho(e), stop(e.notes), alsoOn(g)].filter(Boolean).map(esc).join(' ') + '</p>' : '') +
-      '<div class="acts">' + addCalHTML('Add to calendar', g.map(calFromEvent)) + directions(e) +
-      (e.key === 'match' ? '<a class="link"' + ext(DE_HUDL_URL) + '>Watch on Hudl</a>' : '') + '</div></div>' +
+      '<div class="acts">' + addCalHTML('Add to calendar', g.slice(on ? 1 : 0).map(calFromEvent)) + directions(e) +
+      (e.key === 'match' ? '<a class="link"' + ext(DE_HUDL_URL) + '>Watch ' + (on ? 'live ' : '') + 'on Hudl</a>' : '') + '</div></div>' +
       '<img src="/assets/img/five.webp" alt="Five Cougars pose arm in arm in the gym" width="1300" height="867" decoding="async"></div></section>';
   }
 
@@ -92,22 +92,30 @@
   /** told: the page already says who open gym is for, above this row. */
   function rowHTML(g, told) {
     var e = g[0], who = told ? '' : eventWho(e);
+    if (e.off) {
+      return '<article class="ev-row is-off"><div><b>' + monthDay(e.d) + '</b>' + _DOWL[e.d.getDay()] + '</div><div><h3>' + esc(e.name) + '</h3><p>' +
+        [e.off + (g.length > 1 ? ', and also on ' + andList(g.slice(1).map(function(x) { return monthDay(x.d); })) : '') + '.', stop(e.notes)].filter(Boolean).map(esc).join(' ') + '</p></div></article>';
+    }
     return '<article class="ev-row"><div><b>' + monthDay(e.d) + '</b>' + _DOWL[e.d.getDay()] + '</div><div><h3>' + esc(e.name) + '</h3><p>' +
       [stop(timePlace(e)), who, stop(e.notes), alsoOn(g)].filter(Boolean).map(esc).join(' ').replace(/\.$/, g.length > 1 || who || e.notes ? '.' : '') + '</p></div>' +
       '<div class="acts">' + (e.key === 'match' && e.row && !isHomeRow(e.row) && e.address ? '<a class="link"' + ext(mapsURL(e.address)) + '>Directions</a>' : '') + addCalHTML('Add to calendar', g.map(calFromEvent), 'link') + '</div></article>';
   }
 
   function drawList(list) {
-    var up = eventGroups(eventsUpcoming(list)), html = '';
+    var ahead = eventsUpcoming(list, true), real = ahead.filter(function(e) { return !e.off; })[0];
+    // What was called off before the next real event is said at the top; the rest keep their row
+    var early = ahead.filter(function(e) { return e.off && (!real || eventSortValue(e) <= eventSortValue(real)); });
+    var up = eventGroups(ahead.filter(function(e) { return early.indexOf(e) < 0; }));
+    var html = early.length ? '<div class="wrap ev-off"><p class="off-say">' + esc(offSay(early)) + '</p></div>' : '';
     if (!up.length) {
       var t = typeOf(filter), any = eventsUpcoming(all).length;
-      html = '<div class="wrap ev-say"><p class="note" role="status">' + (t ? 'No ' + t.chip.toLowerCase() + ' on the calendar right now.' : 'Nothing is on the calendar right now.') +
+      html += '<div class="wrap ev-say"><p class="note" role="status">' + (t ? 'No ' + t.chip.toLowerCase() + ' on the calendar right now.' : 'Nothing is on the calendar right now.') +
         ' New dates go here as soon as they\'re set, and out on Remind.</p><div class="acts"><a class="btn"' + ext(REMIND_URL) + '>Join the Remind list</a>' +
         (t && any ? '<button type="button" class="link" id="ev-all">Show every event</button>' : '<a class="link" href="/schedule.html">See the match schedule</a>') + '</div></div>';
     } else {
-      var trial = up.filter(function(g) { return g[0].key === 'tryouts'; })[0];
+      var trial = up.filter(function(g) { return g[0].key === 'tryouts' && !g[0].off; })[0];
       var first = up[0] === trial ? null : up[0];
-      html = (first ? nextHTML(first) : '') + (trial ? tryoutsHTML(trial) : '');
+      html += (first ? nextHTML(first) : '') + (trial ? tryoutsHTML(trial) : '');
       var rest = up.filter(function(g) { return g !== first && g !== trial; });
       if (rest.length) html += '<section class="wrap ev-rest"><h2 class="h2">After that</h2>' + rest.map(function(g) { return rowHTML(g, !!first && !!eventWho(first[0])); }).join('') + '</section>';
     }
@@ -115,10 +123,10 @@
     var b = $('ev-all');
     if (b) b.addEventListener('click', function() { $('ev-chips').querySelector('[data-key="all"]').click(); });
 
-    var today = today0(), past = eventsSorted(list.filter(function(e) { return e.d < today; })).reverse().slice(0, 30);
+    var past = eventsSorted(list.filter(function(e) { return eventPhase(e) === 'over'; })).reverse().slice(0, 30);
     $('ev-past').hidden = !past.length;
     $('ev-past-list').innerHTML = past.map(function(e) {
-      return '<li><b>' + dayLong(e.d) + '</b><span>' + esc([e.name + (e.result ? ', ' + e.result.toLowerCase() : ''), e.notes].filter(Boolean).join('. ')) + '</span></li>';
+      return '<li><b>' + dayLong(e.d) + '</b><span>' + esc([e.name + (e.result || e.off ? ', ' + (e.result || e.off).toLowerCase() : ''), e.notes].filter(Boolean).join('. ')) + '</span></li>';
     }).join('');
   }
 
@@ -142,14 +150,14 @@
         var day = c + k + 1;
         if (day < 1 || day > n) { html += '<td class="out"></td>'; continue; }
         var ev = by[day], isToday = new Date(month.getFullYear(), month.getMonth(), day) - today === 0;
-        html += '<td class="' + (ev ? 'is-on has-' + eventLook(ev[0]) : '') + (isToday ? ' is-today' : '') + '"><b>' + day + '</b>' + (ev || []).map(function(e) {
-          return '<span class="mon-e is-' + eventLook(e) + '"><b>' + esc(e.name) + '</b><small>' + esc(e.result || eventStartText(e)) + '</small></span>';
+        html += '<td class="' + (ev ? 'is-on has-' + eventLook(ev.filter(function(e) { return !e.off; })[0] || ev[0]) : '') + (isToday ? ' is-today' : '') + '"><b>' + day + '</b>' + (ev || []).map(function(e) {
+          return '<span class="mon-e is-' + eventLook(e) + '"><b>' + esc(e.name) + '</b><small>' + esc(e.result || e.off || eventStartText(e)) + '</small></span>';
         }).join('') + '</td>';
       }
       html += '</tr>';
     }
     $('ev-grid').innerHTML = '<table class="mon"><thead><tr>' + _DOWL.map(function(d) { return '<th scope="col" abbr="' + d + '">' + d.slice(0, 1) + '<span>' + d.slice(1) + '</span></th>'; }).join('') + '</tr></thead><tbody>' + html + '</tbody></table>' +
-      (here.length ? agendaHTML(here.map(function(e) { return { d: e.d, name: e.name, look: eventLook(e), sub: '<span>' + esc(e.result || timePlace(e)) + '</span>' }; }))
+      (here.length ? agendaHTML(here.map(function(e) { return { d: e.d, name: e.name, look: eventLook(e), sub: '<span>' + esc(e.result || e.off || timePlace(e)) + '</span>' }; }))
         : '<p class="ev-none">Nothing on the calendar this month yet.</p>');
   }
   function step(n) { month = new Date(month.getFullYear(), month.getMonth() + n, 1); draw(); }
@@ -159,7 +167,7 @@
   // ── Draw ────────────────────────────────────────────────────────────────────
   function draw() {
     if (matches === null || extras === null) return;
-    if (failed > 1) {
+    if (failed.Schedule && failed.Events) {
       $('ev-list').innerHTML = '<div class="wrap ev-say"><p class="note" role="status">Could not load the events. Check your connection and try again.</p></div>';
       return;
     }
@@ -169,6 +177,6 @@
     if (view === 'month') drawMonth(list); else drawList(list);
   }
   filter = hashToKey(location.hash);
-  fetchSheet('Schedule', function(err, rows) { if (err) failed++; matches = err ? [] : rows.map(eventFromMatch).filter(Boolean); draw(); });
-  fetchSheet('Events', function(err, rows) { if (err) failed++; extras = err ? [] : rows.map(eventFromRow).filter(Boolean); draw(); });
+  watchSheet('Schedule', function(err, rows) { failed.Schedule = !!err; matches = err ? [] : rows.map(eventFromMatch).filter(Boolean); draw(); });
+  watchSheet('Events', function(err, rows) { failed.Events = !!err; extras = err ? [] : rows.map(eventFromRow).filter(Boolean); draw(); });
 }());

@@ -10,8 +10,13 @@
 
   /** True in season, and for six weeks after the last tryout with no more coming. */
   function tryoutsOver(y) {
-    var all = y.allEvents.filter(function(e) { return e.key === 'tryouts'; });
+    var all = y.allEvents.filter(function(e) { return e.key === 'tryouts' && !e.off; });
     return y.inSeason || !eventsUpcoming(all).length && all.some(function(e) { return daysBetween(e.d, today0()) <= 45; });
+  }
+
+  /** True once the first tryout day has started, for two weeks. */
+  function tryoutsBegan(y) {
+    return y.allEvents.some(function(e) { return e.key === 'tryouts' && !e.off && eventPhase(e) !== 'ahead' && daysBetween(e.d, today0()) < 14; });
   }
 
   /** The post about a match, or undefined. Posts are often dated a day or two after it. */
@@ -26,13 +31,22 @@
 
   // ── What to lead with ───────────────────────────────────────────────────────
   function lead(y) {
-    var today = today0(), n = y.next, last = y.played[0];
+    var today = today0(), n = y.next, last = y.played[0], due = y.due;
     if (y.inSeason) {
-      var day = n && rowDate(n) - today === 0;
+      var day = n && rowDate(n) - today === 0, then = n ? 'Next up is ' + oppText(n) + ' on ' + at(n) + '.' : 'Any playoff matches go here as soon as they\'re set.';
+      if (day && matchPhase(n) === 'on') {
+        var here = matchWhere(n);
+        return { t: oppText(n), a: (isScrim(n) ? 'Scrimmage on now' : 'On now') + (isHomeRow(n) ? ' in our gym' : '') + '<br>Started at ' + matchTime(n), b: noZip(here),
+          acts: btn(DE_HUDL_URL, 'Watch live on Hudl') + (here ? btn(mapsURL(here), 'Get directions', 'link') : '') };
+      }
+      if (due && !day && (!n || daysBetween(rowDate(due), today) <= 1) && !(last && rowDate(last) > rowDate(due))) {
+        return { t: 'Final score coming', a: capital(oppText(due)) + ', ' + dayLong(rowDate(due)), b: then,
+          acts: btn('/schedule.html', 'See every result') + btn(DE_HUDL_URL, 'Watch on Hudl', 'link') };
+      }
       if (last && !day && daysBetween(rowDate(last), today) <= 1) {
         var rc = recapOf(last);
         return { t: resultText(last), a: capital(oppText(last)) + ', ' + dayLong(rowDate(last)),
-          b: n ? 'Next up is ' + oppText(n) + ' on ' + at(n) + '.' : 'Any playoff matches go here as soon as they\'re set.',
+          b: then,
           acts: (rc && rc.Body ? btn('/news.html#' + postId(rc), 'Read the recap') : btn('/schedule.html', 'See every result')) + btn(DE_HUDL_URL, 'Watch on Hudl', 'link') };
       }
       if (n) {
@@ -44,6 +58,7 @@
           acts: btn(DE_HUDL_URL, day ? 'Watch live on Hudl' : 'Watch on Hudl') + (addr ? btn(mapsURL(addr), 'Get directions', 'link') : '') +
             addCalHTML('Add to calendar', [calFromMatch(n)], 'link') };
       }
+      if (!last) return null;
       return { t: y.last.record.w + '–' + y.last.record.l + ' this season', a: 'Last match<br>' + esc(resultText(last)) + ' ' + esc(oppText(last)),
         b: 'Any playoff matches go here as soon as they\'re set.', acts: btn('/schedule.html', 'See every result') + btn('/news.html', 'Read the recaps', 'link') };
     }
@@ -56,7 +71,7 @@
     if (e && e.key !== 'tryouts' && (!big || (e.d < big && daysBetween(today, big) > 7))) return leadEvent(y, e);
     if (tr.length) {
       var first = tr[0], when = placeText(first.place) + (eventTimeText(first) ? ',<br>' + eventTimeText(first) : '');
-      var began = y.allEvents.some(function(e) { return e.key === 'tryouts' && e.d < today && daysBetween(e.d, today) < 14; });
+      var began = tryoutsBegan(y);
       var soon = daysBetween(today, first.d), many = tr.length > 1;
       return { t: began ? 'Tryouts are on' : soon === 0 ? 'Tryouts start today' : many ? 'Tryouts start ' + monthDay(first.d) : 'Tryouts are ' + monthDay(first.d),
         a: began ? (soon === 0 ? 'Today' : dayLong(first.d)) + ' ' + when : (many ? capital(numWord(tr.length)) + ' days ' : dayLong(first.d) + ' ') + when,
@@ -72,12 +87,12 @@
 
   /** "Open gym January 4", then when and where. The calendar right below has the dates after it. */
   function leadEvent(y, e) {
-    var wait = daysBetween(today0(), e.d), start = eventTimes(e).start;
+    var wait = daysBetween(today0(), e.d), start = eventTimes(e).start, end = eventTimes(e).end, on = eventPhase(e) === 'on';
     var more = y.events.some(function(x) { return x.key === e.key && x.name === e.name && x.d > e.d; });
-    var when = [wait > 1 ? _DOWL[e.d.getDay()] : dayLong(e.d), esc(eventTimeText(e)).replace(/ (?=[AP]M)/g, '\u00a0')].filter(Boolean).join(wait > 1 ? ', ' : '<br>');
+    var when = on ? (end == null ? 'Started at ' + fmtClock(start) : 'Until ' + fmtClock(end)).replace(/ (?=[AP]M)/g, '\u00a0') : [wait > 1 ? _DOWL[e.d.getDay()] : dayLong(e.d), esc(eventTimeText(e)).replace(/ (?=[AP]M)/g, '\u00a0')].filter(Boolean).join(wait > 1 ? ', ' : '<br>');
     return {
       // Hard spaces keep "Open gym" and "January 4" whole when the line wraps
-      t: (e.key === 'opengym' ? e.name.replace(/ /g, '\u00a0') : e.name) + ' ' + (wait === 0 ? (start >= 1020 ? 'tonight' : 'today') : wait === 1 ? 'tomorrow' : monthDay(e.d).replace(' ', '\u00a0')),
+      t: (e.key === 'opengym' ? e.name.replace(/ /g, '\u00a0') : e.name) + ' ' + (on ? 'is\u00a0on\u00a0now' : wait === 0 ? (start >= 1020 ? 'tonight' : 'today') : wait === 1 ? 'tomorrow' : monthDay(e.d).replace(' ', '\u00a0')),
       dated: true,
       a: when + (e.place ? ' ' + esc(placeText(e.place)) : ''),
       b: [eventWho(e), e.notes ? e.notes.replace(/\s*[.!]*\s*$/, '') + '.' : ''].filter(Boolean).join(' '),
@@ -87,7 +102,10 @@
   }
 
   function drawLead(y) {
-    var x = lead(y);
+    var x = lead(y), off = y.off.filter(function(e) { return daysBetween(today0(), e.d) <= 7; });
+    // Someone may be planning on it, so say it's off as well as moving on to what's next
+    $('now-off').textContent = offSay(off);
+    $('now-off').hidden = !off.length;
     if (!x) {
       // Nothing on the calendar right after tryouts: the page's own line would still invite people to them
       if (tryoutsOver(y)) $('now-b').querySelector('.now-2').textContent = 'Tryouts are done. The first match goes here as soon as it\'s set.';
@@ -170,7 +188,7 @@
 
   // ── Between seasons: the calendar ───────────────────────────────────────────
   function drawAhead(y) {
-    var list = eventsSorted(y.events.concat(y.upcoming.map(eventFromMatch).filter(Boolean)));
+    var list = eventsSorted(y.events.concat(y.upcoming.map(eventFromMatch).filter(Boolean), y.off));
     // Five weeks with something on are enough here; Events has the rest
     var weeks = [];
     list = list.filter(function(e) {
@@ -179,11 +197,11 @@
       return true;
     });
     if (!list.length) { hide('ahead'); return; }
-    var looks = {}; list.forEach(function(e) { looks[e.key] = true; });
+    var looks = {}; list.forEach(function(e) { if (!e.off) looks[e.key] = true; });
     var keys = [[looks.opengym && looks.clinic ? 'Open gyms and clinics' : looks.clinic ? 'Clinic' : 'Open gym', 'royal', looks.opengym || looks.clinic], ['Tryouts', 'gold', looks.tryouts],
       [looks.practice && looks.meeting ? 'Practice and meetings' : looks.practice ? 'Practice' : looks.meeting ? 'Meetings' : 'Other dates', 'line', looks.practice || looks.meeting || looks.fundraiser || looks.other]];
     var html = '<div class="keys">' + keys.map(function(k) { return k[2] ? '<span><i class="k-' + k[1] + '"></i>' + k[0] + '</span>' : ''; }).join('') + '</div>' +
-      calendarHTML(list.map(function(e) { return { d: e.d, name: e.name, look: eventLook(e), sub: '<span>' + esc(eventStartText(e)) + '</span>' }; }), { onlyBusy: true });
+      calendarHTML(list.map(function(e) { return { d: e.d, name: e.name, look: eventLook(e), sub: '<span>' + esc(e.off || eventStartText(e)) + '</span>' }; }), { onlyBusy: true });
 
     // Phones: day tiles, grouped by month and kind
     var phone = '', month = null, prev = null, set = [];
@@ -194,7 +212,7 @@
       phone += '<div class="tiles-g"><div class="tiles">' + days.map(function(d) { return tileHTML(d, eventLook(set[0])); }).join('') + '</div>' +
         '<p>' + eventGroups(set).map(function(g) {
           var e = g[0], name = e.key === 'tryouts' && g.length > 1 ? 'Tryouts' : e.name, on = g.length < days.length ? ', ' + monthDay(e.d) : '';
-          return '<strong>' + esc(name + on) + '</strong>' + esc([eventTimeText(e), placeText(e.place)].filter(Boolean).join(' ')) + (e.notes ? '. ' + esc(e.notes) : '');
+          return '<strong>' + esc(name + on) + '</strong>' + esc(e.off || [eventTimeText(e), placeText(e.place)].filter(Boolean).join(' ')) + (e.notes ? '. ' + esc(e.notes) : '');
         }).join('</p><p>') + '</p></div>';
       set = [];
     }
@@ -209,7 +227,7 @@
     });
     flush();
     $('ahead-in').innerHTML = html + '<div class="agenda">' + phone + '</div>';
-    $('ahead-cal').innerHTML = addCalHTML('Add to calendar', list.map(calFromEvent), 'btn btn-line');
+    $('ahead-cal').innerHTML = addCalHTML('Add to calendar', list.filter(function(e) { return !e.off; }).map(calFromEvent), 'btn btn-line');
     show('ahead');
   }
 
@@ -270,10 +288,10 @@
     heroPicture(y.inSeason ? 'on' : 'off');
     drawLead(y);
     // Ask for players until tryouts are over, then point to the clinics
-    var today = today0(), tryouts = y.allEvents.filter(function(e) { return e.key === 'tryouts'; }), first = eventsUpcoming(tryouts)[0];
+    var first = y.events.filter(function(e) { return e.key === 'tryouts'; })[0];
     var over = tryoutsOver(y);
     $('cta-play').hidden = over; $('cta-train').hidden = !over;
-    if (first) $('cta-when').textContent = tryouts.some(function(e) { return e.d < today && daysBetween(e.d, today) < 14; }) ? 'Tryouts are on now.' : 'Tryouts start ' + monthDay(first.d) + '.';
+    if (first) $('cta-when').textContent = tryoutsBegan(y) ? 'Tryouts are on now.' : 'Tryouts start ' + monthDay(first.d) + '.';
     ['gym', 'leaders', 'ahead', 'season', 'seniors'].forEach(hide);
     if (y.inSeason) {
       drawRecord(y);
@@ -295,7 +313,8 @@
       $('pf-last-season').hidden = !$('pf-last-season-val').textContent;
     }
   });
-  fetchSheet('News', function(err, rows) { if (err) return; news = rows; if (YEAR.ready) { drawLead(YEAR); drawNews(rows); } });
+  onSheet('Roster', function(err, rows) { if (YEAR.inSeason) drawLeaders(rows); });
+  watchSheet('News', function(err, rows) { if (err) return; news = rows; if (YEAR.ready) { drawLead(YEAR); drawNews(rows); } });
 
   // ── All photos ──────────────────────────────────────────────────────────────
   // Two shots where gym light turns our bleachers green stay out of the wall
